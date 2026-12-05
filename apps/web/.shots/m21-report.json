@@ -1,0 +1,600 @@
+{
+  "steps": [
+    {
+      "name": "INITIAL",
+      "data": {
+        "mode": "city",
+        "canvas": true,
+        "districts": [
+          {
+            "cn": "智能体架构区",
+            "active": "false"
+          },
+          {
+            "cn": "检索增强研究区",
+            "active": "false"
+          },
+          {
+            "cn": "模型工程区",
+            "active": "false"
+          },
+          {
+            "cn": "Python 与后端区",
+            "active": "false"
+          }
+        ],
+        "intro": null,
+        "inspector": null,
+        "interior": false,
+        "knowledge": null,
+        "camera": {
+          "position": [
+            429.79399290023326,
+            305,
+            470.1883916760114
+          ],
+          "target": [
+            0,
+            62,
+            0
+          ],
+          "seq": -1,
+          "animating": false
+        },
+        "perf": {
+          "tier": "medium",
+          "dpr": 1,
+          "requestedDpr": [
+            1,
+            1.5
+          ],
+          "shadowsEnabled": true,
+          "shadowType": 2,
+          "shadowMapSize": 1024,
+          "postprocessing": true,
+          "decorations": true
+        },
+        "status": "MODE\nCITY\nFPS\n2\nTIER\nMEDIUM\nAUTO\nH\nM\nL\nMIN\nDRAW\n1\nTRIS\n0K\nOBJ\n33",
+        "tierButtons": [
+          {
+            "tier": "auto",
+            "active": true,
+            "text": "AUTO"
+          },
+          {
+            "tier": "high",
+            "active": false,
+            "text": "H"
+          },
+          {
+            "tier": "medium",
+            "active": false,
+            "text": "M"
+          },
+          {
+            "tier": "low",
+            "active": false,
+            "text": "L"
+          },
+          {
+            "tier": "minimal",
+            "active": false,
+            "text": "MIN"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BUILDING_CLICK",
+      "data": {
+        "at": [
+          800,
+          400
+        ],
+        "inspector": {
+          "id": "BUILDING ID · core-ai-tower",
+          "name": "AI Core Tower",
+          "nodes": 8
+        },
+        "camera": {
+          "position": [
+            353.57040857090607,
+            284.5018070773444,
+            387.5070564999781
+          ],
+          "target": [
+            0,
+            78.09061329066522,
+            0
+          ],
+          "seq": 1,
+          "animating": true
+        }
+      }
+    },
+    {
+      "name": "BLANK_CLEAR",
+      "data": {
+        "before": {
+          "position": [
+            254.48078949782862,
+            257.712,
+            278.9646711979169
+          ],
+          "target": [
+            0,
+            99.11999999999999,
+            0
+          ],
+          "seq": 1,
+          "animating": false
+        },
+        "cleared": {
+          "at": [
+            900,
+            70
+          ],
+          "camera": {
+            "position": [
+              254.8242414215439,
+              257.712,
+              278.65092473048935
+            ],
+            "target": [
+              0,
+              99.11999999999999,
+              0
+            ],
+            "seq": 3,
+            "animating": true
+          }
+        },
+        "trace": [
+          {
+            "at": [
+              800,
+              75
+            ],
+            "prevSeq": 1,
+            "inspector": true,
+            "seq": 2
+          },
+          {
+            "at": [
+              760,
+              85
+            ],
+            "prevSeq": 2,
+            "inspector": true,
+            "seq": 3
+          },
+          {
+            "at": [
+              900,
+              70
+            ],
+            "prevSeq": 3,
+            "inspector": false,
+            "seq": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "DISTRICT",
+      "data": {
+        "intro": "智能体架构区",
+        "active": [
+          "智能体架构区"
+        ],
+        "camera": {
+          "position": [
+            13.93491803833976,
+            240,
+            35.39435681592826
+          ],
+          "target": [
+            -152,
+            70,
+            -138
+          ],
+          "seq": 4,
+          "animating": false
+        }
+      }
+    },
+    {
+      "name": "RESELECT",
+      "data": {
+        "id": "BUILDING ID · core-ai-tower"
+      }
+    },
+    {
+      "name": "ENTER_INTERIOR",
+      "data": {
+        "mode": "interior",
+        "canvas": true,
+        "districts": [],
+        "intro": null,
+        "inspector": null,
+        "interior": true,
+        "knowledge": null,
+        "camera": {
+          "position": [
+            -0.023518912953755935,
+            15.000000000000004,
+            51.999994681352945
+          ],
+          "target": [
+            0,
+            5.5,
+            0
+          ],
+          "seq": 7,
+          "animating": false
+        },
+        "perf": {
+          "tier": "minimal",
+          "dpr": 1,
+          "requestedDpr": [
+            0.75,
+            1
+          ],
+          "shadowsEnabled": false,
+          "shadowType": 0,
+          "shadowMapSize": 256,
+          "postprocessing": false,
+          "decorations": false
+        },
+        "status": "MODE\nINTERIOR\nFPS\n6\nTIER\nMINIMAL\nAUTO\nH\nM\nL\nMIN\nDRAW\n60\nTRIS\n11K\nOBJ\n33",
+        "tierButtons": [
+          {
+            "tier": "auto",
+            "active": true,
+            "text": "AUTO"
+          },
+          {
+            "tier": "high",
+            "active": false,
+            "text": "H"
+          },
+          {
+            "tier": "medium",
+            "active": false,
+            "text": "M"
+          },
+          {
+            "tier": "low",
+            "active": false,
+            "text": "L"
+          },
+          {
+            "tier": "minimal",
+            "active": false,
+            "text": "MIN"
+          }
+        ]
+      }
+    },
+    {
+      "name": "INTERIOR_BLANK",
+      "data": {
+        "mode": "interior",
+        "interior": true,
+        "camera": {
+          "position": [
+            -0.04572343789446315,
+            15.000000000000002,
+            51.99997989775792
+          ],
+          "target": [
+            0,
+            5.5,
+            0
+          ],
+          "seq": 7,
+          "animating": false
+        }
+      }
+    },
+    {
+      "name": "INTERIOR_NODE",
+      "data": {
+        "knowledge": "AI 系统工程全景"
+      }
+    },
+    {
+      "name": "EXIT_INTERIOR",
+      "data": {
+        "mode": "city",
+        "canvas": true,
+        "districts": [
+          {
+            "cn": "智能体架构区",
+            "active": "false"
+          },
+          {
+            "cn": "检索增强研究区",
+            "active": "false"
+          },
+          {
+            "cn": "模型工程区",
+            "active": "false"
+          },
+          {
+            "cn": "Python 与后端区",
+            "active": "false"
+          }
+        ],
+        "intro": null,
+        "inspector": {
+          "id": "BUILDING ID · core-ai-tower",
+          "name": "AI Core Tower",
+          "nodes": 8
+        },
+        "interior": false,
+        "knowledge": null,
+        "camera": {
+          "position": [
+            -0.05288945828425141,
+            15,
+            51.999973102927676
+          ],
+          "target": [
+            0,
+            62,
+            0
+          ],
+          "seq": 8,
+          "animating": true
+        },
+        "perf": {
+          "tier": "minimal",
+          "dpr": 1,
+          "requestedDpr": [
+            0.75,
+            1
+          ],
+          "shadowsEnabled": false,
+          "shadowType": 0,
+          "shadowMapSize": 256,
+          "postprocessing": false,
+          "decorations": false
+        },
+        "status": "MODE\nCITY\nFPS\n2\nTIER\nMINIMAL\nAUTO\nH\nM\nL\nMIN\nDRAW\n60\nTRIS\n11K\nOBJ\n33",
+        "tierButtons": [
+          {
+            "tier": "auto",
+            "active": true,
+            "text": "AUTO"
+          },
+          {
+            "tier": "high",
+            "active": false,
+            "text": "H"
+          },
+          {
+            "tier": "medium",
+            "active": false,
+            "text": "M"
+          },
+          {
+            "tier": "low",
+            "active": false,
+            "text": "L"
+          },
+          {
+            "tier": "minimal",
+            "active": false,
+            "text": "MIN"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RAPID_COMMANDS",
+      "data": {
+        "seqTrace": [
+          10,
+          10,
+          12,
+          12
+        ],
+        "final": {
+          "position": [
+            56.46553196508239,
+            240,
+            256.9206541460111
+          ],
+          "target": [
+            -152,
+            70,
+            138
+          ],
+          "seq": 13,
+          "animating": false
+        },
+        "intro": "Python 与后端区",
+        "expectedFinal": "Python 与后端区Python & Backend District8"
+      }
+    },
+    {
+      "name": "TIER_TRACE",
+      "data": [
+        {
+          "tier": "high",
+          "perf": {
+            "tier": "high",
+            "dpr": 1,
+            "requestedDpr": [
+              1,
+              2
+            ],
+            "shadowsEnabled": true,
+            "shadowType": 2,
+            "shadowMapSize": 2048,
+            "postprocessing": true,
+            "decorations": true
+          },
+          "active": [
+            "high"
+          ]
+        },
+        {
+          "tier": "medium",
+          "perf": {
+            "tier": "medium",
+            "dpr": 1,
+            "requestedDpr": [
+              1,
+              1.5
+            ],
+            "shadowsEnabled": true,
+            "shadowType": 2,
+            "shadowMapSize": 1024,
+            "postprocessing": true,
+            "decorations": true
+          },
+          "active": [
+            "medium"
+          ]
+        },
+        {
+          "tier": "low",
+          "perf": {
+            "tier": "low",
+            "dpr": 1,
+            "requestedDpr": [
+              0.85,
+              1
+            ],
+            "shadowsEnabled": false,
+            "shadowType": 0,
+            "shadowMapSize": 512,
+            "postprocessing": false,
+            "decorations": true
+          },
+          "active": [
+            "low"
+          ]
+        },
+        {
+          "tier": "minimal",
+          "perf": {
+            "tier": "minimal",
+            "dpr": 1,
+            "requestedDpr": [
+              0.75,
+              1
+            ],
+            "shadowsEnabled": false,
+            "shadowType": 0,
+            "shadowMapSize": 256,
+            "postprocessing": false,
+            "decorations": false
+          },
+          "active": [
+            "minimal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RELOAD",
+      "data": {
+        "mode": "city",
+        "canvas": true,
+        "districts": 4,
+        "camera": {
+          "position": [
+            429.8499805708035,
+            305,
+            470.13720784817696
+          ],
+          "target": [
+            0,
+            62,
+            0
+          ],
+          "seq": -1,
+          "animating": false
+        }
+      }
+    },
+    {
+      "name": "CONSOLE_ERRORS",
+      "data": []
+    },
+    {
+      "name": "PAGE_ERRORS",
+      "data": []
+    }
+  ],
+  "checks": [
+    {
+      "id": 1,
+      "pass": true,
+      "detail": "canvas=true mode=city"
+    },
+    {
+      "id": 2,
+      "pass": true,
+      "detail": "id=BUILDING ID · core-ai-tower name=AI Core Tower"
+    },
+    {
+      "id": 3,
+      "pass": true,
+      "detail": "cleared=true seqBefore=1 trace=800,75:1>2* 760,85:2>3* 900,70:3>3 (取消选择不派发镜头命令)"
+    },
+    {
+      "id": 4,
+      "pass": true,
+      "detail": "intro=智能体架构区 seq=4"
+    },
+    {
+      "id": 5,
+      "pass": true,
+      "detail": "mode=interior interior=true"
+    },
+    {
+      "id": 6,
+      "pass": true,
+      "detail": "mode=interior seq保持=true"
+    },
+    {
+      "id": 7,
+      "pass": true,
+      "detail": "knowledge=AI 系统工程全景"
+    },
+    {
+      "id": 8,
+      "pass": true,
+      "detail": "mode=city restoredId=BUILDING ID · core-ai-tower expect=BUILDING ID · core-ai-tower seq=8"
+    },
+    {
+      "id": 9,
+      "pass": true,
+      "detail": "seqTrace=10,10,12,12 finalSeq=13 animating=false intro=Python 与后端区"
+    },
+    {
+      "id": 10,
+      "pass": true,
+      "detail": "{\"high\":{\"tier\":\"high\",\"dpr\":1,\"requestedDpr\":[1,2],\"shadowsEnabled\":true,\"shadowType\":2,\"shadowMapSize\":2048,\"postprocessing\":true,\"decorations\":true},\"medium\":{\"tier\":\"medium\",\"dpr\":1,\"requestedDpr\":[1,1.5],\"shadowsEnabled\":true,\"shadowType\":2,\"shadowMapSize\":1024,\"postprocessing\":true,\"decorations\":true},\"low\":{\"tier\":\"low\",\"dpr\":1,\"requestedDpr\":[0.85,1],\"shadowsEnabled\":false,\"shadowType\":0,\"shadowMapSize\":512,\"postprocessing\":false,\"decorations\":true},\"minimal\":{\"tier\":\"minimal\",\"dpr\":1,\"requestedDpr\":[0.75,1],\"shadowsEnabled\":false,\"shadowType\":0,\"shadowMapSize\":256,\"postprocessing\":false,\"decorations\":false}}"
+    },
+    {
+      "id": 11,
+      "pass": true,
+      "detail": "canvas=true mode=city districts=4 inspector=false"
+    },
+    {
+      "id": 12,
+      "pass": true,
+      "detail": "console=0 page=0"
+    }
+  ],
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0
+  }
+}

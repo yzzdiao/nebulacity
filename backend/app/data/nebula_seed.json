@@ -1,0 +1,2912 @@
+{
+  "generatedFrom": "apps/web/src/data/cityData.ts + apps/web/src/data/knowledge.ts",
+  "districts": {
+    "agent-architecture": {
+      "id": "agent-architecture",
+      "name": "Agent Architecture District",
+      "cnName": "智能体架构区",
+      "center": [
+        -152,
+        -138
+      ],
+      "radius": 78,
+      "accent": "#34e0c8",
+      "signature": "knowledge-tower",
+      "description": "研究 Agent 的循环、工具协议、上下文与记忆分层：把模型从一次性问答变成可持续工作的系统。"
+    },
+    "rag-research": {
+      "id": "rag-research",
+      "name": "RAG Research District",
+      "cnName": "检索增强研究区",
+      "center": [
+        152,
+        -138
+      ],
+      "radius": 78,
+      "accent": "#8f6bff",
+      "signature": "research-building",
+      "description": "围绕切分、向量化、混合检索与重排，构造可溯源的企业知识问答链路。"
+    },
+    "model-engineering": {
+      "id": "model-engineering",
+      "name": "Model Engineering District",
+      "cnName": "模型工程区",
+      "center": [
+        152,
+        138
+      ],
+      "radius": 78,
+      "accent": "#4f9dff",
+      "signature": "data-center",
+      "description": "从注意力机制到推理优化，理解模型内部原理并把它稳定接入产品。"
+    },
+    "python-backend": {
+      "id": "python-backend",
+      "name": "Python & Backend District",
+      "cnName": "Python 与后端区",
+      "center": [
+        -152,
+        138
+      ],
+      "radius": 78,
+      "accent": "#ffb84d",
+      "signature": "residential-tower",
+      "description": "以 FastAPI 与 PostgreSQL 为骨架，支撑异步任务、流式输出与可靠的数据访问。"
+    }
+  },
+  "districtOrder": [
+    "agent-architecture",
+    "rag-research",
+    "model-engineering",
+    "python-backend"
+  ],
+  "cityDistricts": [
+    {
+      "id": "agent-architecture",
+      "meta": {
+        "id": "agent-architecture",
+        "name": "Agent Architecture District",
+        "cnName": "智能体架构区",
+        "center": [
+          -152,
+          -138
+        ],
+        "radius": 78,
+        "accent": "#34e0c8",
+        "signature": "knowledge-tower",
+        "description": "研究 Agent 的循环、工具协议、上下文与记忆分层：把模型从一次性问答变成可持续工作的系统。"
+      },
+      "buildings": [
+        {
+          "id": "agent-architecture-00",
+          "kind": "knowledge-tower",
+          "type": "知识塔",
+          "name": "KnowledgeTower 01",
+          "districtId": "agent-architecture",
+          "position": [
+            -152,
+            -138
+          ],
+          "rotationY": 1.571,
+          "footprint": {
+            "width": 16,
+            "depth": 21
+          },
+          "height": 123,
+          "variant": 699,
+          "units": 4,
+          "description": "智能体架构区的主塔，把抽象知识锚定在城市坐标上。塔身每一层对应一个知识层级，进入后可查看该建筑收录的知识点。",
+          "knowledgeNodeIds": [
+            "agent-architecture-kn-07",
+            "agent-architecture-kn-08",
+            "agent-architecture-kn-09",
+            "agent-architecture-kn-10"
+          ],
+          "masteryStatus": "mastered"
+        },
+        {
+          "id": "agent-architecture-01",
+          "kind": "knowledge-tower",
+          "type": "知识塔",
+          "name": "KnowledgeTower 02",
+          "districtId": "agent-architecture",
+          "position": [
+            -78,
+            -110
+          ],
+          "rotationY": 1.931,
+          "footprint": {
+            "width": 22,
+            "depth": 22
+          },
+          "height": 127,
+          "variant": 422,
+          "units": 5,
+          "description": "智能体架构区的主塔，把抽象知识锚定在城市坐标上。塔身每一层对应一个知识层级，进入后可查看该建筑收录的知识点。",
+          "knowledgeNodeIds": [
+            "agent-architecture-kn-12",
+            "agent-architecture-kn-13",
+            "agent-architecture-kn-14",
+            "agent-architecture-kn-15",
+            "agent-architecture-kn-00"
+          ],
+          "masteryStatus": "mastered"
+        },
+        {
+          "id": "agent-architecture-02",
+          "kind": "residential-tower",
+          "type": "居住塔",
+          "name": "ResidentialTower 03",
+          "districtId": "agent-architecture",
+          "position": [
+            -129,
+            -66.5
+          ],
+          "rotationY": 2.828,
+          "footprint": {
+            "width": 17,
+            "depth": 14
+          },
+          "height": 65,
+          "variant": 970,
+          "units": 5,
+          "description": "智能体架构区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑的知识点清单。",
+          "knowledgeNodeIds": [
+            "agent-architecture-kn-06",
+            "agent-architecture-kn-07",
+            "agent-architecture-kn-08",
+            "agent-architecture-kn-09",
+            "agent-architecture-kn-10"
+          ],
+          "masteryStatus": "mastered"
+        },
+        {
+          "id": "agent-architecture-03",
+          "kind": "data-center",
+          "type": "数据中心",
+          "name": "DataCenter 04",
+          "districtId": "agent-architecture",
+          "position": [
+            -180.5,
+            -94.5
+          ],
+          "rotationY": 3.726,
+          "footprint": {
+            "width": 46,
+            "depth": 41
+          },
+          "height": 19,
+          "variant": 249,
+          "units": 3,
+          "description": "智能体架构区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+          "knowledgeNodeIds": [
+            "agent-architecture-kn-11",
+            "agent-architecture-kn-12",
+            "agent-architecture-kn-13"
+          ],
+          "masteryStatus": "mastered"
+        },
+        {
+          "id": "agent-architecture-04",
+          "kind": "energy-core",
+          "type": "能源核心",
+          "name": "EnergyCore 05",
+          "districtId": "agent-architecture",
+          "position": [
+            -207.5,
+            -133
+          ],
+          "rotationY": 4.624,
+          "footprint": {
+            "width": 26,
+            "depth": 22
+          },
+          "height": 31,
+          "variant": 694,
+          "units": 3,
+          "description": "智能体架构区的能源节点，为整个城区提供能量。 condense 了本区最关键的一组概念。",
+          "knowledgeNodeIds": [
+            "agent-architecture-kn-04",
+            "agent-architecture-kn-05",
+            "agent-architecture-kn-06"
+          ],
+          "masteryStatus": "not-started"
+        },
+        {
+          "id": "agent-architecture-05",
+          "kind": "knowledge-tower",
+          "type": "知识塔",
+          "name": "KnowledgeTower 06",
+          "districtId": "agent-architecture",
+          "position": [
+            -194.5,
+            -182.5
+          ],
+          "rotationY": 5.521,
+          "footprint": {
+            "width": 20,
+            "depth": 22
+          },
+          "height": 86,
+          "variant": 887,
+          "units": 5,
+          "description": "智能体架构区的主塔，把抽象知识锚定在城市坐标上。塔身每一层对应一个知识层级，进入后可查看该建筑收录的知识点。",
+          "knowledgeNodeIds": [
+            "agent-architecture-kn-05",
+            "agent-architecture-kn-06",
+            "agent-architecture-kn-07",
+            "agent-architecture-kn-08",
+            "agent-architecture-kn-09"
+          ],
+          "masteryStatus": "learning"
+        },
+        {
+          "id": "agent-architecture-06",
+          "kind": "knowledge-tower",
+          "type": "知识塔",
+          "name": "KnowledgeTower 07",
+          "districtId": "agent-architecture",
+          "position": [
+            -146,
+            -183
+          ],
+          "rotationY": 6.419,
+          "footprint": {
+            "width": 19,
+            "depth": 21
+          },
+          "height": 111,
+          "variant": 96,
+          "units": 4,
+          "description": "智能体架构区的主塔，把抽象知识锚定在城市坐标上。塔身每一层对应一个知识层级，进入后可查看该建筑收录的知识点。",
+          "knowledgeNodeIds": [
+            "agent-architecture-kn-03",
+            "agent-architecture-kn-04",
+            "agent-architecture-kn-05",
+            "agent-architecture-kn-06"
+          ],
+          "masteryStatus": "mastered"
+        },
+        {
+          "id": "agent-architecture-07",
+          "kind": "knowledge-tower",
+          "type": "知识塔",
+          "name": "KnowledgeTower 08",
+          "districtId": "agent-architecture",
+          "position": [
+            -90.5,
+            -174.5
+          ],
+          "rotationY": 7.316,
+          "footprint": {
+            "width": 19,
+            "depth": 21
+          },
+          "height": 129,
+          "variant": 248,
+          "units": 5,
+          "description": "智能体架构区的主塔，把抽象知识锚定在城市坐标上。塔身每一层对应一个知识层级，进入后可查看该建筑收录的知识点。",
+          "knowledgeNodeIds": [
+            "agent-architecture-kn-11",
+            "agent-architecture-kn-12",
+            "agent-architecture-kn-13",
+            "agent-architecture-kn-14",
+            "agent-architecture-kn-15"
+          ],
+          "masteryStatus": "mastered"
+        }
+      ]
+    },
+    {
+      "id": "rag-research",
+      "meta": {
+        "id": "rag-research",
+        "name": "RAG Research District",
+        "cnName": "检索增强研究区",
+        "center": [
+          152,
+          -138
+        ],
+        "radius": 78,
+        "accent": "#8f6bff",
+        "signature": "research-building",
+        "description": "围绕切分、向量化、混合检索与重排，构造可溯源的企业知识问答链路。"
+      },
+      "buildings": [
+        {
+          "id": "rag-research-00",
+          "kind": "research-building",
+          "type": "研究设施",
+          "name": "ResearchBuilding 01",
+          "districtId": "rag-research",
+          "position": [
+            152,
+            -138
+          ],
+          "rotationY": 1.571,
+          "footprint": {
+            "width": 40,
+            "depth": 25
+          },
+          "height": 57,
+          "variant": 481,
+          "units": 6,
+          "description": "检索增强研究区的研究设施，用于承载检索、评测与实验类知识。内部装置按主题组织知识交互点。",
+          "knowledgeNodeIds": [
+            "rag-research-kn-05",
+            "rag-research-kn-06",
+            "rag-research-kn-07",
+            "rag-research-kn-08",
+            "rag-research-kn-09",
+            "rag-research-kn-10"
+          ],
+          "masteryStatus": "learning"
+        },
+        {
+          "id": "rag-research-01",
+          "kind": "research-building",
+          "type": "研究设施",
+          "name": "ResearchBuilding 02",
+          "districtId": "rag-research",
+          "position": [
+            200,
+            -120
+          ],
+          "rotationY": 1.931,
+          "footprint": {
+            "width": 40,
+            "depth": 31
+          },
+          "height": 44,
+          "variant": 413,
+          "units": 6,
+          "description": "检索增强研究区的研究设施，用于承载检索、评测与实验类知识。内部装置按主题组织知识交互点。",
+          "knowledgeNodeIds": [
+            "rag-research-kn-06",
+            "rag-research-kn-07",
+            "rag-research-kn-08",
+            "rag-research-kn-09",
+            "rag-research-kn-10",
+            "rag-research-kn-11"
+          ],
+          "masteryStatus": "mastered"
+        },
+        {
+          "id": "rag-research-02",
+          "kind": "knowledge-tower",
+          "type": "知识塔",
+          "name": "KnowledgeTower 03",
+          "districtId": "rag-research",
+          "position": [
+            170,
+            -82
+          ],
+          "rotationY": 2.828,
+          "footprint": {
+            "width": 18,
+            "depth": 18
+          },
+          "height": 119,
+          "variant": 863,
+          "units": 4,
+          "description": "检索增强研究区的主塔，把抽象知识锚定在城市坐标上。塔身每一层对应一个知识层级，进入后可查看该建筑收录的知识点。",
+          "knowledgeNodeIds": [
+            "rag-research-kn-10",
+            "rag-research-kn-11",
+            "rag-research-kn-12",
+            "rag-research-kn-13"
+          ],
+          "masteryStatus": "learning"
+        },
+        {
+          "id": "rag-research-03",
+          "kind": "data-center",
+          "type": "数据中心",
+          "name": "DataCenter 04",
+          "districtId": "rag-research",
+          "position": [
+            114.5,
+            -81
+          ],
+          "rotationY": 3.726,
+          "footprint": {
+            "width": 48,
+            "depth": 46
+          },
+          "height": 21,
+          "variant": 683,
+          "units": 3,
+          "description": "检索增强研究区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+          "knowledgeNodeIds": [
+            "rag-research-kn-00",
+            "rag-research-kn-01",
+            "rag-research-kn-02"
+          ],
+          "masteryStatus": "not-started"
+        },
+        {
+          "id": "rag-research-04",
+          "kind": "energy-core",
+          "type": "能源核心",
+          "name": "EnergyCore 05",
+          "districtId": "rag-research",
+          "position": [
+            79.5,
+            -131.5
+          ],
+          "rotationY": 4.624,
+          "footprint": {
+            "width": 21,
+            "depth": 23
+          },
+          "height": 23,
+          "variant": 163,
+          "units": 5,
+          "description": "检索增强研究区的能源节点，为整个城区提供能量。 condense 了本区最关键的一组概念。",
+          "knowledgeNodeIds": [
+            "rag-research-kn-03",
+            "rag-research-kn-04",
+            "rag-research-kn-05",
+            "rag-research-kn-06",
+            "rag-research-kn-07"
+          ],
+          "masteryStatus": "not-started"
+        },
+        {
+          "id": "rag-research-05",
+          "kind": "research-building",
+          "type": "研究设施",
+          "name": "ResearchBuilding 06",
+          "districtId": "rag-research",
+          "position": [
+            115,
+            -177
+          ],
+          "rotationY": 5.521,
+          "footprint": {
+            "width": 37,
+            "depth": 31
+          },
+          "height": 39,
+          "variant": 576,
+          "units": 6,
+          "description": "检索增强研究区的研究设施，用于承载检索、评测与实验类知识。内部装置按主题组织知识交互点。",
+          "knowledgeNodeIds": [
+            "rag-research-kn-05",
+            "rag-research-kn-06",
+            "rag-research-kn-07",
+            "rag-research-kn-08",
+            "rag-research-kn-09",
+            "rag-research-kn-10"
+          ],
+          "masteryStatus": "not-started"
+        },
+        {
+          "id": "rag-research-06",
+          "kind": "research-building",
+          "type": "研究设施",
+          "name": "ResearchBuilding 07",
+          "districtId": "rag-research",
+          "position": [
+            158.5,
+            -185.5
+          ],
+          "rotationY": 6.419,
+          "footprint": {
+            "width": 42,
+            "depth": 23
+          },
+          "height": 44,
+          "variant": 677,
+          "units": 4,
+          "description": "检索增强研究区的研究设施，用于承载检索、评测与实验类知识。内部装置按主题组织知识交互点。",
+          "knowledgeNodeIds": [
+            "rag-research-kn-03",
+            "rag-research-kn-04",
+            "rag-research-kn-05",
+            "rag-research-kn-06"
+          ],
+          "masteryStatus": "not-started"
+        },
+        {
+          "id": "rag-research-07",
+          "kind": "research-building",
+          "type": "研究设施",
+          "name": "ResearchBuilding 08",
+          "districtId": "rag-research",
+          "position": [
+            217.5,
+            -177
+          ],
+          "rotationY": 7.316,
+          "footprint": {
+            "width": 36,
+            "depth": 31
+          },
+          "height": 37,
+          "variant": 235,
+          "units": 4,
+          "description": "检索增强研究区的研究设施，用于承载检索、评测与实验类知识。内部装置按主题组织知识交互点。",
+          "knowledgeNodeIds": [
+            "rag-research-kn-01",
+            "rag-research-kn-02",
+            "rag-research-kn-03",
+            "rag-research-kn-04"
+          ],
+          "masteryStatus": "not-started"
+        }
+      ]
+    },
+    {
+      "id": "model-engineering",
+      "meta": {
+        "id": "model-engineering",
+        "name": "Model Engineering District",
+        "cnName": "模型工程区",
+        "center": [
+          152,
+          138
+        ],
+        "radius": 78,
+        "accent": "#4f9dff",
+        "signature": "data-center",
+        "description": "从注意力机制到推理优化，理解模型内部原理并把它稳定接入产品。"
+      },
+      "buildings": [
+        {
+          "id": "model-engineering-00",
+          "kind": "data-center",
+          "type": "数据中心",
+          "name": "DataCenter 01",
+          "districtId": "model-engineering",
+          "position": [
+            152,
+            138
+          ],
+          "rotationY": 1.571,
+          "footprint": {
+            "width": 43,
+            "depth": 41
+          },
+          "height": 35,
+          "variant": 624,
+          "units": 6,
+          "description": "模型工程区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+          "knowledgeNodeIds": [
+            "model-engineering-kn-13",
+            "model-engineering-kn-14",
+            "model-engineering-kn-15",
+            "model-engineering-kn-00",
+            "model-engineering-kn-01",
+            "model-engineering-kn-02"
+          ],
+          "masteryStatus": "mastered"
+        },
+        {
+          "id": "model-engineering-01",
+          "kind": "data-center",
+          "type": "数据中心",
+          "name": "DataCenter 02",
+          "districtId": "model-engineering",
+          "position": [
+            208,
+            159
+          ],
+          "rotationY": 1.931,
+          "footprint": {
+            "width": 34,
+            "depth": 39
+          },
+          "height": 19,
+          "variant": 697,
+          "units": 5,
+          "description": "模型工程区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+          "knowledgeNodeIds": [
+            "model-engineering-kn-08",
+            "model-engineering-kn-09",
+            "model-engineering-kn-10",
+            "model-engineering-kn-11",
+            "model-engineering-kn-12"
+          ],
+          "masteryStatus": "not-started"
+        },
+        {
+          "id": "model-engineering-02",
+          "kind": "research-building",
+          "type": "研究设施",
+          "name": "ResearchBuilding 03",
+          "districtId": "model-engineering",
+          "position": [
+            176,
+            212.5
+          ],
+          "rotationY": 2.828,
+          "footprint": {
+            "width": 36,
+            "depth": 30
+          },
+          "height": 40,
+          "variant": 5,
+          "units": 6,
+          "description": "模型工程区的研究设施，用于承载检索、评测与实验类知识。内部装置按主题组织知识交互点。",
+          "knowledgeNodeIds": [
+            "model-engineering-kn-00",
+            "model-engineering-kn-01",
+            "model-engineering-kn-02",
+            "model-engineering-kn-03",
+            "model-engineering-kn-04",
+            "model-engineering-kn-05"
+          ],
+          "masteryStatus": "learning"
+        },
+        {
+          "id": "model-engineering-03",
+          "kind": "residential-tower",
+          "type": "居住塔",
+          "name": "ResidentialTower 04",
+          "districtId": "model-engineering",
+          "position": [
+            126,
+            177.5
+          ],
+          "rotationY": 3.726,
+          "footprint": {
+            "width": 15,
+            "depth": 16
+          },
+          "height": 50,
+          "variant": 801,
+          "units": 5,
+          "description": "模型工程区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑的知识点清单。",
+          "knowledgeNodeIds": [
+            "model-engineering-kn-08",
+            "model-engineering-kn-09",
+            "model-engineering-kn-10",
+            "model-engineering-kn-11",
+            "model-engineering-kn-12"
+          ],
+          "masteryStatus": "mastered"
+        },
+        {
+          "id": "model-engineering-04",
+          "kind": "energy-core",
+          "type": "能源核心",
+          "name": "EnergyCore 05",
+          "districtId": "model-engineering",
+          "position": [
+            105.5,
+            142
+          ],
+          "rotationY": 4.624,
+          "footprint": {
+            "width": 25,
+            "depth": 26
+          },
+          "height": 25,
+          "variant": 503,
+          "units": 4,
+          "description": "模型工程区的能源节点，为整个城区提供能量。 condense 了本区最关键的一组概念。",
+          "knowledgeNodeIds": [
+            "model-engineering-kn-05",
+            "model-engineering-kn-06",
+            "model-engineering-kn-07",
+            "model-engineering-kn-08"
+          ],
+          "masteryStatus": "mastered"
+        },
+        {
+          "id": "model-engineering-05",
+          "kind": "data-center",
+          "type": "数据中心",
+          "name": "DataCenter 06",
+          "districtId": "model-engineering",
+          "position": [
+            105,
+            89
+          ],
+          "rotationY": 5.521,
+          "footprint": {
+            "width": 45,
+            "depth": 44
+          },
+          "height": 25,
+          "variant": 475,
+          "units": 4,
+          "description": "模型工程区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+          "knowledgeNodeIds": [
+            "model-engineering-kn-15",
+            "model-engineering-kn-00",
+            "model-engineering-kn-01",
+            "model-engineering-kn-02"
+          ],
+          "masteryStatus": "mastered"
+        },
+        {
+          "id": "model-engineering-06",
+          "kind": "data-center",
+          "type": "数据中心",
+          "name": "DataCenter 07",
+          "districtId": "model-engineering",
+          "position": [
+            158.5,
+            89
+          ],
+          "rotationY": 6.419,
+          "footprint": {
+            "width": 47,
+            "depth": 45
+          },
+          "height": 28,
+          "variant": 8,
+          "units": 4,
+          "description": "模型工程区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+          "knowledgeNodeIds": [
+            "model-engineering-kn-04",
+            "model-engineering-kn-05",
+            "model-engineering-kn-06",
+            "model-engineering-kn-07"
+          ],
+          "masteryStatus": "not-started"
+        },
+        {
+          "id": "model-engineering-07",
+          "kind": "data-center",
+          "type": "数据中心",
+          "name": "DataCenter 08",
+          "districtId": "model-engineering",
+          "position": [
+            190.5,
+            115
+          ],
+          "rotationY": 7.316,
+          "footprint": {
+            "width": 42,
+            "depth": 47
+          },
+          "height": 23,
+          "variant": 377,
+          "units": 5,
+          "description": "模型工程区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+          "knowledgeNodeIds": [
+            "model-engineering-kn-06",
+            "model-engineering-kn-07",
+            "model-engineering-kn-08",
+            "model-engineering-kn-09",
+            "model-engineering-kn-10"
+          ],
+          "masteryStatus": "mastered"
+        }
+      ]
+    },
+    {
+      "id": "python-backend",
+      "meta": {
+        "id": "python-backend",
+        "name": "Python & Backend District",
+        "cnName": "Python 与后端区",
+        "center": [
+          -152,
+          138
+        ],
+        "radius": 78,
+        "accent": "#ffb84d",
+        "signature": "residential-tower",
+        "description": "以 FastAPI 与 PostgreSQL 为骨架，支撑异步任务、流式输出与可靠的数据访问。"
+      },
+      "buildings": [
+        {
+          "id": "python-backend-00",
+          "kind": "residential-tower",
+          "type": "居住塔",
+          "name": "ResidentialTower 01",
+          "districtId": "python-backend",
+          "position": [
+            -152,
+            138
+          ],
+          "rotationY": 1.571,
+          "footprint": {
+            "width": 18,
+            "depth": 14
+          },
+          "height": 85,
+          "variant": 734,
+          "units": 4,
+          "description": "Python 与后端区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑的知识点清单。",
+          "knowledgeNodeIds": [
+            "python-backend-kn-00",
+            "python-backend-kn-01",
+            "python-backend-kn-02",
+            "python-backend-kn-03"
+          ],
+          "masteryStatus": "not-started"
+        },
+        {
+          "id": "python-backend-01",
+          "kind": "residential-tower",
+          "type": "居住塔",
+          "name": "ResidentialTower 02",
+          "districtId": "python-backend",
+          "position": [
+            -99,
+            158
+          ],
+          "rotationY": 1.931,
+          "footprint": {
+            "width": 16,
+            "depth": 17
+          },
+          "height": 63,
+          "variant": 561,
+          "units": 5,
+          "description": "Python 与后端区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑的知识点清单。",
+          "knowledgeNodeIds": [
+            "python-backend-kn-06",
+            "python-backend-kn-07",
+            "python-backend-kn-08",
+            "python-backend-kn-09",
+            "python-backend-kn-10"
+          ],
+          "masteryStatus": "learning"
+        },
+        {
+          "id": "python-backend-02",
+          "kind": "knowledge-tower",
+          "type": "知识塔",
+          "name": "KnowledgeTower 03",
+          "districtId": "python-backend",
+          "position": [
+            -132.5,
+            198
+          ],
+          "rotationY": 2.828,
+          "footprint": {
+            "width": 19,
+            "depth": 17
+          },
+          "height": 100,
+          "variant": 952,
+          "units": 4,
+          "description": "Python 与后端区的主塔，把抽象知识锚定在城市坐标上。塔身每一层对应一个知识层级，进入后可查看该建筑收录的知识点。",
+          "knowledgeNodeIds": [
+            "python-backend-kn-01",
+            "python-backend-kn-02",
+            "python-backend-kn-03",
+            "python-backend-kn-04"
+          ],
+          "masteryStatus": "mastered"
+        },
+        {
+          "id": "python-backend-03",
+          "kind": "data-center",
+          "type": "数据中心",
+          "name": "DataCenter 04",
+          "districtId": "python-backend",
+          "position": [
+            -192.5,
+            199.5
+          ],
+          "rotationY": 3.726,
+          "footprint": {
+            "width": 39,
+            "depth": 45
+          },
+          "height": 29,
+          "variant": 119,
+          "units": 5,
+          "description": "Python 与后端区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+          "knowledgeNodeIds": [
+            "python-backend-kn-06",
+            "python-backend-kn-07",
+            "python-backend-kn-08",
+            "python-backend-kn-09",
+            "python-backend-kn-10"
+          ],
+          "masteryStatus": "not-started"
+        },
+        {
+          "id": "python-backend-04",
+          "kind": "energy-core",
+          "type": "能源核心",
+          "name": "EnergyCore 05",
+          "districtId": "python-backend",
+          "position": [
+            -207.5,
+            143
+          ],
+          "rotationY": 4.624,
+          "footprint": {
+            "width": 22,
+            "depth": 21
+          },
+          "height": 31,
+          "variant": 229,
+          "units": 5,
+          "description": "Python 与后端区的能源节点，为整个城区提供能量。 condense 了本区最关键的一组概念。",
+          "knowledgeNodeIds": [
+            "python-backend-kn-06",
+            "python-backend-kn-07",
+            "python-backend-kn-08",
+            "python-backend-kn-09",
+            "python-backend-kn-10"
+          ],
+          "masteryStatus": "not-started"
+        },
+        {
+          "id": "python-backend-05",
+          "kind": "residential-tower",
+          "type": "居住塔",
+          "name": "ResidentialTower 06",
+          "districtId": "python-backend",
+          "position": [
+            -187,
+            101
+          ],
+          "rotationY": 5.521,
+          "footprint": {
+            "width": 19,
+            "depth": 20
+          },
+          "height": 46,
+          "variant": 723,
+          "units": 5,
+          "description": "Python 与后端区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑的知识点清单。",
+          "knowledgeNodeIds": [
+            "python-backend-kn-04",
+            "python-backend-kn-05",
+            "python-backend-kn-06",
+            "python-backend-kn-07",
+            "python-backend-kn-08"
+          ],
+          "masteryStatus": "not-started"
+        },
+        {
+          "id": "python-backend-06",
+          "kind": "residential-tower",
+          "type": "居住塔",
+          "name": "ResidentialTower 07",
+          "districtId": "python-backend",
+          "position": [
+            -146,
+            93.5
+          ],
+          "rotationY": 6.419,
+          "footprint": {
+            "width": 14,
+            "depth": 18
+          },
+          "height": 48,
+          "variant": 964,
+          "units": 5,
+          "description": "Python 与后端区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑的知识点清单。",
+          "knowledgeNodeIds": [
+            "python-backend-kn-01",
+            "python-backend-kn-02",
+            "python-backend-kn-03",
+            "python-backend-kn-04",
+            "python-backend-kn-05"
+          ],
+          "masteryStatus": "learning"
+        },
+        {
+          "id": "python-backend-07",
+          "kind": "residential-tower",
+          "type": "居住塔",
+          "name": "ResidentialTower 08",
+          "districtId": "python-backend",
+          "position": [
+            -108.5,
+            112
+          ],
+          "rotationY": 7.316,
+          "footprint": {
+            "width": 18,
+            "depth": 17
+          },
+          "height": 61,
+          "variant": 382,
+          "units": 4,
+          "description": "Python 与后端区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑的知识点清单。",
+          "knowledgeNodeIds": [
+            "python-backend-kn-10",
+            "python-backend-kn-11",
+            "python-backend-kn-12",
+            "python-backend-kn-13"
+          ],
+          "masteryStatus": "not-started"
+        }
+      ]
+    }
+  ],
+  "coreTower": {
+    "id": "core-ai-tower",
+    "kind": "knowledge-tower",
+    "type": "中央核心塔",
+    "name": "AI Core Tower",
+    "districtId": "core",
+    "position": [
+      0,
+      0
+    ],
+    "rotationY": 0,
+    "footprint": {
+      "width": 46,
+      "depth": 46
+    },
+    "height": 236,
+    "variant": 7,
+    "units": 8,
+    "description": "城市唯一制高点，汇总 AI 工程全景、知识宫殿、评估驱动开发与系统可观测性等顶层概念。",
+    "knowledgeNodeIds": [
+      "core-kn-00",
+      "core-kn-01",
+      "core-kn-02",
+      "core-kn-03",
+      "core-kn-04",
+      "core-kn-05",
+      "core-kn-06",
+      "core-kn-07"
+    ],
+    "masteryStatus": "learning"
+  },
+  "buildings": [
+    {
+      "id": "core-ai-tower",
+      "kind": "knowledge-tower",
+      "type": "中央核心塔",
+      "name": "AI Core Tower",
+      "districtId": "core",
+      "position": [
+        0,
+        0
+      ],
+      "rotationY": 0,
+      "footprint": {
+        "width": 46,
+        "depth": 46
+      },
+      "height": 236,
+      "variant": 7,
+      "units": 8,
+      "description": "城市唯一制高点，汇总 AI 工程全景、知识宫殿、评估驱动开发与系统可观测性等顶层概念。",
+      "knowledgeNodeIds": [
+        "core-kn-00",
+        "core-kn-01",
+        "core-kn-02",
+        "core-kn-03",
+        "core-kn-04",
+        "core-kn-05",
+        "core-kn-06",
+        "core-kn-07"
+      ],
+      "masteryStatus": "learning"
+    },
+    {
+      "id": "agent-architecture-00",
+      "kind": "knowledge-tower",
+      "type": "知识塔",
+      "name": "KnowledgeTower 01",
+      "districtId": "agent-architecture",
+      "position": [
+        -152,
+        -138
+      ],
+      "rotationY": 1.571,
+      "footprint": {
+        "width": 16,
+        "depth": 21
+      },
+      "height": 123,
+      "variant": 699,
+      "units": 4,
+      "description": "智能体架构区的主塔，把抽象知识锚定在城市坐标上。塔身每一层对应一个知识层级，进入后可查看该建筑收录的知识点。",
+      "knowledgeNodeIds": [
+        "agent-architecture-kn-07",
+        "agent-architecture-kn-08",
+        "agent-architecture-kn-09",
+        "agent-architecture-kn-10"
+      ],
+      "masteryStatus": "mastered"
+    },
+    {
+      "id": "agent-architecture-01",
+      "kind": "knowledge-tower",
+      "type": "知识塔",
+      "name": "KnowledgeTower 02",
+      "districtId": "agent-architecture",
+      "position": [
+        -78,
+        -110
+      ],
+      "rotationY": 1.931,
+      "footprint": {
+        "width": 22,
+        "depth": 22
+      },
+      "height": 127,
+      "variant": 422,
+      "units": 5,
+      "description": "智能体架构区的主塔，把抽象知识锚定在城市坐标上。塔身每一层对应一个知识层级，进入后可查看该建筑收录的知识点。",
+      "knowledgeNodeIds": [
+        "agent-architecture-kn-12",
+        "agent-architecture-kn-13",
+        "agent-architecture-kn-14",
+        "agent-architecture-kn-15",
+        "agent-architecture-kn-00"
+      ],
+      "masteryStatus": "mastered"
+    },
+    {
+      "id": "agent-architecture-02",
+      "kind": "residential-tower",
+      "type": "居住塔",
+      "name": "ResidentialTower 03",
+      "districtId": "agent-architecture",
+      "position": [
+        -129,
+        -66.5
+      ],
+      "rotationY": 2.828,
+      "footprint": {
+        "width": 17,
+        "depth": 14
+      },
+      "height": 65,
+      "variant": 970,
+      "units": 5,
+      "description": "智能体架构区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑的知识点清单。",
+      "knowledgeNodeIds": [
+        "agent-architecture-kn-06",
+        "agent-architecture-kn-07",
+        "agent-architecture-kn-08",
+        "agent-architecture-kn-09",
+        "agent-architecture-kn-10"
+      ],
+      "masteryStatus": "mastered"
+    },
+    {
+      "id": "agent-architecture-03",
+      "kind": "data-center",
+      "type": "数据中心",
+      "name": "DataCenter 04",
+      "districtId": "agent-architecture",
+      "position": [
+        -180.5,
+        -94.5
+      ],
+      "rotationY": 3.726,
+      "footprint": {
+        "width": 46,
+        "depth": 41
+      },
+      "height": 19,
+      "variant": 249,
+      "units": 3,
+      "description": "智能体架构区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+      "knowledgeNodeIds": [
+        "agent-architecture-kn-11",
+        "agent-architecture-kn-12",
+        "agent-architecture-kn-13"
+      ],
+      "masteryStatus": "mastered"
+    },
+    {
+      "id": "agent-architecture-04",
+      "kind": "energy-core",
+      "type": "能源核心",
+      "name": "EnergyCore 05",
+      "districtId": "agent-architecture",
+      "position": [
+        -207.5,
+        -133
+      ],
+      "rotationY": 4.624,
+      "footprint": {
+        "width": 26,
+        "depth": 22
+      },
+      "height": 31,
+      "variant": 694,
+      "units": 3,
+      "description": "智能体架构区的能源节点，为整个城区提供能量。 condense 了本区最关键的一组概念。",
+      "knowledgeNodeIds": [
+        "agent-architecture-kn-04",
+        "agent-architecture-kn-05",
+        "agent-architecture-kn-06"
+      ],
+      "masteryStatus": "not-started"
+    },
+    {
+      "id": "agent-architecture-05",
+      "kind": "knowledge-tower",
+      "type": "知识塔",
+      "name": "KnowledgeTower 06",
+      "districtId": "agent-architecture",
+      "position": [
+        -194.5,
+        -182.5
+      ],
+      "rotationY": 5.521,
+      "footprint": {
+        "width": 20,
+        "depth": 22
+      },
+      "height": 86,
+      "variant": 887,
+      "units": 5,
+      "description": "智能体架构区的主塔，把抽象知识锚定在城市坐标上。塔身每一层对应一个知识层级，进入后可查看该建筑收录的知识点。",
+      "knowledgeNodeIds": [
+        "agent-architecture-kn-05",
+        "agent-architecture-kn-06",
+        "agent-architecture-kn-07",
+        "agent-architecture-kn-08",
+        "agent-architecture-kn-09"
+      ],
+      "masteryStatus": "learning"
+    },
+    {
+      "id": "agent-architecture-06",
+      "kind": "knowledge-tower",
+      "type": "知识塔",
+      "name": "KnowledgeTower 07",
+      "districtId": "agent-architecture",
+      "position": [
+        -146,
+        -183
+      ],
+      "rotationY": 6.419,
+      "footprint": {
+        "width": 19,
+        "depth": 21
+      },
+      "height": 111,
+      "variant": 96,
+      "units": 4,
+      "description": "智能体架构区的主塔，把抽象知识锚定在城市坐标上。塔身每一层对应一个知识层级，进入后可查看该建筑收录的知识点。",
+      "knowledgeNodeIds": [
+        "agent-architecture-kn-03",
+        "agent-architecture-kn-04",
+        "agent-architecture-kn-05",
+        "agent-architecture-kn-06"
+      ],
+      "masteryStatus": "mastered"
+    },
+    {
+      "id": "agent-architecture-07",
+      "kind": "knowledge-tower",
+      "type": "知识塔",
+      "name": "KnowledgeTower 08",
+      "districtId": "agent-architecture",
+      "position": [
+        -90.5,
+        -174.5
+      ],
+      "rotationY": 7.316,
+      "footprint": {
+        "width": 19,
+        "depth": 21
+      },
+      "height": 129,
+      "variant": 248,
+      "units": 5,
+      "description": "智能体架构区的主塔，把抽象知识锚定在城市坐标上。塔身每一层对应一个知识层级，进入后可查看该建筑收录的知识点。",
+      "knowledgeNodeIds": [
+        "agent-architecture-kn-11",
+        "agent-architecture-kn-12",
+        "agent-architecture-kn-13",
+        "agent-architecture-kn-14",
+        "agent-architecture-kn-15"
+      ],
+      "masteryStatus": "mastered"
+    },
+    {
+      "id": "rag-research-00",
+      "kind": "research-building",
+      "type": "研究设施",
+      "name": "ResearchBuilding 01",
+      "districtId": "rag-research",
+      "position": [
+        152,
+        -138
+      ],
+      "rotationY": 1.571,
+      "footprint": {
+        "width": 40,
+        "depth": 25
+      },
+      "height": 57,
+      "variant": 481,
+      "units": 6,
+      "description": "检索增强研究区的研究设施，用于承载检索、评测与实验类知识。内部装置按主题组织知识交互点。",
+      "knowledgeNodeIds": [
+        "rag-research-kn-05",
+        "rag-research-kn-06",
+        "rag-research-kn-07",
+        "rag-research-kn-08",
+        "rag-research-kn-09",
+        "rag-research-kn-10"
+      ],
+      "masteryStatus": "learning"
+    },
+    {
+      "id": "rag-research-01",
+      "kind": "research-building",
+      "type": "研究设施",
+      "name": "ResearchBuilding 02",
+      "districtId": "rag-research",
+      "position": [
+        200,
+        -120
+      ],
+      "rotationY": 1.931,
+      "footprint": {
+        "width": 40,
+        "depth": 31
+      },
+      "height": 44,
+      "variant": 413,
+      "units": 6,
+      "description": "检索增强研究区的研究设施，用于承载检索、评测与实验类知识。内部装置按主题组织知识交互点。",
+      "knowledgeNodeIds": [
+        "rag-research-kn-06",
+        "rag-research-kn-07",
+        "rag-research-kn-08",
+        "rag-research-kn-09",
+        "rag-research-kn-10",
+        "rag-research-kn-11"
+      ],
+      "masteryStatus": "mastered"
+    },
+    {
+      "id": "rag-research-02",
+      "kind": "knowledge-tower",
+      "type": "知识塔",
+      "name": "KnowledgeTower 03",
+      "districtId": "rag-research",
+      "position": [
+        170,
+        -82
+      ],
+      "rotationY": 2.828,
+      "footprint": {
+        "width": 18,
+        "depth": 18
+      },
+      "height": 119,
+      "variant": 863,
+      "units": 4,
+      "description": "检索增强研究区的主塔，把抽象知识锚定在城市坐标上。塔身每一层对应一个知识层级，进入后可查看该建筑收录的知识点。",
+      "knowledgeNodeIds": [
+        "rag-research-kn-10",
+        "rag-research-kn-11",
+        "rag-research-kn-12",
+        "rag-research-kn-13"
+      ],
+      "masteryStatus": "learning"
+    },
+    {
+      "id": "rag-research-03",
+      "kind": "data-center",
+      "type": "数据中心",
+      "name": "DataCenter 04",
+      "districtId": "rag-research",
+      "position": [
+        114.5,
+        -81
+      ],
+      "rotationY": 3.726,
+      "footprint": {
+        "width": 48,
+        "depth": 46
+      },
+      "height": 21,
+      "variant": 683,
+      "units": 3,
+      "description": "检索增强研究区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+      "knowledgeNodeIds": [
+        "rag-research-kn-00",
+        "rag-research-kn-01",
+        "rag-research-kn-02"
+      ],
+      "masteryStatus": "not-started"
+    },
+    {
+      "id": "rag-research-04",
+      "kind": "energy-core",
+      "type": "能源核心",
+      "name": "EnergyCore 05",
+      "districtId": "rag-research",
+      "position": [
+        79.5,
+        -131.5
+      ],
+      "rotationY": 4.624,
+      "footprint": {
+        "width": 21,
+        "depth": 23
+      },
+      "height": 23,
+      "variant": 163,
+      "units": 5,
+      "description": "检索增强研究区的能源节点，为整个城区提供能量。 condense 了本区最关键的一组概念。",
+      "knowledgeNodeIds": [
+        "rag-research-kn-03",
+        "rag-research-kn-04",
+        "rag-research-kn-05",
+        "rag-research-kn-06",
+        "rag-research-kn-07"
+      ],
+      "masteryStatus": "not-started"
+    },
+    {
+      "id": "rag-research-05",
+      "kind": "research-building",
+      "type": "研究设施",
+      "name": "ResearchBuilding 06",
+      "districtId": "rag-research",
+      "position": [
+        115,
+        -177
+      ],
+      "rotationY": 5.521,
+      "footprint": {
+        "width": 37,
+        "depth": 31
+      },
+      "height": 39,
+      "variant": 576,
+      "units": 6,
+      "description": "检索增强研究区的研究设施，用于承载检索、评测与实验类知识。内部装置按主题组织知识交互点。",
+      "knowledgeNodeIds": [
+        "rag-research-kn-05",
+        "rag-research-kn-06",
+        "rag-research-kn-07",
+        "rag-research-kn-08",
+        "rag-research-kn-09",
+        "rag-research-kn-10"
+      ],
+      "masteryStatus": "not-started"
+    },
+    {
+      "id": "rag-research-06",
+      "kind": "research-building",
+      "type": "研究设施",
+      "name": "ResearchBuilding 07",
+      "districtId": "rag-research",
+      "position": [
+        158.5,
+        -185.5
+      ],
+      "rotationY": 6.419,
+      "footprint": {
+        "width": 42,
+        "depth": 23
+      },
+      "height": 44,
+      "variant": 677,
+      "units": 4,
+      "description": "检索增强研究区的研究设施，用于承载检索、评测与实验类知识。内部装置按主题组织知识交互点。",
+      "knowledgeNodeIds": [
+        "rag-research-kn-03",
+        "rag-research-kn-04",
+        "rag-research-kn-05",
+        "rag-research-kn-06"
+      ],
+      "masteryStatus": "not-started"
+    },
+    {
+      "id": "rag-research-07",
+      "kind": "research-building",
+      "type": "研究设施",
+      "name": "ResearchBuilding 08",
+      "districtId": "rag-research",
+      "position": [
+        217.5,
+        -177
+      ],
+      "rotationY": 7.316,
+      "footprint": {
+        "width": 36,
+        "depth": 31
+      },
+      "height": 37,
+      "variant": 235,
+      "units": 4,
+      "description": "检索增强研究区的研究设施，用于承载检索、评测与实验类知识。内部装置按主题组织知识交互点。",
+      "knowledgeNodeIds": [
+        "rag-research-kn-01",
+        "rag-research-kn-02",
+        "rag-research-kn-03",
+        "rag-research-kn-04"
+      ],
+      "masteryStatus": "not-started"
+    },
+    {
+      "id": "model-engineering-00",
+      "kind": "data-center",
+      "type": "数据中心",
+      "name": "DataCenter 01",
+      "districtId": "model-engineering",
+      "position": [
+        152,
+        138
+      ],
+      "rotationY": 1.571,
+      "footprint": {
+        "width": 43,
+        "depth": 41
+      },
+      "height": 35,
+      "variant": 624,
+      "units": 6,
+      "description": "模型工程区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+      "knowledgeNodeIds": [
+        "model-engineering-kn-13",
+        "model-engineering-kn-14",
+        "model-engineering-kn-15",
+        "model-engineering-kn-00",
+        "model-engineering-kn-01",
+        "model-engineering-kn-02"
+      ],
+      "masteryStatus": "mastered"
+    },
+    {
+      "id": "model-engineering-01",
+      "kind": "data-center",
+      "type": "数据中心",
+      "name": "DataCenter 02",
+      "districtId": "model-engineering",
+      "position": [
+        208,
+        159
+      ],
+      "rotationY": 1.931,
+      "footprint": {
+        "width": 34,
+        "depth": 39
+      },
+      "height": 19,
+      "variant": 697,
+      "units": 5,
+      "description": "模型工程区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+      "knowledgeNodeIds": [
+        "model-engineering-kn-08",
+        "model-engineering-kn-09",
+        "model-engineering-kn-10",
+        "model-engineering-kn-11",
+        "model-engineering-kn-12"
+      ],
+      "masteryStatus": "not-started"
+    },
+    {
+      "id": "model-engineering-02",
+      "kind": "research-building",
+      "type": "研究设施",
+      "name": "ResearchBuilding 03",
+      "districtId": "model-engineering",
+      "position": [
+        176,
+        212.5
+      ],
+      "rotationY": 2.828,
+      "footprint": {
+        "width": 36,
+        "depth": 30
+      },
+      "height": 40,
+      "variant": 5,
+      "units": 6,
+      "description": "模型工程区的研究设施，用于承载检索、评测与实验类知识。内部装置按主题组织知识交互点。",
+      "knowledgeNodeIds": [
+        "model-engineering-kn-00",
+        "model-engineering-kn-01",
+        "model-engineering-kn-02",
+        "model-engineering-kn-03",
+        "model-engineering-kn-04",
+        "model-engineering-kn-05"
+      ],
+      "masteryStatus": "learning"
+    },
+    {
+      "id": "model-engineering-03",
+      "kind": "residential-tower",
+      "type": "居住塔",
+      "name": "ResidentialTower 04",
+      "districtId": "model-engineering",
+      "position": [
+        126,
+        177.5
+      ],
+      "rotationY": 3.726,
+      "footprint": {
+        "width": 15,
+        "depth": 16
+      },
+      "height": 50,
+      "variant": 801,
+      "units": 5,
+      "description": "模型工程区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑的知识点清单。",
+      "knowledgeNodeIds": [
+        "model-engineering-kn-08",
+        "model-engineering-kn-09",
+        "model-engineering-kn-10",
+        "model-engineering-kn-11",
+        "model-engineering-kn-12"
+      ],
+      "masteryStatus": "mastered"
+    },
+    {
+      "id": "model-engineering-04",
+      "kind": "energy-core",
+      "type": "能源核心",
+      "name": "EnergyCore 05",
+      "districtId": "model-engineering",
+      "position": [
+        105.5,
+        142
+      ],
+      "rotationY": 4.624,
+      "footprint": {
+        "width": 25,
+        "depth": 26
+      },
+      "height": 25,
+      "variant": 503,
+      "units": 4,
+      "description": "模型工程区的能源节点，为整个城区提供能量。 condense 了本区最关键的一组概念。",
+      "knowledgeNodeIds": [
+        "model-engineering-kn-05",
+        "model-engineering-kn-06",
+        "model-engineering-kn-07",
+        "model-engineering-kn-08"
+      ],
+      "masteryStatus": "mastered"
+    },
+    {
+      "id": "model-engineering-05",
+      "kind": "data-center",
+      "type": "数据中心",
+      "name": "DataCenter 06",
+      "districtId": "model-engineering",
+      "position": [
+        105,
+        89
+      ],
+      "rotationY": 5.521,
+      "footprint": {
+        "width": 45,
+        "depth": 44
+      },
+      "height": 25,
+      "variant": 475,
+      "units": 4,
+      "description": "模型工程区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+      "knowledgeNodeIds": [
+        "model-engineering-kn-15",
+        "model-engineering-kn-00",
+        "model-engineering-kn-01",
+        "model-engineering-kn-02"
+      ],
+      "masteryStatus": "mastered"
+    },
+    {
+      "id": "model-engineering-06",
+      "kind": "data-center",
+      "type": "数据中心",
+      "name": "DataCenter 07",
+      "districtId": "model-engineering",
+      "position": [
+        158.5,
+        89
+      ],
+      "rotationY": 6.419,
+      "footprint": {
+        "width": 47,
+        "depth": 45
+      },
+      "height": 28,
+      "variant": 8,
+      "units": 4,
+      "description": "模型工程区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+      "knowledgeNodeIds": [
+        "model-engineering-kn-04",
+        "model-engineering-kn-05",
+        "model-engineering-kn-06",
+        "model-engineering-kn-07"
+      ],
+      "masteryStatus": "not-started"
+    },
+    {
+      "id": "model-engineering-07",
+      "kind": "data-center",
+      "type": "数据中心",
+      "name": "DataCenter 08",
+      "districtId": "model-engineering",
+      "position": [
+        190.5,
+        115
+      ],
+      "rotationY": 7.316,
+      "footprint": {
+        "width": 42,
+        "depth": 47
+      },
+      "height": 23,
+      "variant": 377,
+      "units": 5,
+      "description": "模型工程区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+      "knowledgeNodeIds": [
+        "model-engineering-kn-06",
+        "model-engineering-kn-07",
+        "model-engineering-kn-08",
+        "model-engineering-kn-09",
+        "model-engineering-kn-10"
+      ],
+      "masteryStatus": "mastered"
+    },
+    {
+      "id": "python-backend-00",
+      "kind": "residential-tower",
+      "type": "居住塔",
+      "name": "ResidentialTower 01",
+      "districtId": "python-backend",
+      "position": [
+        -152,
+        138
+      ],
+      "rotationY": 1.571,
+      "footprint": {
+        "width": 18,
+        "depth": 14
+      },
+      "height": 85,
+      "variant": 734,
+      "units": 4,
+      "description": "Python 与后端区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑的知识点清单。",
+      "knowledgeNodeIds": [
+        "python-backend-kn-00",
+        "python-backend-kn-01",
+        "python-backend-kn-02",
+        "python-backend-kn-03"
+      ],
+      "masteryStatus": "not-started"
+    },
+    {
+      "id": "python-backend-01",
+      "kind": "residential-tower",
+      "type": "居住塔",
+      "name": "ResidentialTower 02",
+      "districtId": "python-backend",
+      "position": [
+        -99,
+        158
+      ],
+      "rotationY": 1.931,
+      "footprint": {
+        "width": 16,
+        "depth": 17
+      },
+      "height": 63,
+      "variant": 561,
+      "units": 5,
+      "description": "Python 与后端区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑的知识点清单。",
+      "knowledgeNodeIds": [
+        "python-backend-kn-06",
+        "python-backend-kn-07",
+        "python-backend-kn-08",
+        "python-backend-kn-09",
+        "python-backend-kn-10"
+      ],
+      "masteryStatus": "learning"
+    },
+    {
+      "id": "python-backend-02",
+      "kind": "knowledge-tower",
+      "type": "知识塔",
+      "name": "KnowledgeTower 03",
+      "districtId": "python-backend",
+      "position": [
+        -132.5,
+        198
+      ],
+      "rotationY": 2.828,
+      "footprint": {
+        "width": 19,
+        "depth": 17
+      },
+      "height": 100,
+      "variant": 952,
+      "units": 4,
+      "description": "Python 与后端区的主塔，把抽象知识锚定在城市坐标上。塔身每一层对应一个知识层级，进入后可查看该建筑收录的知识点。",
+      "knowledgeNodeIds": [
+        "python-backend-kn-01",
+        "python-backend-kn-02",
+        "python-backend-kn-03",
+        "python-backend-kn-04"
+      ],
+      "masteryStatus": "mastered"
+    },
+    {
+      "id": "python-backend-03",
+      "kind": "data-center",
+      "type": "数据中心",
+      "name": "DataCenter 04",
+      "districtId": "python-backend",
+      "position": [
+        -192.5,
+        199.5
+      ],
+      "rotationY": 3.726,
+      "footprint": {
+        "width": 39,
+        "depth": 45
+      },
+      "height": 29,
+      "variant": 119,
+      "units": 5,
+      "description": "Python 与后端区的数据枢纽，存放结构化 facts 与可检索文档。进入后可逐点查看该领域的核心概念。",
+      "knowledgeNodeIds": [
+        "python-backend-kn-06",
+        "python-backend-kn-07",
+        "python-backend-kn-08",
+        "python-backend-kn-09",
+        "python-backend-kn-10"
+      ],
+      "masteryStatus": "not-started"
+    },
+    {
+      "id": "python-backend-04",
+      "kind": "energy-core",
+      "type": "能源核心",
+      "name": "EnergyCore 05",
+      "districtId": "python-backend",
+      "position": [
+        -207.5,
+        143
+      ],
+      "rotationY": 4.624,
+      "footprint": {
+        "width": 22,
+        "depth": 21
+      },
+      "height": 31,
+      "variant": 229,
+      "units": 5,
+      "description": "Python 与后端区的能源节点，为整个城区提供能量。 condense 了本区最关键的一组概念。",
+      "knowledgeNodeIds": [
+        "python-backend-kn-06",
+        "python-backend-kn-07",
+        "python-backend-kn-08",
+        "python-backend-kn-09",
+        "python-backend-kn-10"
+      ],
+      "masteryStatus": "not-started"
+    },
+    {
+      "id": "python-backend-05",
+      "kind": "residential-tower",
+      "type": "居住塔",
+      "name": "ResidentialTower 06",
+      "districtId": "python-backend",
+      "position": [
+        -187,
+        101
+      ],
+      "rotationY": 5.521,
+      "footprint": {
+        "width": 19,
+        "depth": 20
+      },
+      "height": 46,
+      "variant": 723,
+      "units": 5,
+      "description": "Python 与后端区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑的知识点清单。",
+      "knowledgeNodeIds": [
+        "python-backend-kn-04",
+        "python-backend-kn-05",
+        "python-backend-kn-06",
+        "python-backend-kn-07",
+        "python-backend-kn-08"
+      ],
+      "masteryStatus": "not-started"
+    },
+    {
+      "id": "python-backend-06",
+      "kind": "residential-tower",
+      "type": "居住塔",
+      "name": "ResidentialTower 07",
+      "districtId": "python-backend",
+      "position": [
+        -146,
+        93.5
+      ],
+      "rotationY": 6.419,
+      "footprint": {
+        "width": 14,
+        "depth": 18
+      },
+      "height": 48,
+      "variant": 964,
+      "units": 5,
+      "description": "Python 与后端区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑的知识点清单。",
+      "knowledgeNodeIds": [
+        "python-backend-kn-01",
+        "python-backend-kn-02",
+        "python-backend-kn-03",
+        "python-backend-kn-04",
+        "python-backend-kn-05"
+      ],
+      "masteryStatus": "learning"
+    },
+    {
+      "id": "python-backend-07",
+      "kind": "residential-tower",
+      "type": "居住塔",
+      "name": "ResidentialTower 08",
+      "districtId": "python-backend",
+      "position": [
+        -108.5,
+        112
+      ],
+      "rotationY": 7.316,
+      "footprint": {
+        "width": 18,
+        "depth": 17
+      },
+      "height": 61,
+      "variant": 382,
+      "units": 4,
+      "description": "Python 与后端区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑的知识点清单。",
+      "knowledgeNodeIds": [
+        "python-backend-kn-10",
+        "python-backend-kn-11",
+        "python-backend-kn-12",
+        "python-backend-kn-13"
+      ],
+      "masteryStatus": "not-started"
+    }
+  ],
+  "stats": {
+    "buildingCount": 33,
+    "districtCount": 4,
+    "totalUnits": 156
+  },
+  "knowledgeNodes": [
+    {
+      "id": "core-kn-00",
+      "title": "AI 系统工程全景",
+      "category": "架构",
+      "summary": "把模型、检索、工具、编排与产品层放在一张图中理解，建立全局坐标。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "模型只是组件之一",
+        "围绕数据流设计系统",
+        "先确定契约再选实现"
+      ],
+      "districtId": "core"
+    },
+    {
+      "id": "core-kn-01",
+      "title": "知识宫殿与空间记忆",
+      "category": "记忆",
+      "summary": "用空间位置编码抽象知识，把知识点挂到城市建筑上形成可 navigation 的检索结构。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "位置即索引",
+        "层级对应抽象层级",
+        "主动回忆优于重复阅读"
+      ],
+      "districtId": "core"
+    },
+    {
+      "id": "core-kn-02",
+      "title": "评估驱动开发",
+      "category": "工程",
+      "summary": "先把验收标准写成可测量指标，再实现功能，避免\"看起来做完了\"。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "定义可证伪指标",
+        "端到端优先于单测",
+        "记录未验证项"
+      ],
+      "districtId": "core"
+    },
+    {
+      "id": "core-kn-03",
+      "title": "技术选型取舍",
+      "category": "架构",
+      "summary": "同一目标有多种实现，决策时写清约束、代价与回滚路径。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "约束先于偏好",
+        "成本含维护成本",
+        "保留可逆性"
+      ],
+      "districtId": "core"
+    },
+    {
+      "id": "core-kn-04",
+      "title": "面试表达结构",
+      "category": "表达",
+      "summary": "用\"问题—约束—方案—取舍—结果\"五段式讲清一个项目。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "先给结论",
+        "用数字支撑",
+        "主动说明局限"
+      ],
+      "districtId": "core"
+    },
+    {
+      "id": "core-kn-05",
+      "title": "上下文工程",
+      "category": "Agent",
+      "summary": "上下文是稀缺资源：分层、裁剪、压缩与持久化决定 Agent 的长期表现。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "相关性与新鲜度",
+        "结构化优于堆叠",
+        "写入即带使用契约"
+      ],
+      "districtId": "core"
+    },
+    {
+      "id": "core-kn-06",
+      "title": "多模态接入",
+      "category": "工程",
+      "summary": "图像、语音与文本统一到同一消息协议，模型侧只处理结构化输入。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "统一消息边界",
+        "预处理与后处理分离",
+        "失败降级路径"
+      ],
+      "districtId": "core"
+    },
+    {
+      "id": "core-kn-07",
+      "title": "系统可观测性",
+      "category": "运维",
+      "summary": "日志、指标、链路三件套是排查线上问题的地基。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "结构化日志",
+        "关键路径埋点",
+        "可复现的 tracing"
+      ],
+      "districtId": "core"
+    },
+    {
+      "id": "agent-architecture-kn-00",
+      "title": "Agent Loop",
+      "category": "Agent",
+      "summary": "感知—决策—执行—观察的循环，是 Agent 与单次函数调用的根本区别。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "while 循环而非一次调用",
+        "工具结果回灌上下文",
+        "终止条件必须显式"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "agent-architecture-kn-01",
+      "title": "Tool Calling 协议",
+      "category": "Agent",
+      "summary": "模型输出结构化调用意图，运行时执行并把 tool_call_id 对应结果写回。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "name + arguments JSON",
+        "tool_call_id 对齐",
+        "并行与串行调用"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "agent-architecture-kn-02",
+      "title": "Context 窗口管理",
+      "category": "Agent",
+      "summary": "在有限 token 内平衡历史、工具说明与当前任务。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "滚动摘要",
+        "重要性打分",
+        "超预算裁剪"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "agent-architecture-kn-03",
+      "title": "多轮状态维护",
+      "category": "Agent",
+      "summary": "会话状态、任务状态与工具状态分层，避免把全部历史塞进 prompt。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "状态外置",
+        "增量更新",
+        "幂等恢复"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "agent-architecture-kn-04",
+      "title": "Function Schema 设计",
+      "category": "Agent",
+      "summary": "工具描述决定模型能否正确调用：命名、参数约束与示例缺一不可。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "参数用 enum 收窄",
+        "描述写边界条件",
+        "返回值结构化"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "agent-architecture-kn-05",
+      "title": "规划与拆解",
+      "category": "Agent",
+      "summary": "把模糊目标拆成可验证子任务，是每个复杂 Agent 的核心能力。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "先定验收再拆任务",
+        "子任务可并行则并行",
+        "失败可局部重试"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "agent-architecture-kn-06",
+      "title": "Reflection 模式",
+      "category": "Agent",
+      "summary": "让模型审查自己的输出并迭代，用额外一轮换取质量提升。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "独立评审视角",
+        "设置迭代上限",
+        "成本与收益权衡"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "agent-architecture-kn-07",
+      "title": "记忆分层",
+      "category": "Memory",
+      "summary": "工作记忆、情节记忆与语义记忆各司其职，写入时带使用契约。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "分层存储",
+        "权重 × 新鲜度 × 情境",
+        "去重只认相等或包含"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "agent-architecture-kn-08",
+      "title": "权限与工具白名单",
+      "category": "安全",
+      "summary": "Agent 能调用什么由运行时决定，不交给模型自由发挥。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "最小权限",
+        "白名单收敛",
+        "高危操作二次确认"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "agent-architecture-kn-09",
+      "title": "失败降级策略",
+      "category": "工程",
+      "summary": "模型超时、工具报错、格式错误都要有确定性的兜底路径。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "重试有上限",
+        "返回可解释错误",
+        "不静默吞异常"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "agent-architecture-kn-10",
+      "title": "SSE 流式输出",
+      "category": "工程",
+      "summary": "服务端逐 token 推送，让长任务有即时反馈。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "text/event-stream",
+        "断线重连",
+        "前端增量渲染"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "agent-architecture-kn-11",
+      "title": "多 Agent 协作",
+      "category": "Agent",
+      "summary": "角色分工与消息总线让多个 Agent 协同，但需要清晰的交接协议。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "角色边界",
+        "共享状态最小化",
+        "冲突仲裁"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "agent-architecture-kn-12",
+      "title": "Human-in-the-loop",
+      "category": "Agent",
+      "summary": "关键节点引入人工确认，把不可逆操作挡在执行前。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "确认点前置",
+        "上下文完整呈现",
+        "超时默认拒绝"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "agent-architecture-kn-13",
+      "title": "Prompt 版本管理",
+      "category": "工程",
+      "summary": "Prompt 是代码：需要版本、评测与回滚。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "与代码同仓",
+        "变更走评测",
+        "保留历史版本"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "agent-architecture-kn-14",
+      "title": "工具结果压缩",
+      "category": "Agent",
+      "summary": "长工具输出会撑爆上下文，摘要后再回灌。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "结构化截取",
+        "保留关键字段",
+        "原始结果外置"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "agent-architecture-kn-15",
+      "title": "终止与预算控制",
+      "category": "Agent",
+      "summary": "步数、token、金额三重预算防止失控循环。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "硬上限",
+        "预算告警",
+        "优雅退出"
+      ],
+      "districtId": "agent-architecture"
+    },
+    {
+      "id": "rag-research-kn-00",
+      "title": "RAG 全流程",
+      "category": "RAG",
+      "summary": "文档切分、向量化、检索、重排、生成，每一步都影响最终答案质量。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "离线索引与在线查询",
+        "召回决定上限",
+        "生成只消费上下文"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "rag-research-kn-01",
+      "title": "Chunking 策略",
+      "category": "RAG",
+      "summary": "切块大小与重叠度决定语义完整性，没有万能参数。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "按语义边界切",
+        "重叠避免截断",
+        "标题继承到块"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "rag-research-kn-02",
+      "title": "Embedding 模型",
+      "category": "RAG",
+      "summary": "把文本映射到向量空间，语义相近的文本距离更近。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "同模型入库与查询",
+        "维度与成本权衡",
+        "领域适配"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "rag-research-kn-03",
+      "title": "pgvector 索引",
+      "category": "RAG",
+      "summary": "在 PostgreSQL 中用向量索引实现近似最近邻检索。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "HNSW 参数",
+        "IVFFlat 权衡",
+        "过滤与召回一致性"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "rag-research-kn-04",
+      "title": "Hybrid Search",
+      "category": "RAG",
+      "summary": "向量语义召回与关键词精确召回互补，融合后更稳。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "稠密 + 稀疏",
+        "RRF 融合",
+        "权重按场景调"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "rag-research-kn-05",
+      "title": "Rerank 重排",
+      "category": "RAG",
+      "summary": "用交叉编码器对候选块精排，把最相关的放前面。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "两阶段检索",
+        "延迟与质量权衡",
+        "Top-K 选择"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "rag-research-kn-06",
+      "title": "Query 改写",
+      "category": "RAG",
+      "summary": "把口语化问题改写成适合检索的形式，提升召回率。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "多视角扩展",
+        "指代消解",
+        " hyDE 假设文档"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "rag-research-kn-07",
+      "title": "引用溯源",
+      "category": "RAG",
+      "summary": "答案必须能指回原始文档位置，才能被验证。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "块带来源元数据",
+        "生成时注入引用",
+        "前端可跳转"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "rag-research-kn-08",
+      "title": "知识更新策略",
+      "category": "RAG",
+      "summary": "文档变更后增量更新索引，避免全量重建。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "内容哈希去重",
+        "版本化索引",
+        "删除同步"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "rag-research-kn-09",
+      "title": "评测指标",
+      "category": "RAG",
+      "summary": "检索用 Recall/MRR，生成用忠实度与答案相关性。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "分开评检索与生成",
+        "构造黄金集",
+        "人工抽检"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "rag-research-kn-10",
+      "title": "Metadata 过滤",
+      "category": "RAG",
+      "summary": "按时间、部门、权限过滤候选，保证答案边界。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "过滤在检索前",
+        "元数据一致性",
+        "权限继承"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "rag-research-kn-11",
+      "title": "上下文压缩",
+      "category": "RAG",
+      "summary": "检索结果过长时抽取关键句，降低噪声与成本。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "抽取式压缩",
+        "保留引用",
+        "信息损失可控"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "rag-research-kn-12",
+      "title": "多跳检索",
+      "category": "RAG",
+      "summary": "复杂问题需要逐跳检索，前一步结果作为后一步查询。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "迭代查询",
+        "状态记录",
+        "步数上限"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "rag-research-kn-13",
+      "title": "幻觉抑制",
+      "category": "RAG",
+      "summary": "让模型只基于给定上下文回答，并允许\"不知道\"。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "提示约束",
+        "证据不足时拒答",
+        "答案核验"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "rag-research-kn-14",
+      "title": "数据清洗",
+      "category": "RAG",
+      "summary": "原始文档的噪声会直接污染检索质量。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "去页眉页脚",
+        "统一编码",
+        "结构保留"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "rag-research-kn-15",
+      "title": "成本与延迟优化",
+      "category": "RAG",
+      "summary": "缓存、批量与分级模型组合，把体验与成本同时守住。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "查询缓存",
+        "小模型先筛",
+        "按难度路由"
+      ],
+      "districtId": "rag-research"
+    },
+    {
+      "id": "model-engineering-kn-00",
+      "title": "Transformer 注意力",
+      "category": "模型",
+      "summary": "Q/K/V 的点积注意力让每个 token 动态聚合全局信息。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "Query 找什么",
+        "Key 提供匹配",
+        "Value 承载内容"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "model-engineering-kn-01",
+      "title": "Tokenizer 原理",
+      "category": "模型",
+      "summary": "文本先切分成 token，模型的世界只有整数 ID。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "BPE 合并",
+        "词表大小",
+        "中英文切分差异"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "model-engineering-kn-02",
+      "title": "位置编码",
+      "category": "模型",
+      "summary": "自注意力本身无序，位置信息必须显式注入。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "绝对与相对",
+        "RoPE 旋转",
+        "外推长度"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "model-engineering-kn-03",
+      "title": "KV Cache",
+      "category": "模型",
+      "summary": "自回归生成时缓存历史键值，避免重复计算。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "显存随长度增长",
+        "解码加速",
+        "批处理权衡"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "model-engineering-kn-04",
+      "title": "微调与 LoRA",
+      "category": "模型",
+      "summary": "用低秩矩阵近似全参数更新，显著降低成本。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "冻结主干",
+        "秩与 alpha",
+        "适用场景"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "model-engineering-kn-05",
+      "title": "RLHF 基础",
+      "category": "模型",
+      "summary": "人类反馈通过奖励模型对齐模型行为。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "偏好数据",
+        "奖励模型",
+        "PPO 稳定性"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "model-engineering-kn-06",
+      "title": "推理参数",
+      "category": "模型",
+      "summary": "temperature、top_p、max_tokens 决定输出随机性与长度。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "温度控制分布",
+        "核采样",
+        "停止条件"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "model-engineering-kn-07",
+      "title": "模型路由",
+      "category": "工程",
+      "summary": "按任务难度选择不同模型，在质量与成本间动态分配。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "难度分类",
+        "降级路径",
+        "延迟预算"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "model-engineering-kn-08",
+      "title": "量化",
+      "category": "工程",
+      "summary": "降低权重精度换取更小的显存与更快推理。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "INT8 / INT4",
+        "精度损失",
+        "硬件支持"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "model-engineering-kn-09",
+      "title": "结构化输出",
+      "category": "工程",
+      "summary": "用 JSON Schema 约束模型输出，让结果可被程序消费。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "Schema 定义",
+        "校验与重试",
+        "类型对齐"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "model-engineering-kn-10",
+      "title": "Embedding 与 Rerank 模型",
+      "category": "模型",
+      "summary": "两类模型职责不同：一个做粗召回，一个做精排序。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "双塔 vs 交叉编码",
+        "向量维度",
+        "延迟差异"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "model-engineering-kn-11",
+      "title": "模型评测",
+      "category": "工程",
+      "summary": "用固定测试集与人工抽检结合，避免凭感觉调参。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "基准集",
+        "A/B 对照",
+        "回归检测"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "model-engineering-kn-12",
+      "title": "上下文长度限制",
+      "category": "模型",
+      "summary": "长上下文不等于有效上下文，中间信息容易被忽略。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "Lost in the middle",
+        "关键信息前置",
+        "分块处理"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "model-engineering-kn-13",
+      "title": "流式生成",
+      "category": "工程",
+      "summary": "逐 token 返回改善感知延迟，但要处理中断与错误。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "首 token 时间",
+        "客户端拼接",
+        "取消请求"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "model-engineering-kn-14",
+      "title": "提示词工程",
+      "category": "工程",
+      "summary": "清晰的角色、任务、约束与示例，比玄学咒语更可靠。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "结构化段落",
+        "少样本示例",
+        "明确输出格式"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "model-engineering-kn-15",
+      "title": "多模型一致性",
+      "category": "工程",
+      "summary": "同一 prompt 在不同模型上表现不同，要逐模型验证。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "模型差异表",
+        "回归测试",
+        "版本锁定"
+      ],
+      "districtId": "model-engineering"
+    },
+    {
+      "id": "python-backend-kn-00",
+      "title": "FastAPI 路由设计",
+      "category": "后端",
+      "summary": "用清晰的路径与动词表达资源操作，自动生成 OpenAPI 文档。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "REST 语义",
+        "Pydantic 校验",
+        "依赖注入"
+      ],
+      "districtId": "python-backend"
+    },
+    {
+      "id": "python-backend-kn-01",
+      "title": "Pydantic 模型",
+      "category": "后端",
+      "summary": "类型即校验：请求与响应都由 schema 定义。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "类型约束",
+        "序列化规则",
+        "错误信息"
+      ],
+      "districtId": "python-backend"
+    },
+    {
+      "id": "python-backend-kn-02",
+      "title": "异步编程",
+      "category": "后端",
+      "summary": "async/await 让 I/O 密集任务并发，CPU 密集仍需另辟路径。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "事件循环",
+        "阻塞调用陷阱",
+        "并发上限"
+      ],
+      "districtId": "python-backend"
+    },
+    {
+      "id": "python-backend-kn-03",
+      "title": "PostgreSQL 基础",
+      "category": "数据",
+      "summary": "事务、索引与连接管理是后端稳定性的地基。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "ACID",
+        "B-tree 索引",
+        "连接池"
+      ],
+      "districtId": "python-backend"
+    },
+    {
+      "id": "python-backend-kn-04",
+      "title": "JSON 与反序列化",
+      "category": "后端",
+      "summary": "边界处做严格校验，内部用强类型对象流转。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "边界校验",
+        "类型安全",
+        "兼容旧字段"
+      ],
+      "districtId": "python-backend"
+    },
+    {
+      "id": "python-backend-kn-05",
+      "title": "JWT 认证",
+      "category": "后端",
+      "summary": "无状态令牌携带身份声明，签名保证不可篡改。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "Header/Payload/Signature",
+        "过期与刷新",
+        "密钥管理"
+      ],
+      "districtId": "python-backend"
+    },
+    {
+      "id": "python-backend-kn-06",
+      "title": "SQLAlchemy ORM",
+      "category": "数据",
+      "summary": "用对象映射表结构，同时保留原生 SQL 的逃生口。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "Session 生命周期",
+        "关系加载",
+        "N+1 问题"
+      ],
+      "districtId": "python-backend"
+    },
+    {
+      "id": "python-backend-kn-07",
+      "title": "数据库迁移",
+      "category": "数据",
+      "summary": "Alembic 管理 schema 版本，保证多环境一致。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "版本链",
+        "可逆迁移",
+        "生产灰度"
+      ],
+      "districtId": "python-backend"
+    },
+    {
+      "id": "python-backend-kn-08",
+      "title": "SSE 推送",
+      "category": "后端",
+      "summary": "长连接单向推送适合进度与日志流。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "响应头设置",
+        "心跳保活",
+        "断线处理"
+      ],
+      "districtId": "python-backend"
+    },
+    {
+      "id": "python-backend-kn-09",
+      "title": "任务队列",
+      "category": "后端",
+      "summary": "把耗时操作移出请求链路，用后台 worker 处理。",
+      "difficulty": "advanced",
+      "keyPoints": [
+        "幂等任务",
+        "重试策略",
+        "结果回写"
+      ],
+      "districtId": "python-backend"
+    },
+    {
+      "id": "python-backend-kn-10",
+      "title": "错误处理中间件",
+      "category": "后端",
+      "summary": "统一异常响应格式，避免把堆栈暴露给客户端。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "分层异常",
+        "错误码",
+        "日志关联 ID"
+      ],
+      "districtId": "python-backend"
+    },
+    {
+      "id": "python-backend-kn-11",
+      "title": "日志与追踪",
+      "category": "运维",
+      "summary": "结构化日志配合 request id，让一次调用可被完整还原。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "JSON 日志",
+        "链路 ID",
+        "敏感字段脱敏"
+      ],
+      "districtId": "python-backend"
+    },
+    {
+      "id": "python-backend-kn-12",
+      "title": "配置管理",
+      "category": "后端",
+      "summary": "环境变量分层加载，区分开发、测试与生产。",
+      "difficulty": "foundation",
+      "keyPoints": [
+        "配置优先级",
+        "密钥外置",
+        "启动校验"
+      ],
+      "districtId": "python-backend"
+    },
+    {
+      "id": "python-backend-kn-13",
+      "title": "API 版本化",
+      "category": "后端",
+      "summary": "URL 或请求头携带版本，让演进不破坏旧客户端。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "兼容策略",
+        "弃用周期",
+        "文档同步"
+      ],
+      "districtId": "python-backend"
+    },
+    {
+      "id": "python-backend-kn-14",
+      "title": "测试金字塔",
+      "category": "测试",
+      "summary": "单测保逻辑、集成测保链路、端到端测保体验。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "测试分层",
+        " fixtures 隔离",
+        "覆盖率不是目标"
+      ],
+      "districtId": "python-backend"
+    },
+    {
+      "id": "python-backend-kn-15",
+      "title": "部署与容器",
+      "category": "运维",
+      "summary": "把运行环境固化进镜像，让\"在我机器上能跑\"失效。",
+      "difficulty": "intermediate",
+      "keyPoints": [
+        "多阶段构建",
+        "健康检查",
+        "滚动更新"
+      ],
+      "districtId": "python-backend"
+    }
+  ]
+}

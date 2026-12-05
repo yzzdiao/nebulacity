@@ -1,0 +1,904 @@
+/* M3.3 Server State 反馈层（loading/error/empty/mock） */
+.mock-badge {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+  z-index: 90; padding: 3px 10px; font: 600 10px/1.4 ui-monospace, monospace;
+  letter-spacing: .18em; color: #ffcf6a; border: 1px solid rgba(255,207,106,.5);
+  background: rgba(28,18,4,.78); border-radius: 3px;
+}
+.server-state {
+  position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+  z-index: 85; min-width: 260px; max-width: 520px; padding: 12px 18px;
+  font: 12px/1.5 ui-sans-serif, system-ui, sans-serif; color: #cfe4ff;
+  border: 1px solid rgba(92,150,255,.42); border-radius: 6px;
+  background: rgba(8,16,32,.86); backdrop-filter: blur(8px); text-align: center;
+}
+.server-state p { margin: 0 0 6px; }
+.server-state p:last-child { margin-bottom: 0; }
+.server-state[data-state='error'] { border-color: rgba(255,110,110,.55); color: #ffd6d6; }
+.server-state[data-state='empty'] { border-color: rgba(255,207,106,.5); color: #ffe9b8; }
+.server-state--detail { top: 120px; z-index: 86; }
+.server-state button {
+  padding: 4px 14px; font: inherit; color: inherit; cursor: pointer;
+  border: 1px solid currentColor; border-radius: 3px; background: transparent;
+}
+
+:root {
+  /* ---- 虚空色阶（对齐 docs/02-ui-ux.md tokens） ---- */
+  --void-0: #05070d;
+  --void-1: #080b14;
+  --void-2: #0d1220;
+  --void-3: #141b2c;
+  --void-4: #1d2740;
+
+  /* ---- 强调色 ---- */
+  --ion-400: #34e0c8;
+  --ion-300: #6ff0dd;
+  --plasma-400: #8f6bff;
+  --flux-400: #4f9dff;
+  --solar-400: #ffb84d;
+
+  /* ---- 文字 ---- */
+  --tx-1: #eef4ff;
+  --tx-2: #a9b8d4;
+  --tx-3: #6b7a99;
+  --tx-4: #45516b;
+
+  /* ---- 描边 / 层 ---- */
+  --line-1: rgba(120, 150, 200, 0.14);
+  --line-2: rgba(120, 150, 200, 0.26);
+  --glass-1: rgba(13, 18, 32, 0.78);
+  --glass-2: rgba(20, 27, 44, 0.72);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --font-display: 'Inter Tight', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--void-0);
+  color: var(--tx-1);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+#root {
+  position: relative;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+}
+
+.app-shell {
+  position: fixed;
+  inset: 0;
+  display: block;
+}
+
+/* ---------- HUD 通用玻璃面板 ---------- */
+.hud-panel {
+  position: absolute;
+  background: var(--glass-1);
+  border: 1px solid var(--line-1);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 18px 48px -20px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* ---------- 顶部标题 ---------- */
+.hud-brand {
+  top: 20px;
+  left: 20px;
+  padding: 14px 20px 13px;
+  min-width: 268px;
+}
+
+.hud-brand__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ion-400);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-brand__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ion-400);
+  box-shadow: 0 0 10px var(--ion-400);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.82);
+  }
+}
+
+.hud-brand__title {
+  margin: 6px 0 2px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  background: linear-gradient(96deg, #ffffff 12%, var(--ion-300) 58%, var(--plasma-400) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hud-brand__sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--tx-3);
+  text-transform: uppercase;
+}
+
+/* ---------- 分区列表 ---------- */
+.hud-districts {
+  top: 20px;
+  right: 20px;
+  width: 258px;
+  padding: 14px 14px 10px;
+}
+
+.hud-section-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tx-3);
+  margin: 0 0 10px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.district-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 140ms ease, transform 140ms ease;
+  border: 1px solid transparent;
+}
+
+.district-row:hover {
+  background: rgba(79, 157, 255, 0.08);
+  border-color: var(--line-1);
+}
+
+.district-row[data-active='true'] {
+  background: rgba(52, 224, 200, 0.1);
+  border-color: rgba(52, 224, 200, 0.32);
+}
+
+.district-row__swatch {
+  width: 3px;
+  height: 26px;
+  border-radius: 2px;
+  flex: 0 0 auto;
+}
+
+.district-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.district-row__cn {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.district-row__en {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: var(--tx-3);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.district-row__count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--tx-2);
+}
+
+/* ---------- 底部状态栏 ---------- */
+.hud-status {
+  bottom: 20px;
+  left: 20px;
+  padding: 10px 14px;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--tx-3);
+  text-transform: uppercase;
+}
+
+.hud-status__item {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.hud-status__value {
+  color: var(--tx-1);
+  font-weight: 600;
+}
+
+.hud-status__value[data-good='true'] {
+  color: var(--ion-400);
+}
+
+.hud-status__value[data-warn='true'] {
+  color: var(--solar-400);
+}
+
+/* M2.1：画质手动切换。沿用状态栏玻璃/等宽字体语言，不引入新视觉体系 */
+.hud-status__item--tier {
+  position: relative;
+}
+
+.hud-tier-switch {
+  display: inline-flex;
+  margin-left: 4px;
+  border: 1px solid var(--line-1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.hud-tier-switch button {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid var(--line-1);
+  background: transparent;
+  color: var(--tx-3);
+  font: inherit;
+  font-size: 9.5px;
+  line-height: 1;
+  padding: 3px 5px;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.hud-tier-switch button:last-child {
+  border-right: 0;
+}
+
+.hud-tier-switch button:hover {
+  color: var(--tx-1);
+  background: rgba(120, 150, 200, 0.1);
+}
+
+.hud-tier-switch button.is-active {
+  color: var(--void-0);
+  background: var(--ion-400);
+}
+
+/* ---------- 选中建筑检视器 ---------- */
+.inspector {
+  bottom: 20px;
+  right: 20px;
+  width: 300px;
+  padding: 16px 16px 14px;
+  animation: rise 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.inspector__id {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--tx-3);
+  text-transform: uppercase;
+}
+
+.inspector__name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  margin: 4px 0 2px;
+  letter-spacing: 0.01em;
+}
+
+.inspector__kind {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  color: var(--tx-2);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.inspector__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line-1);
+}
+
+.inspector__label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--tx-4);
+  text-transform: uppercase;
+}
+
+.inspector__value {
+  font-size: 13px;
+  color: var(--tx-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.inspector__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--line-1);
+  background: transparent;
+  color: var(--tx-3);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.inspector__close:hover {
+  color: var(--tx-1);
+  border-color: var(--line-2);
+}
+
+/* ---------- 提示条 ---------- */
+.hud-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--tx-4);
+  text-transform: uppercase;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ---------- 分区高亮标注 ---------- */
+.hud-legend {
+  position: absolute;
+  left: 20px;
+  bottom: 74px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.hud-legend__row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--tx-3);
+  text-transform: uppercase;
+}
+
+.hud-legend__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* ================= M2 新增：城区介绍 / 面板收起 / 知识详情 / 室内 HUD ================= */
+
+/* 面板收起开关 */
+.hud-districts__toggle {
+  position: absolute;
+  left: -13px;
+  top: 16px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px 0 0 6px;
+  border: 1px solid var(--line-1);
+  border-right: none;
+  background: var(--glass-1);
+  backdrop-filter: blur(10px);
+  color: var(--tx-2);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+.hud-districts__toggle:hover {
+  color: var(--ion-400);
+  border-color: var(--ion-400);
+}
+.hud-districts.is-collapsed {
+  width: 8px;
+  padding: 0;
+  min-height: 56px;
+}
+.hud-districts.is-collapsed .hud-districts__toggle {
+  left: -20px;
+}
+
+/* 恢复全景 */
+.hud-districts__overview {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--tx-2);
+  background: rgba(79, 157, 255, 0.06);
+  border: 1px solid var(--line-1);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+.hud-districts__overview:hover {
+  color: var(--ion-400);
+  border-color: rgba(52, 224, 200, 0.4);
+  background: rgba(52, 224, 200, 0.1);
+}
+.hud-districts__overview span {
+  margin-right: 6px;
+}
+
+/* 城区介绍卡 */
+.district-intro {
+  margin-top: 10px;
+  padding: 10px 10px 8px;
+  border-left: 2px solid;
+  background: rgba(255, 255, 255, 0.025);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  animation: rise 200ms ease;
+}
+.district-intro__title {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.district-intro p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--tx-2);
+}
+
+/* Inspector 增强 */
+.inspector {
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.inspector__tags {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.inspector__status {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  color: var(--tx-2);
+}
+.inspector__status[data-status='mastered'] {
+  color: var(--ion-400);
+  border-color: rgba(52, 224, 200, 0.4);
+}
+.inspector__status[data-status='learning'] {
+  color: var(--solar-400);
+  border-color: rgba(255, 184, 77, 0.4);
+}
+.inspector__section {
+  padding: 9px 0;
+  border-top: 1px solid var(--line-1);
+}
+.inspector__desc {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--tx-2);
+}
+.inspector__section-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--tx-3);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.inspector__count {
+  color: var(--ion-400);
+}
+.inspector__chevron {
+  margin-left: auto;
+  font-size: 14px;
+}
+.inspector__nodes {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 130px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.inspector__nodes button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--tx-1);
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.inspector__nodes button:hover {
+  background: rgba(52, 224, 200, 0.08);
+  border-color: rgba(52, 224, 200, 0.25);
+}
+.inspector__node-idx {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ion-400);
+}
+.inspector__node-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inspector__node-cat {
+  font-size: 9px;
+  color: var(--tx-4);
+}
+.inspector__enter {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--void-0);
+  background: linear-gradient(96deg, var(--ion-400), var(--ion-300));
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  box-shadow: 0 6px 20px -8px var(--ion-400);
+  transition: transform 120ms ease, filter 120ms ease;
+}
+.inspector__enter:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+.inspector__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--tx-4);
+}
+.hud-hint--district {
+  color: var(--ion-300);
+}
+
+/* 知识详情弹层 */
+.knowledge-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgba(3, 6, 12, 0.62);
+  backdrop-filter: blur(4px);
+  animation: fade 160ms ease;
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.knowledge-detail {
+  position: relative;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+  padding: 24px;
+  animation: rise 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.knowledge-detail__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--ion-400);
+  text-transform: uppercase;
+}
+.knowledge-detail h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  margin: 8px 0;
+  line-height: 1.2;
+}
+.knowledge-detail__tags {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.knowledge-detail__tags span {
+  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  color: var(--tx-2);
+}
+.knowledge-detail__summary {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--tx-2);
+  padding: 12px 0;
+  border-top: 1px solid var(--line-1);
+  border-bottom: 1px solid var(--line-1);
+}
+.knowledge-detail__label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--tx-3);
+  margin: 16px 0 8px;
+  text-transform: uppercase;
+}
+.knowledge-detail ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--tx-1);
+  font-size: 12.5px;
+  line-height: 1.9;
+}
+.knowledge-detail li::marker {
+  color: var(--ion-400);
+}
+.knowledge-detail__note {
+  margin-top: 18px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--tx-4);
+  letter-spacing: 0.06em;
+}
+
+/* 室内 HUD */
+.interior-exit {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 5;
+  padding: 10px 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--ion-400);
+  background: var(--glass-1);
+  border: 1px solid rgba(52, 224, 200, 0.3);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(14px);
+  cursor: pointer;
+}
+.interior-exit:hover {
+  background: rgba(52, 224, 200, 0.12);
+}
+.interior-exit span {
+  margin-right: 8px;
+}
+.interior-title {
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 22px;
+  text-align: center;
+  min-width: 280px;
+}
+.interior-title__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--ion-400);
+  text-transform: uppercase;
+}
+.interior-title h2 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  margin: 4px 0 2px;
+}
+.interior-title p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--tx-3);
+}
+.interior-nodes {
+  top: 20px;
+  right: 20px;
+  width: 220px;
+  padding: 12px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+.interior-nodes button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  margin-bottom: 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--tx-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+}
+.interior-nodes button:hover {
+  color: var(--ion-400);
+  border-color: rgba(52, 224, 200, 0.3);
+  background: rgba(52, 224, 200, 0.06);
+}
+.interior-nodes button span {
+  color: var(--tx-4);
+}
+.interior-label {
+  padding: 4px 8px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--tx-1);
+  background: rgba(8, 11, 20, 0.82);
+  border: 1px solid var(--line-2);
+  border-radius: 5px;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+.interior-label.is-active {
+  color: var(--ion-400);
+  border-color: var(--ion-400);
+}
+
+@media (max-width: 900px) {
+  .hud-districts {
+    width: 200px;
+  }
+  .inspector {
+    width: calc(100vw - 40px);
+    bottom: 64px;
+  }
+  .hud-hint {
+    display: none;
+  }
+  .hud-status {
+    gap: 10px;
+    padding: 8px 10px;
+    font-size: 9px;
+  }
+  .interior-title {
+    display: none;
+  }
+  .interior-nodes {
+    width: 170px;
+    top: 64px;
+  }
+  .knowledge-detail {
+    padding: 18px;
+  }
+}
+
+@media (max-height: 620px) {
+  .hud-districts {
+    top: 10px;
+  }
+  .hud-brand {
+    top: 10px;
+  }
+  .inspector {
+    top: 10px;
+    bottom: auto;
+    max-height: calc(100vh - 20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-brand__dot {
+    animation: none;
+  }
+  .inspector {
+    animation: none;
+  }
+}

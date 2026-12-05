@@ -1,0 +1,16 @@
+﻿import fs from 'node:fs';
+const tabs = await (await fetch('http://127.0.0.1:9333/json/list')).json();
+const page = tabs.find(t => t.type === 'page');
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+let id = 0; const pending = new Map();
+ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.reject(new Error(JSON.stringify(m.error))) : p.resolve(m.result); } };
+await new Promise(r => ws.onopen = r);
+const send = (method, params={}) => { const i = ++id; ws.send(JSON.stringify({id:i,method,params})); return new Promise((resolve,reject) => pending.set(i,{resolve,reject})); };
+await send('Runtime.enable'); await send('Page.enable');
+await send('Page.navigate', {url:'http://127.0.0.1:5273/?tier=high'});
+await new Promise(r => setTimeout(r, 8000));
+const s = await send('Page.captureScreenshot', {format:'png'});
+fs.writeFileSync('D:/AIHarness/NebulaCity/apps/web/.shots/m21-08-high-tier.png', Buffer.from(s.data,'base64'));
+const r = await send('Runtime.evaluate', {expression:'JSON.stringify(window.__NEBULA_PERF__)', returnByValue:true});
+console.log('HIGH_TIER', r.result.value);
+ws.close();

@@ -1,0 +1,14 @@
+# NebulaCity M3.1B 后端依赖（版本锁定在 2026-12-03 实测通过的组合）
+# 已在 Python 3.14.3 + Windows 上完成安装、语法检查与 pytest 验证
+fastapi==0.136.3
+pydantic==2.13.4
+pydantic-settings==2.16.4
+uvicorn[standard]==0.49.0
+sqlalchemy==2.0.50
+python-dotenv==1.2.2
+pytest==9.2.0
+httpx==0.28.1
+# M3.2 新增：数据库迁移工具
+alembic==1.20.1
+# M3.3.1 P0-1：匹配 postgresql+psycopg:// DSN 的驱动（锁版本）
+psycopg[binary]==3.2.10

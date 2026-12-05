@@ -1,0 +1,579 @@
+# NEBULA CITY · 3D 世界设计规范
+
+> 目标：**电影级可探索知识宇宙，同时是一台能跑 50fps 的机器**。
+> 所有资产模块化复用，所有布局程序化生成，LLM 不产出任何几何。
+
+---
+
+## 1. 世界尺度与坐标系统
+
+### 1.1 单位
+
+| 概念 | 单位 | 说明 |
+|---|---|---|
+| 1 unit (u) | ≈ 1 米 | 与 Blender 一致 |
+| 建筑基准高 | 8u | 一栋 3 层小楼 |
+| 城市半径 | 60–90u | 由节点数决定：`R = 22 + 1.6*sqrt(n)*4` |
+| 星球半径 | 1200u | 仅作背景，不承载行走 |
+| 相机近/远 | 0.1 / 2000 | |
+
+### 1.2 坐标约定
+
+- 右手系，**Y 轴向上**（Three.js 默认），Blender 导出时 `+Y up` 已勾选
+- 城市平面 = XZ 平面；原点 = 城市中心
+- 所有对象 transform 最终量化到 **0.5u 网格**（避免浮点抖动引起的 z-fighting）
+- 旋转统一欧拉 XYZ，单位弧度；只允许 0 / 90° 倍数 + 黄金角偏移
+
+### 1.3 三层世界
+
+| 层 | 内容 | 相机距离 | 加载 |
+|---|---|---|---|
+| L0 星系 | 星云、星球、城市光点 | 800–1500u | 常驻，极低模 |
+| L1 城市 | 建筑群、道路、分区 | 12–120u | 进入城市加载 |
+| L2 房间 | 知识体、记忆物、室内 | 2–10u | 进入房间加载 |
+
+**切换即卸载**：L1→L2 时城市建筑降级为 `low` 档远景（保留在视野外，用于穿门时的连续感），房间资产加载完毕后城市子树 `visible=false`。
+
+---
+
+## 2. L0：宇宙背景与星球
+
+### 2.1 星空
+
+| 元素 | 实现 |
+|---|---|
+| 远景星点 | 单个 `Points`，8000 顶点，`PointsMaterial` size 1.2，sizeAttenuation false；贴在半径 900 的球面内 |
+| 星云 | 3 层半透明平面（billboard），噪声贴图，蓝紫，缓慢自转（0.002 rad/s） |
+| 近景尘埃 | 200 个 `Points`，在相机前 60u 内，随相机平移产生视差 |
+
+**性能**：星点与尘埃合计 1 个 draw call（合并到一个 Points）。星云 3 个 draw call。
+
+### 2.2 星球
+
+```
+Geometry: SphereGeometry(radius=6, 64, 64)   // 城市级视距下
+Material:
+  base: 深蓝黑 (#0a1226)，带程序化城市灯火贴图（canvas 生成，不用外部贴图）
+  atmosphere: 额外一层 sphere(6.6)，背面渲染，Fresnel 着色器
+  emissive: 火点带（夜间侧）
+```
+
+大气着色器（关键视觉）：
+```glsl
+// 简化版 Fresnel 边缘光
+float f = pow(1.0 - dot(normalize(vNormal), viewDir), 3.0);
+gl_FragColor = vec4(ionColor, f * 0.85);
+```
+
+### 2.3 城市热点（星球上的光点）
+
+- 每个城市一个 `Sprite`（发光点），scale 随相机距离反比缩放（保持屏幕尺寸恒定）
+- hover → DOM 标签（城市名 + 掌握度环）
+- 数量上限 12，超过则在星球另一面时隐藏（点积判定）
+
+---
+
+## 3. L1：AI Engineering Planet（首个星球）
+
+### 3.1 星球视觉身份
+
+| 属性 | 值 |
+|---|---|
+| 名称 | AI Engineering Planet |
+| 主色 | 深蓝 `#0a1226` + 紫辉 `#6f42f5` |
+| 大气色 | 青蓝 `#34e0c8` → 透明 |
+| 环带 | 无（一期不加行星环，避免抢焦点） |
+| 特征 | 表面有网格状"文明光带"（程序化噪声） |
+
+一期只有这一个星球。`worlds.planet` 字段预留多星球。
+
+---
+
+## 4. L1：Agent City
+
+### 4.1 城市总体构图
+
+```
+                    ┌─ 外圈：远景建筑剪影（不可交互，instanced）
+                    │
+        ┌───────────┴────────────┐
+        │   District 5           │
+        │      ╱╲                │
+        │  D4  ╱  ╲   D1          │  ← 分区沿黄金角螺旋排布
+        │     ╱    ╲              │
+        │  D3 ╲    ╱  D2          │
+        │      ╲  ╱               │
+        └───────╲╱────────┘
+              主干道环
+```
+
+- 6–8 个 district，按 domain 数量决定
+- 中心留白（半径 8u 的广场，一期放"城市核心"地标，象征目标本身）
+- 外围一圈远景剪影建筑（instanced，100 个，不可交互）——**这是让城市"看起来像城市"的关键，成本极低**
+
+### 4.2 District 分区
+
+| 属性 | 规格 |
+|---|---|
+| 形状 | 不规则多边形（Voronoi 边界裁切），footprint 面积 ∝ 节点数 |
+| 地面 | 半透明色块（域色 8% 不透明度）+ 网格线（1u 间距，极淡） |
+| 边界 | 光墙：高 2u，`doubleSide`，additive，opacity 0.06，边缘 0.25 |
+| 地面文字 | 3D 平面贴图（canvas 生成文本次），平铺在地面，大字 5u 高 |
+| 域色映射 | `domain` hash → 从 8 色域色板取色（见 4.6） |
+
+### 4.3 建筑系统（核心复用机制）
+
+#### Archetype 表（一期 5 种，够用）
+
+| archetype | 用途 | 难度 | 三角面 | GLB 大小 | 参数化 |
+|---|---|---|---|---|---|
+| `bld.block` | 基础楼（入门概念） | 1-2 | ~1.2k | 180KB | 层数 2-5、窗格密度、屋顶类型 |
+| `bld.lab` | 实验楼（实践概念） | 3-4 | ~2.4k | 320KB | 塔冠高度、侧翼数量、玻璃比例 |
+| `bld.core` | 核心塔（架构判断） | 5 | ~3.6k | 420KB | 天线高度、环数量、发光带层数 |
+| `bld.archive` | 档案馆（参考资料密集） | 任意 | ~1.8k | 240KB | 书架密度（视觉） |
+| `bld.bridge` | 连接体（跨域节点） | 任意 | ~900 | 150KB | 跨度、高度 |
+
+> 5 个模型 × 参数化 = 视觉上看起来有 20+ 种建筑。**这是"模块化资产"的核心。**
+
+#### 参数化机制（不改 GLB，只改 transform + 材质 + 子对象开关）
+
+```ts
+type BuildingParams = {
+  floors: number;          // bld.block: 2-5
+  crown: 'none'|'spire'|'ring';
+  glass_ratio: number;     // 0..1，控制玻璃材质占用面
+  emissive_strips: number; // 0-4 条发光带
+  roof_type: 'flat'|'dome'|'antenna';
+  wings: 0|1|2;            // bld.lab 侧翼
+  palette: 'cold'|'warm'|'neutral';
+};
+```
+
+实现方式：
+- GLB 内预置多个可切换子节点（`crown_spire`, `crown_ring`, `wings_l`, `wings_r`），通过 `object.visible` 开关
+- `floors` 通过 `scale.y` 拉伸（材质 UV 会拉伸 → 用 triplanar 材质或在 GLB 内做 3–5 层变体，一期选后者：`block_2f`, `block_3f`, `block_5f` 三个变体，避免 UV 拉伸）
+- `glass_ratio` 通过两套材质（实墙/玻璃）按 parameter 切换
+
+**结论**：GLB 内做「变体子节点」，运行时只开关，不重建几何。
+
+#### 尺寸公式
+
+```
+h   = 4 + 10 * importance + 1.5 * difficulty
+w   = 5 + 3 * importance
+footprint = w × w
+```
+
+`importance` 由 `relate` 阶段的入度/出度计算：`importance = clamp(0.3 + 0.7 * normalized_degree, 0, 1)`
+
+#### 视觉编码（状态）
+
+| 状态 | 建筑表现 |
+|---|---|
+| locked | 材质去饱和 60%，无 emissive，外包一层极淡的灰蓝雾（`fog` 局部） |
+| available | 边缘光开启（rim light 材质层），入口光柱（cone，additive） |
+| in_progress | 窗格 emissive 琥珀，顶部旋转环（`crown_ring` 转动 0.3 rad/s） |
+| mastered | 紫辉 + Bloom，高度 +8%（scale.y 动画 0.6s），顶部悬浮光环（torus 旋转） |
+
+**状态切换是动画，不是瞬变**：材质 emissive 强度 lerp 0.8s；scale.y 用 spring。
+
+### 4.4 道路系统（= 依赖关系）
+
+#### 道路类型
+
+| 类型 | 来源 | 宽度 | 材质 |
+|---|---|---|---|
+| 主干道 | `prerequisite` 边（跨 district） | 1.6u | 深色沥青 + 流动光带 |
+| 区内路 | `prerequisite` 边（同 district） | 1.2u | 同上 |
+| 支路 | `related` 边 | 0.6u | 细线，无光带，低透明度 |
+| 环路 | 算法生成（district 外环） | 1.4u | 仅装饰，连接主干道，不成网 |
+
+#### 道路几何
+
+```ts
+// 两点间生成带曲率的道路
+const curve = new THREE.CatmullRomCurve3([
+  from, from.clone().add(midOffset), mid, mid.clone().add(midOffset2), to
+]);
+// 沿曲线挤出平面条带（不走 TubeGeometry，省面）
+const geo = extrudeRibbon(curve, width, segments=24, y=0.06);
+```
+- 抬高 0.06u 避免与地面 z-fighting
+- 交汇处用圆形平台（radius = width × 1.6）遮盖接缝
+
+#### 流动光带（方向感）
+
+```glsl
+// 沿 U 方向流动的条纹
+float flow = fract(vUv.x * 3.0 - uTime * 0.35);
+float band = smoothstep(0.85, 1.0, flow);
+gl_FragColor = vec4(ionColor, band * 0.9);
+```
+- 方向：`from → to`，即「先学 → 后学」
+- 速度 0.35 u/s，低亮度（opacity 0.55），不抢建筑
+- **只需 1 个 ShaderMaterial + 顶点 UV 烘焙**，全城道路合批为 1–3 个 mesh
+
+### 4.5 记忆物（Artifact）
+
+| kind | 几何 | 语义 | 位置 |
+|---|---|---|---|
+| `cube` | 0.6u 立方，内部有符号 | 核心定义 | 建筑入口正前 1.2u，悬浮 1.5u |
+| `shard` | 三棱锥 | 易错点 | 入口左侧 1.8u |
+| `orb` | 0.5u 球 | 类比/直觉 | 入口右侧 1.8u |
+| `tablet` | 0.8×0.1×0.5 板 | 原文引文 | 入口上方 3u，倾斜 15° |
+| `ring` | 0.9u 环 | 关联关系 | 环绕建筑底部，缓慢旋转 |
+
+- 所有 artifact 共用一套材质（玻璃 + 内部 emissive），**共 5 个 GLB，全城 instanced**
+- 悬浮动画：`y += sin(t*0.8 + phase) * 0.08`
+- 点击进入对应房间并定位到对应段落
+
+### 4.6 域色板（8 色，低饱和但可分辨）
+
+| # | 名称 | HEX | 用于 |
+|---|---|---|---|
+| 1 | 离子青 | `#34e0c8` | tool-use |
+| 2 | 等离子紫 | `#8f6bff` | context-engineering |
+| 3 | 深空蓝 | `#4a6fd0` | agent-loop |
+| 4 | 星尘金 | `#ffb84d` | evaluation |
+| 5 | 极光绿 | `#5ee39a` | rag |
+| 6 | 脉冲红 | `#ff6b7a` | memory |
+| 7 | 铅灰蓝 | `#7f93b8` | 其他/默认 |
+| 8 | 靛紫 | `#c084fc` | 备用 |
+
+分配规则：`index = hash(domain) % 8`，保证同域恒同色。
+
+### 4.7 光照方案（决定"电影感"）
+
+三光源 + 环境：
+
+| 光源 | 类型 | 参数 | 作用 |
+|---|---|---|---|
+| Key | DirectionalLight | 冷白 `#cfe0ff`，intensity 1.6，castShadow，shadow.mapSize 2048，范围 ±80u | 主光，长阴影 |
+| Fill | HemisphereLight | sky `#1a2a4d`, ground `#050810`，0.55 | 环境补光，防死黑 |
+| Rim | DirectionalLight | 紫 `#8f6bff`，0.8，无阴影，从背面 | 轮廓分离（电影感关键） |
+| Accent | 每区 2-3 个 PointLight | 域色，intensity 8-15，distance 20 | 局部发光点缀 |
+
+**阴影纪律**：只有 Key 光投影；只有建筑投影（记忆物/道路不投影）。shadow.mapSize 按档位 2048→1024→0。
+
+### 4.8 大气与雾
+
+```ts
+scene.fog = new THREE.FogExp2(0x070b16, 0.0075);
+```
+- 密度 0.0075：80u 处物体约 45% 雾化，产生纵深
+- 低档位改为线性雾（便宜）
+- 雾色与天空色一致，避免"灰幕"
+
+### 4.9 后处理（档位化）
+
+| 效果 | high | medium | low |
+|---|---|---|---|
+| Bloom | ✓ (strength .55, radius .6, threshold .82) | ✓ (strength .35) | ✗ |
+| Vignette | ✓ | ✓ | ✗ |
+| SMAA | ✓ | ✗（用 MSAA 4x） | ✗ |
+| 色差 | 极轻 (0.0008) | ✗ | ✗ |
+| ToneMapping | ACESFilmic, exposure 1.05 | 同 | 同 |
+
+---
+
+## 5. L2：房间（知识学习空间）
+
+### 5.1 空间语法
+
+房间 = 一个「内向的容器」：
+
+```
+       ┌─────────────────────────┐
+      ╱                           ╲
+     │      · 记忆物环绕 ·        │   ← 半径 6u 的圆形空间
+     │          ◇ 知识体           │   ← 中心，悬浮 2.2u
+     │      ·            ·        │
+      ╲                           ╱
+       └─────────────────────────┘
+         地面：镜面反射（低强度）
+```
+
+| 元素 | 规格 |
+|---|---|
+| 地面 | CircleGeometry(6)，深色金属，roughness .35，metalness .8，反射环境 |
+| 穹顶 | 半透明球（内面），域色极淡，营造"在知识内部" |
+| 知识体 | 见 02 文档 6.2，中心 2.2u |
+| 记忆物 | 环绕半径 3.2u，5 个位置（36°间隔的黄金分割） |
+| 光 | 1 个 PointLight 在知识体内部（域色）+ 1 个顶部柔光 |
+
+**进入演出**：相机从建筑门口位置推入，穹顶从 0 淡入，知识体从 scale 0.4 → 1（1.1s spring）。
+
+---
+
+## 6. 交互规范
+
+### 6.1 拾取（Raycast）
+
+```ts
+// 关键：只对交互层 raycast，不对整个场景
+const targets = useMemo(() => layerRef.current?.children ?? [], []);
+useFrame(() => {
+  if (now - lastCast < 80) return;          // 节流 80ms
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(targets, false)[0];
+  setHover(hit?.object.userData.id ?? null);
+});
+```
+
+- `intersectObjects` 只传建筑根节点（不用 recursive），每个建筑用简化包围盒（`Box3`）做初筛
+- hover 态不进 React state 高频更新 → 用 `useRef` + 直接改材质 uniform，React 只在 id 变化时 setState
+
+### 6.2 相机控制器（三模式）
+
+```ts
+type CameraMode =
+  | { kind: 'orbit'; target: Vector3; distance: number }   // 城市探索
+  | { kind: 'fly'; path: Vector3[]; duration: number }     // 转场
+  | { kind: 'focus'; target: Vector3; offset: Vector3 }    // 房间
+```
+
+- `orbit`：自定义实现（不用 OrbitControls，因为它与 fly 冲突）。球坐标 + 阻尼
+- `fly`：CatmullRom 曲线 + easeInOutCubic
+- 模式切换用状态机，任一时刻只有一种，切换时相机位置连续（无跳变）
+
+**防眩晕**：相机移动中屏幕边缘轻微动态模糊（仅 high 档）；`prefers-reduced-motion` 时改为瞬移 + 淡入。
+
+### 6.3 鼠标/键盘映射
+
+| 输入 | 城市 | 房间 |
+|---|---|---|
+| 左拖 | 轨道旋转 | 小范围环视 |
+| 右拖/中拖 | 平移 | 无 |
+| 滚轮 | 缩放 12–120u | 缩放 3–9u |
+| 单击 | 选中 | 选中记忆物 |
+| 双击 | 进入 | — |
+| WASD | 平移 | — |
+| F | 聚焦选中 | — |
+| Esc | 取消/回退 | 退出房间 |
+
+---
+
+## 7. 分区加载与性能优化
+
+### 7.1 加载顺序（进入城市）
+
+```
+t=0    地形（1 个平面 + 网格纹理）              ~50ms
+t=100  district 色块 + 光墙                      ~120ms
+t=200  bld.block 变体（3 个 GLB 并行）           ~400ms  ← 覆盖 70% 建筑
+t=450  建筑逐个"打印"（stagger 40ms × n）        n×40ms
+t=600  bld.lab / bld.core（按需）                ~500ms
+t=800  道路（合批 1 次 draw）                     ~100ms
+t=900  记忆物 instanced                          ~80ms
+t=1000 后处理链启用（避免首帧卡顿）
+```
+
+**关键**：`bld.block` 先加载，因为它是数量最多的；`bld.core` 最后（数量 ≤ 3）。
+
+### 7.2 渲染批次预算（high 档）
+
+| 类别 | draw call 上限 |
+|---|---|
+| 建筑（InstancedMesh 分组） | ≤ 20 |
+| 道路（合批） | ≤ 3 |
+| 记忆物（5 个 InstancedMesh） | 5 |
+| 远景剪影（1 个 InstancedMesh） | 1 |
+| 地面/分区/光墙 | ≤ 10 |
+| 星空/星云 | 4 |
+| **合计** | **≤ 45** |
+
+实现手段：
+- 同 archetype + 同材质 → `InstancedMesh`（每实例独立矩阵，无法独立开关子节点 → 子节点变体按组拆 instanced：`block_2f`, `block_3f`, `block_5f` 各一个 instanced）
+- 状态发光用 **per-instance color/emissive**（`InstancedBufferAttribute`），避免每建筑一个材质
+
+### 7.3 LOD 策略
+
+| 距离 | 建筑 | 记忆物 | 道路 |
+|---|---|---|---|
+| < 30u | 全细节（含子节点、阴影） | 全细节 | 光带开 |
+| 30–60u | 主壳 + 无子节点 | 简化为 sprite | 光带关 |
+| 60–120u | 单色包围盒 | 隐藏 | 单色 |
+| > 120u | 隐藏（除核心塔） | 隐藏 | 隐藏 |
+
+用 Drei `<Detailed>` + 距离阈值，或自定义 `useLOD`。
+
+### 7.4 冻结静态渲染
+
+```ts
+// 相机静止 2s → frameloop="demand"
+const [frameloop, setFrameloop] = useState<'always'|'demand'>('always');
+useEffect(() => {
+  const t = setTimeout(() => setFrameloop('demand'), 2000);
+  return () => clearTimeout(t);
+}, [cameraVersion]);   // 相机一动就恢复 always
+```
+省电 + 省 GPU，笔记本用户感知明显。
+
+### 7.5 内存预算
+
+| 项 | 预算 |
+|---|---|
+| GLB 总大小 | ≤ 4MB（Draco 压缩后） |
+| 纹理 | ≤ 8 张 512×512（程序化生成为主，零外部贴图） |
+| Geometry 顶点 | ≤ 80k |
+| 显存 | ≤ 180MB |
+
+**纹理纪律**：优先程序化（canvas 生成网格、噪声、文字），避免 PNG 加载与解码开销。
+
+---
+
+## 8. Blender 资产清单（推荐）
+
+### 8.1 生产规范（所有资产共用）
+
+| 项 | 规范 |
+|---|---|
+| 单位 | 1 Blender Unit = 1m，场景 `Unit Scale = 1.0` |
+| 朝向 | `-Z forward`, `+Y up`（glTF 导出默认） |
+| 原点 | 模型底部中心（方便落地摆放） |
+| 命名 | `前缀_名称_变体`：`bld_lab_v2`, `prop_lamp_a` |
+| 材质 | 每资产 ≤ 3 个 material slot；PBR（baseColor / roughness / metalness / emissive） |
+| 贴图 | 单张 512 atlas；**禁止** 4K 贴图 |
+| 面数 | 见下表 |
+| UV | 必须 UV 展开（材质切换需要）；允许重叠（重复纹理） |
+| 导出 | GLB + Draco (position/uv/normal)，`export_apply=True` |
+| 碰撞 | 不导出碰撞体，运行时用 AABB |
+
+### 8.2 建筑资产（5 个 + 变体）
+
+| ID | 名称 | 面数 | GLB 目标 | 变体子节点 |
+|---|---|---|---|---|
+| `bld.block` | 基座楼 | 1.2k | 180KB | `floors_2`, `floors_3`, `floors_5`（三个 loD/变体，实际为三份 GLB：block_2f/3f/5f） |
+| `bld.lab` | 实验楼 | 2.4k | 320KB | `wing_l`, `wing_r`, `crown_spire`, `crown_ring` |
+| `bld.core` | 核心塔 | 3.6k | 420KB | `antenna`, `ring_1`, `ring_2`, `strip_1..4` |
+| `bld.archive` | 档案馆 | 1.8k | 240KB | `shelf_dense`, `shelf_sparse` |
+| `bld.bridge` | 连接体 | 900 | 150KB | `span_8`, `span_12` |
+
+> 若时间紧，一期可只做 `bld.block`（3 变体）+ `bld.lab` + `bld.core`，archive/bridge 用 base 模型换参数代替。
+
+### 8.3 道具资产（instanced）
+
+| ID | 名称 | 面数 | 用途 |
+|---|---|---|---|
+| `prop.lamp` | 路灯 | 180 | 沿主干道间隔 8u |
+| `prop.pipe` | 管道/线缆 | 120 | 建筑之间横跨（视觉丰富度） |
+| `prop.platform` | 交汇平台 | 240 | 道路交叉处 |
+| `prop.beacon` | 信标塔 | 320 | 分区中心 |
+| `prop.fence` | 光栅栏 | 60 | 分区边界（替代光墙的高档位方案） |
+
+### 8.4 记忆物资产
+
+| ID | 名称 | 面数 | 说明 |
+|---|---|---|---|
+| `artifact.cube` | 记忆立方 | 200 | 内部符号用自发光面片 |
+| `artifact.shard` | 记忆碎片 | 120 | 三棱锥 |
+| `artifact.orb` | 记忆球 | 320 | 低面球 + 内部核 |
+| `artifact.tablet` | 记忆碑 | 80 | 板 + 边缘光 |
+| `artifact.ring` | 记忆环 | 400 | Torus 低分段 |
+
+### 8.5 环境资产
+
+| ID | 名称 | 说明 |
+|---|---|---|
+| `env.ground` | 城市地面 | 不建 GLB，程序化 Plane + 程序纹理 |
+| `env.planet` | 星球 | 程序化 Sphere + 着色器（无需 GLB） |
+| `env.skybox` | 星空 | 程序化 Points（无需 GLB） |
+| `env.room_shell` | 房间穹顶 | 程序化（无需 GLB） |
+
+**结论**：真正需要 Blender 的只有 5 栋楼 + 5 个道具 + 5 个记忆物 = **15 个 GLB**，总计 ≤ 3MB。
+
+### 8.6 Blender 制作检查表
+
+- [ ] 原点在底部中心
+- [ ] 应用所有变换（`Ctrl+A` all transforms）
+- [ ] 材质用 Principled BSDF，无节点黑魔法（导出会丢）
+- [ ] 自发光用 Emission 通道，不用发光贴图
+- [ ] UV 无重叠到不同语意图层（重复纹理可重叠）
+- [ ] 无 N-gon（导出前三角化）
+- [ ] 导出后 `npx gltf-transform inspect` 核对顶点/材质数
+- [ ] 在 three.js 里单独预览（`gltf-viewer`）确认无黑面/无翻转法线
+
+---
+
+## 9. GLB 复用策略（核心）
+
+### 9.1 三种复用层次
+
+| 层次 | 手段 | 复用倍数 |
+|---|---|---|
+| **几何复用** | InstancedMesh（同 archetype 同变体） | ×20–50 |
+| **变体复用** | GLB 内子节点开关 + 参数 | ×3–6 |
+| **材质复用** | 共享 material 实例 + per-instance attribute 调色 | ×∞ |
+
+### 9.2 实例化实现
+
+```ts
+// 按 (archetype, variant) 分组
+const groups = groupBy(buildings, b => `${b.archetype}__${b.params.floors}`);
+for (const [key, list] of groups) {
+  <InstancedMesh
+    args={[geometryMap[key], materialMap[key], list.length]}
+    ref={ref => {
+      list.forEach((b, i) => {
+        ref.setMatrixAt(i, composeMatrix(b.transform));
+        ref.setColorAt(i, stateColor(b.state));   // per-instance 状态色
+      });
+      ref.instanceMatrix.needsUpdate = true;
+    }}
+  />
+}
+```
+
+**注意**：InstancedMesh 无法单独开关子节点。所以 `bld.lab` 的 `wing_l/r` 变体必须拆成独立 instanced 组：
+- `lab__nowing`, `lab__1wing`, `lab__2wing`（3 组）
+- `core__ring`, `core__noring`（2 组）
+
+组数控制在 ≤ 20 个。
+
+### 9.3 几何合并（静态装饰）
+
+远景剪影建筑：100 个 → 1 个 `InstancedMesh`（同一个极简 box 变体）。
+路灯/管道：200+ 个 → 各 1 个 InstancedMesh。
+
+### 9.4 资产版本与缓存
+
+```
+/glb/
+  manifest.json          // { version: "2026-12-01", assets: {...}, hash }
+  bld_block_2f.glb
+  bld_block_3f.glb
+  ...
+```
+- 文件名带内容 hash（`bld_block_3f.a1b2c3.glb`），`Cache-Control: immutable, max-age=31536000`
+- 版本升级只改 manifest，旧文件自然过期
+
+---
+
+## 10. 视觉验收标准（可客观判定）
+
+| # | 标准 | 判定方式 |
+|---|---|---|
+| V1 | 任意截图里 3D 占屏 ≥ 55% | 目测 + 像素统计 |
+| V2 | 未选中时，同屏发光元素 ≤ 3 处 | 截图清点 |
+| V3 | 建筑状态在 3u 距离外可辨（不靠标签） | 灰度截图后仍可区分 |
+| V4 | 道路光带方向与实际依赖方向一致 | 抽查 5 条边 |
+| V5 | 城市无建筑穿模/悬浮/重叠 | 俯视图目测 |
+| V6 | 雾使 100u 处建筑可见但不清晰（有纵深） | 截图对比 |
+| V7 | 进入房间时相机无跳变（连续帧位置差 < 1u/frame） | 录屏逐帧 |
+| V8 | 全掌握状态下城市明显比全锁定状态亮 | 平均亮度差 ≥ 25% |
+| V9 | 无 z-fighting 闪烁（道路/地面/分区） | 慢速环视录屏 |
+| V10 | 低档位下仍能看出城市结构（不是一堆方块） | 切 low 截图 |
+
+---
+
+## 11. 3D 反模式（明确不做）
+
+- ❌ 用 LLM 生成 3D 模型或场景（PRD 明令禁止）
+- ❌ 每个知识点单独建模
+- ❌ 4K 贴图、PBR 全套高模
+- ❌ 实时全局光照（GI）/ 光线追踪（一期）
+- ❌ 粒子特效满屏（星尘即可）
+- ❌ 相机自由飞（眩晕），必须限制在轨道 + 受控飞行
+- ❌ 城市里放可交互 NPC / 角色（一期不涉及）
+- ❌ 真实物理引擎（无碰撞模拟，只做包围盒）
+- ❌ 建筑内部做成完整楼层（房间是"概念空间"，不是建筑剖面）

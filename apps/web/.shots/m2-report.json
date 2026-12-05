@@ -1,0 +1,393 @@
+{
+  "steps": [
+    {
+      "name": "INITIAL",
+      "data": {
+        "mode": "city",
+        "canvas": true,
+        "brand": "AGENT CITY",
+        "districts": [
+          {
+            "cn": "智能体架构区",
+            "active": "false"
+          },
+          {
+            "cn": "检索增强研究区",
+            "active": "false"
+          },
+          {
+            "cn": "模型工程区",
+            "active": "false"
+          },
+          {
+            "cn": "Python 与后端区",
+            "active": "false"
+          }
+        ],
+        "intro": null,
+        "inspector": null,
+        "interior": false,
+        "knowledge": null,
+        "camera": {
+          "position": [
+            429.8499805708035,
+            305,
+            470.13720784817696
+          ],
+          "target": [
+            0,
+            62,
+            0
+          ],
+          "seq": -1,
+          "animating": false
+        },
+        "status": "MODE\nCITY\nFPS\n1\nTIER\nMEDIUM\nDRAW\n1\nTRIS\n0K\nOBJ\n33"
+      }
+    },
+    {
+      "name": "DISTRICT_0_智能体架构区",
+      "data": {
+        "intro": "智能体架构区",
+        "active": [
+          "智能体架构区"
+        ],
+        "camera": {
+          "position": [
+            14.993038954909167,
+            240.16647582982398,
+            36.514548621784115
+          ],
+          "target": [
+            -151.61070267487312,
+            69.97951066709858,
+            -137.6465590074506
+          ],
+          "seq": 1,
+          "animating": true
+        }
+      }
+    },
+    {
+      "name": "DISTRICT_1_检索增强研究区",
+      "data": {
+        "intro": "检索增强研究区",
+        "active": [
+          "检索增强研究区"
+        ],
+        "camera": {
+          "position": [
+            251.77696863919317,
+            240,
+            80.27386016402423
+          ],
+          "target": [
+            151.9951076773496,
+            70,
+            -138
+          ],
+          "seq": 2,
+          "animating": true
+        }
+      }
+    },
+    {
+      "name": "DISTRICT_2_模型工程区",
+      "data": {
+        "intro": "模型工程区",
+        "active": [
+          "模型工程区"
+        ],
+        "camera": {
+          "position": [
+            306.05480640322173,
+            240,
+            322.0302057382588
+          ],
+          "target": [
+            152,
+            70,
+            138
+          ],
+          "seq": 3,
+          "animating": false
+        }
+      }
+    },
+    {
+      "name": "DISTRICT_3_Python 与后端区",
+      "data": {
+        "intro": "Python 与后端区",
+        "active": [
+          "Python 与后端区"
+        ],
+        "camera": {
+          "position": [
+            56.833617397972546,
+            240,
+            257.02880355098307
+          ],
+          "target": [
+            -151.54432697886455,
+            70,
+            138
+          ],
+          "seq": 4,
+          "animating": true
+        }
+      }
+    },
+    {
+      "name": "RESTORE",
+      "data": {
+        "mode": "city",
+        "canvas": true,
+        "brand": "AGENT CITY",
+        "districts": [
+          {
+            "cn": "智能体架构区",
+            "active": "false"
+          },
+          {
+            "cn": "检索增强研究区",
+            "active": "false"
+          },
+          {
+            "cn": "模型工程区",
+            "active": "false"
+          },
+          {
+            "cn": "Python 与后端区",
+            "active": "false"
+          }
+        ],
+        "intro": null,
+        "inspector": null,
+        "interior": false,
+        "knowledge": null,
+        "camera": {
+          "position": [
+            429.9448615316145,
+            305,
+            470.05043989189176
+          ],
+          "target": [
+            0,
+            62,
+            0
+          ],
+          "seq": 5,
+          "animating": false
+        },
+        "status": "MODE\nCITY\nFPS\n2\nTIER\nMINIMAL\nDRAW\n1\nTRIS\n0K\nOBJ\n33"
+      }
+    },
+    {
+      "name": "BUILDING_CLICK",
+      "data": {
+        "at": [
+          800,
+          400
+        ],
+        "inspector": {
+          "id": "BUILDING ID · core-ai-tower",
+          "name": "AI Core Tower",
+          "type": "中央核心塔",
+          "status": "学习中",
+          "nodes": 8,
+          "desc": "城市唯一制高点，汇总 AI 工程全景、知识宫殿、评估驱动开发与系统可观测性等顶层"
+        },
+        "camera": {
+          "position": [
+            360.0104747917022,
+            286.1158505337115,
+            393.61736283834074
+          ],
+          "target": [
+            0,
+            76.82362604019255,
+            0
+          ],
+          "seq": 6,
+          "animating": true
+        }
+      }
+    },
+    {
+      "name": "BUILDING_CLICK_2",
+      "data": {
+        "at": [
+          400,
+          500
+        ],
+        "inspector": {
+          "id": "BUILDING ID · python-backend-07",
+          "name": "ResidentialTower 08",
+          "type": "居住塔",
+          "status": "未开始",
+          "nodes": 4,
+          "desc": "Python 与后端区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑"
+        },
+        "camera": {
+          "position": [
+            47.9068376554775,
+            113.7401704173061,
+            201.87754256866134
+          ],
+          "target": [
+            -88.0092821632653,
+            39.50080885714285,
+            90.84829126530612
+          ],
+          "seq": 9,
+          "animating": true
+        }
+      }
+    },
+    {
+      "name": "INSPECTOR_NODE",
+      "data": {
+        "knowledge": "错误处理中间件"
+      }
+    },
+    {
+      "name": "ENTER_INTERIOR",
+      "data": {
+        "mode": "interior",
+        "canvas": true,
+        "brand": "AGENT CITY",
+        "districts": [],
+        "intro": null,
+        "inspector": null,
+        "interior": true,
+        "knowledge": null,
+        "camera": {
+          "position": [
+            -0.26582561797530957,
+            80.22,
+            184.00946809858738
+          ],
+          "target": [
+            0,
+            6.5,
+            0
+          ],
+          "seq": 10,
+          "animating": true
+        },
+        "status": "MODE\nINTERIOR\nFPS\n2\nTIER\nMINIMAL\nDRAW\n1\nTRIS\n0K\nOBJ\n33"
+      }
+    },
+    {
+      "name": "INTERIOR_NODE",
+      "data": {
+        "knowledge": "错误处理中间件"
+      }
+    },
+    {
+      "name": "EXIT_INTERIOR",
+      "data": {
+        "mode": "city",
+        "canvas": true,
+        "brand": "AGENT CITY",
+        "districts": [
+          {
+            "cn": "智能体架构区",
+            "active": "false"
+          },
+          {
+            "cn": "检索增强研究区",
+            "active": "false"
+          },
+          {
+            "cn": "模型工程区",
+            "active": "false"
+          },
+          {
+            "cn": "Python 与后端区",
+            "active": "true"
+          }
+        ],
+        "intro": null,
+        "inspector": {
+          "id": "BUILDING ID · python-backend-07",
+          "name": "ResidentialTower 08",
+          "type": "居住塔",
+          "status": "未开始",
+          "nodes": 4,
+          "desc": "Python 与后端区的常驻单元，象征需要持续巩固的基础能力。内部空间展示该建筑"
+        },
+        "interior": false,
+        "knowledge": null,
+        "camera": {
+          "position": [
+            -0.05242549724725615,
+            15,
+            51.99997357275519
+          ],
+          "target": [
+            0,
+            62,
+            0
+          ],
+          "seq": 11,
+          "animating": true
+        },
+        "status": "MODE\nCITY\nFPS\n2\nTIER\nMINIMAL\nDRAW\n48\nTRIS\n9K\nOBJ\n33"
+      }
+    },
+    {
+      "name": "RELOAD",
+      "data": {
+        "mode": "city",
+        "canvas": true,
+        "brand": "AGENT CITY",
+        "districts": [
+          {
+            "cn": "智能体架构区",
+            "active": "false"
+          },
+          {
+            "cn": "检索增强研究区",
+            "active": "false"
+          },
+          {
+            "cn": "模型工程区",
+            "active": "false"
+          },
+          {
+            "cn": "Python 与后端区",
+            "active": "false"
+          }
+        ],
+        "intro": null,
+        "inspector": null,
+        "interior": false,
+        "knowledge": null,
+        "camera": {
+          "position": [
+            429.9681646269864,
+            305,
+            470.0291239990357
+          ],
+          "target": [
+            0,
+            62,
+            0
+          ],
+          "seq": -1,
+          "animating": false
+        },
+        "status": "MODE\nCITY\nFPS\n--\nTIER\nHIGH\nDRAW\n400\nTRIS\n33K\nOBJ\n33"
+      }
+    },
+    {
+      "name": "CONSOLE_ERRORS",
+      "data": []
+    },
+    {
+      "name": "PAGE_ERRORS",
+      "data": []
+    }
+  ]
+}

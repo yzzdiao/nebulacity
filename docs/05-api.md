@@ -1,0 +1,313 @@
+# NEBULA CITY · API 设计
+
+> Base: `/api/v1` · Content-Type: `application/json; charset=utf-8`
+> 认证：`Authorization: Bearer <jwt>`
+> 错误体：RFC 7807 `{type,title,status,detail,trace_id}`
+> 长任务：一律 `202 Accepted` + `{job_id}`，进度走 SSE
+
+---
+
+## 1. 接口总表
+
+| # | Method | Path | 用途 | 返回 |
+|---|---|---|---|---|
+| 1 | POST | `/auth/register` | 注册 | 201 `{user, token}` |
+| 2 | POST | `/auth/login` | 登录 | 200 `{user, token}` |
+| 3 | POST | `/auth/refresh` | 刷新 | 200 `{token}` |
+| 4 | GET | `/me` | 当前用户 + 设置 | 200 `User` |
+| 5 | PATCH | `/me/settings` | 画质/主题 | 200 `User` |
+| 6 | GET | `/goals` | 目标列表 | 200 `Goal[]` |
+| 7 | POST | `/goals` | 创建目标（进入 gathering） | 201 `Goal` |
+| 8 | GET | `/goals/{id}` | 目标详情（含 status） | 200 `Goal` |
+| 9 | DELETE | `/goals/{id}` | 软删 | 204 |
+| 10 | POST | `/goals/{id}/sources` | 添加资料（URL/文本/PDF/提纲） | 201 `Source` |
+| 11 | GET | `/goals/{id}/sources` | 资料列表 + 抽取状态 | 200 `Source[]` |
+| 12 | DELETE | `/sources/{id}` | 删除资料 | 204 |
+| 13 | POST | `/goals/{id}/pipeline` | 启动 AI 流水线 | 202 `{job_id}` |
+| 14 | GET | `/jobs/{id}` | 任务状态 + 各阶段 | 200 `Job` |
+| 15 | GET | `/jobs/{id}/events` | **SSE** 事件流 | text/event-stream |
+| 16 | POST | `/jobs/{id}/retry` | 阶段重试 `?stage=&force=` | 202 `{job_id}` |
+| 17 | POST | `/jobs/{id}/cancel` | 取消 | 200 `Job` |
+| 18 | GET | `/goals/{id}/graph` | 知识图（节点+边） | 200 `Graph` |
+| 19 | PATCH | `/nodes/{id}` | 编辑节点（标题/摘要/难度/域） | 200 `Node` |
+| 20 | DELETE | `/nodes/{id}` | 删除节点（连带边） | 204 |
+| 21 | POST | `/graphs/{id}/nodes` | 手工加节点 | 201 `Node` |
+| 22 | POST | `/graphs/{id}/edges` | 手工加边 | 201 `Edge` |
+| 23 | DELETE | `/edges/{id}` | 删边 | 204 |
+| 24 | GET | `/goals/{id}/route` | 学习路线 | 200 `Route` |
+| 25 | PATCH | `/routes/{id}` | 调整阶段/排序 | 200 `Route` |
+| 26 | POST | `/routes/{id}/confirm` | **确认路线（锁定）** | 200 `Route` |
+| 27 | POST | `/goals/{id}/world` | 生成世界（layout+materialize） | 202 `{job_id, world_id}` |
+| 28 | GET | `/worlds/{id}` | 世界元信息 | 200 `World` |
+| 29 | GET | `/worlds/{id}/snapshot` | **渲染用全量快照** | 200 `WorldSnapshot` |
+| 30 | POST | `/worlds/{id}/rebuild` | 重建（保留知识） | 202 `{job_id}` |
+| 31 | GET | `/worlds/{id}/validate` | 知识↔空间一致性 diff | 200 `{missing,orphan,ok}` |
+| 32 | GET | `/cities/{id}/districts` | 分区列表（地图用） | 200 `District[]` |
+| 33 | GET | `/rooms/{id}` | 房间详情 + 记忆物 | 200 `Room` |
+| 34 | POST | `/rooms/{id}/enter` | 进入房间（记 in_progress） | 200 `Room` |
+| 35 | POST | `/sessions` | 开启学习会话 | 201 `Session` |
+| 36 | POST | `/sessions/{id}/messages` | 提问（SSE 可选流式） | 200 `{message}` |
+| 37 | POST | `/sessions/{id}/close` | 结束 + 生成摘要 | 200 `Session` |
+| 38 | GET | `/train/queue` | 今日复习队列 | 200 `ReviewItem[]` |
+| 39 | POST | `/reviews` | 提交评分 `{node_id, grade}` | 200 `Review` |
+| 40 | GET | `/cities/{id}/progress` | 掌握度统计 | 200 `Progress` |
+
+---
+
+## 2. 核心 Schema（前后端共用契约，后端 Pydantic 为权威）
+
+```ts
+// ---- 目标 ----
+type Goal = {
+  id: string; title: string; intent: string | null;
+  level: 'beginner'|'intermediate'|'advanced';
+  status: 'draft'|'gathering'|'extracting'|'planning'|'confirmed'|'building'|'ready'|'failed';
+  stats: { sources: number; nodes: number; phases: number } | null;
+  world_id: string | null;
+  created_at: string;
+};
+
+// ---- 任务 ----
+type Job = {
+  id: string; goal_id: string; type: 'pipeline'|'layout'|'rebuild';
+  status: 'queued'|'running'|'succeeded'|'failed'|'canceled';
+  current_stage: StageName | null;
+  stages: { stage: StageName; status: 'pending'|'running'|'succeeded'|'failed'|'skipped';
+            duration_ms: number | null; error: {code:string;message:string} | null }[];
+  error: {code:string;message:string;stage:StageName} | null;
+};
+type StageName = 'acquire'|'extract'|'relate'|'plan'|'confirm'|'layout'|'materialize';
+
+// ---- 知识 ----
+type Node = {
+  id: string; title: string;
+  summary: string;              // ≤120 字
+  domain: string;
+  difficulty: 1|2|3|4|5;
+  depth: number;
+  importance: number;           // 0..1
+  tags: string[];
+  source_refs: { source_id: string; quote: string }[];
+  unsourced: boolean;           // 派生：source_refs.length === 0
+  content: {
+    key_points: string[];
+    pitfalls: string[];
+    interview_line: string | null;
+  } | null;
+};
+type Edge = { id: string; from_node: string; to_node: string;
+              kind: 'prerequisite'|'contains'|'related'|'contrast'; weight: number };
+type Graph = { graph_id: string; version: number; nodes: Node[]; edges: Edge[];
+               stats: { node_count: number; edge_count: number; domains: string[]; truncated: boolean } };
+
+// ---- 路线 ----
+type Route = {
+  id: string; locked: boolean; rationale: string | null;
+  phases: { id: string; seq: number; title: string; goal: string;
+            est_minutes: number;
+            nodes: { node_id: string; seq: number; role: 'core'|'optional'|'review' }[] }[];
+};
+
+// ---- 世界快照（渲染唯一输入）----
+type WorldSnapshot = {
+  world: { id: string; version: number; seed: number; style: WorldStyle };
+  cities: { id: string; name: string; anchor: [number,number,number];
+            radius: number; palette: Palette }[];
+  districts: { id: string; city_id: string; name: string; domain: string;
+               centroid: [number,number,number]; footprint: number;
+               kind: 'residential'|'lab'|'core'|'archive' }[];
+  objects: SpaceObject[];
+  /** 客户端据此构建 SceneDescriptor，不再请求其他接口 */
+};
+type SpaceObject = {
+  id: string;
+  city_id: string; district_id: string | null; node_id: string | null;
+  kind: 'building'|'road'|'artifact'|'prop'|'landmark';
+  archetype: string;                        // 'bld.lab' | 'prop.lamp' | ...
+  transform: { pos:[number,number,number]; rot:[number,number,number]; scale:[number,number,number] };
+  params: Record<string, number|string|boolean>;
+  lod_group: string;
+  state: 'locked'|'available'|'in_progress'|'mastered' | null;
+  sort_key: number;
+};
+
+type WorldStyle = { fog: string; ambient: number; key_light: string; accent: string;
+                    postfx: 'high'|'medium'|'low' };
+type Palette = { base: string; emissive: string; accent: string };
+```
+
+---
+
+## 3. 关键接口细节
+
+### 3.1 POST `/goals` — 创建目标
+
+```http
+POST /api/v1/goals
+{ "title": "我想系统掌握 AI Agent 工程", "level": "intermediate" }
+→ 201
+{ "id":"01JB...", "status":"draft", ... }
+```
+副作用：状态置 `gathering`，允许加 sources。仅 `draft|gathering` 可加资料；`extracting` 之后返回 409。
+
+### 3.2 POST `/goals/{id}/sources`
+
+```http
+{ "kind":"url", "value":"https://example.com/agent-guide" }
+{ "kind":"text", "value":"## 工具调用\n...", "title":"我的笔记" }
+→ 201 { id, kind, origin, status:"ok", token_count: 3120 }
+```
+- URL：后端 15s 超时抓取，失败返回 `status:"unreachable"` 而非 4xx（用户看到卡片标红可删）
+- 文本 > 200k token → `status:"too_long"` + 提示拆分
+- PDF：multipart 走 `POST /goals/{id}/sources/upload`
+
+### 3.3 POST `/goals/{id}/pipeline` — 启动 AI
+
+```http
+→ 202 { "job_id":"01JB...", "stages":["acquire","extract","relate","plan"] }
+```
+前置校验：`sources.count >= 1`，否则 422 `{detail:"至少需要一份资料"}`。
+并发保护：同 goal 已有 `queued|running` job → 409 + 现有 job_id。
+
+### 3.4 GET `/jobs/{id}/events` — SSE
+
+```http
+GET /api/v1/jobs/01JB.../events
+Accept: text/event-stream
+Last-Event-ID: 128     // 断线重连必带
+```
+
+事件格式：
+```
+id: 129
+event: stage_progress
+data: {"stage":"extract","pct":42,"message":"已抽取 9/20 个知识点"}
+
+id: 130
+event: stage_done
+data: {"stage":"extract","duration_ms":18320,"summary":{"nodes":20,"edges":26}}
+
+id: 131
+event: job_done
+data: {"job_id":"01JB...","next":"/plan/01JB..."}
+```
+
+事件类型枚举：`stage_start` `stage_progress` `stage_done` `stage_failed` `job_done` `job_failed` `job_resumed` `log`。
+
+**重连语义**：`since = Last-Event-ID`，服务端 `SELECT * FROM job_events WHERE job_id=$1 AND id > $2 ORDER BY id` 补发后转实时订阅。心跳每 15s 发 `: ping` 注释行，防代理断连。
+
+### 3.5 PATCH `/nodes/{id}` — 编辑节点
+
+```http
+{ "title":"Tool Calling", "difficulty": 3, "domain":"tool-use" }
+→ 200 Node
+```
+约束：`summary` > 120 字 → 422。`domain` 改动会让世界标记 `stale`（需重建世界才生效）。返回体带 `"world_stale": true` 提醒前端显示「世界需重建」条。
+
+### 3.6 POST `/routes/{id}/confirm`
+
+```http
+→ 200 { "id":"...", "locked": true, "next":"/worlds/new?goal=..." }
+```
+锁定后写 `locked_at`。此后节点编辑允许，但世界需要显式 rebuild。
+
+### 3.7 POST `/goals/{id}/world`
+
+```http
+→ 202 { "job_id":"01JB...", "world_id":"01JC..." }
+```
+幂等：已有 `ready` 世界 → 409 + `{world_id}`，前端跳转。
+`?force=true` 则新建 version。
+
+### 3.8 GET `/worlds/{id}/snapshot`
+
+```http
+→ 200 WorldSnapshot      // 完整 JSON，20 节点约 40-80KB
+```
+缓存：`ETag` = `world.version`；`If-None-Match` 命中返回 304。
+分片（二期）：`?lod=city|district`，一期全量足够。
+
+### 3.9 POST `/rooms/{id}/enter`
+
+```http
+→ 200 { room, artifacts:[...], neighbors:[{node_id,title,state}] }
+```
+副作用：该 node 的 `space_objects.state` 若为 `available` → `in_progress`；建 `sessions` 记录。
+若为 `locked` → 423 + `{missing_prereqs:[{id,title}]}`，前端显示锁定理由。
+
+### 3.10 POST `/sessions/{id}/messages`
+
+```http
+{ "content":"为什么 tool_call_id 要回传？", "stream": false }
+→ 200 { "message": { id, role:"assistant", content:"..." } }
+```
+一期非流式（保持简单），`stream:true` 预留（返回 `text/event-stream`，二期实现）。
+
+### 3.11 POST `/reviews`
+
+```http
+{ "node_id":"01JD...", "grade": 4 }     // 0-5
+→ 200 { "next_due_at":"2026-12-04T...", "interval_days": 3, "ease": 2.6, "repetitions":2 }
+```
+SM-2 实现在 `review_service`，返回下次到期，前端即时更新建筑状态（`mastered` 判定：`repetitions >= 2`）。
+
+### 3.12 GET `/train/queue`
+
+```http
+→ 200 { "due": [ {node_id,title,due_at,overdue_days} ],
+        "learned": 12, "due_count": 5, "streak_days": 3 }
+```
+
+---
+
+## 4. 前端调用契约
+
+```ts
+// core/api/client.ts
+export const api = {
+  goals: {
+    list: () => GET<Goal[]>('/goals'),
+    create: (b: CreateGoal) => POST<Goal>('/goals', b),
+    pipeline: (id: string) => POST<{job_id:string}>(`/goals/${id}/pipeline`),
+  },
+  jobs: {
+    get: (id: string) => GET<Job>(`/jobs/${id}`),
+    subscribe: (id: string, onEvent: (e: JobEvent) => void, since?: number) => EventSource(...),
+  },
+  worlds: { snapshot: (id: string) => GET<WorldSnapshot>(`/worlds/${id}/snapshot`) },
+};
+```
+
+**唯一 SSE 封装**：`features/sse/useJobStream(jobId)` 返回 `{status, stages, logs, done}`，内部处理重连与去重。页面不直接用 EventSource。
+
+---
+
+## 5. 限流与配额
+
+| 接口 | 限制 |
+|---|---|
+| `/auth/*` | 10/min per IP |
+| `/goals/{id}/pipeline` | 3/hour per user |
+| `/sessions/*/messages` | 30/min per user |
+| 全局 | 120/min per user |
+
+超限 429 + `Retry-After`。
+
+---
+
+## 6. OpenAPI 生成链
+
+```
+backend: FastAPI app.openapi() → packages/contracts/openapi.json
+        → openapi-typescript → packages/contracts/src/types.ts
+        → frontend import type { Goal } from '@contracts'
+```
+`make contracts` 校验：若 `openapi.json` 有 diff 但未重新生成 TS，CI 失败。zod 校验器由类型手写（少量，只校验外部输入）。
+
+---
+
+## 7. 版本与兼容
+
+- URL 版本 `/api/v1`；破坏性变更升 v2，一期不涉及。
+- 新增字段只增不删；前端对未知字段宽容（不 `strict()` 外部响应）。
+- `WorldSnapshot` 增加可选字段视为兼容；结构性变更需 `version` 提升并同步前端 `SCHEMA_VERSION`。
