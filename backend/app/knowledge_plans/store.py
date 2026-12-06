@@ -24,6 +24,7 @@ import threading
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from typing import Protocol
 
 from app.knowledge_plans.exceptions import PlanNotFoundError, PlanStateError
 from app.knowledge_plans.schemas import (
@@ -87,6 +88,24 @@ class PlanDraft:
                 plan=self.plan,
             )
         )
+
+
+class PlanStorePort(Protocol):
+    """草稿存储的跨模块契约（M4.5 §5）。
+
+    只声明**其他模块会用到**的方法。M4.4 的 GraphService 需要按 ID/业务键找
+    计划，M4.5 的 deps 需要在 PG 与内存两种实现之间切换 —— 它们都只依赖这个
+    协议，不依赖 `PlanDraftStore` 这个具体类。
+
+    方法清单刻意保持最小：契约面越大，换实现时越容易被某个「其实只有一处用」
+    的便捷方法绊住。
+    """
+
+    def get(self, draft_id: str, *, owner: str) -> PlanDraft: ...
+
+    def list_for_owner(self, *, owner: str, limit: int = 50) -> list[PlanDraft]: ...
+
+    def versions(self, draft_id: str, *, owner: str) -> list[PlanVersion]: ...
 
 
 class PlanDraftStore:

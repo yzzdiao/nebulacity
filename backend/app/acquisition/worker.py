@@ -27,7 +27,7 @@ from app.acquisition.schemas import (
     SourceCandidateSchema,
 )
 from app.acquisition.store import (
-    InMemoryAcquisitionStore,
+    AcquisitionStorePort,
     StoredEvidence,
     StoredJob,
     StoredSource,
@@ -50,7 +50,7 @@ class AcquisitionWorker:
 
     def __init__(
         self,
-        store: InMemoryAcquisitionStore,
+        store: AcquisitionStorePort,
         *,
         discovery: DiscoveryRegistry,
         fetcher: SourceFetcher,
@@ -83,7 +83,7 @@ class AcquisitionWorker:
         """同步执行整条流水线；失败落 failed 状态并保留 stage/error。"""
         event = asyncio.Event()
         self._cancel_events[job_id] = event
-        job = self._store.get_job(job_id, owner=self._store._jobs[job_id].owner)
+        job = self._store.get_job(job_id, owner=self._store.job_owner(job_id))
         try:
             # pending → running（重试时允许 failed → running）
             self._store.transition(job_id, status="running", stage="discover")
@@ -204,7 +204,7 @@ class AcquisitionWorker:
                 evidence_ids: dict[int, str] = {}
                 for ev in evs:
                     stored = StoredEvidence(
-                        slug=self._store._next("evd"),
+                        slug=self._store.next_evidence_slug(),
                         job_id=job_id,
                         source_id=ev.candidate.source_id,
                         chunk_id=ev.candidate.chunk_id,
@@ -227,11 +227,14 @@ class AcquisitionWorker:
                 groundings.append(
                     evaluate_grounding(claim=evs[0].candidate.claim, evidences=evs, evidence_ids=evidence_ids)
                 )
-                # 回填证据状态与置信度（Schema 是 frozen 思路，直接改 dataclass）
+                # 回填证据状态与置信度。走公开方法而不是摸 `_evidences` 私有字典：
+                # 内存实现里后者「碰巧能跑」，换 PG 实现就彻底失效（M4.5.2）。
                 for ev in evs:
-                    stored = self._store._evidences[evidence_ids[id(ev)]]
-                    stored.evidence_status = groundings[-1].evidence_status
-                    stored.claim_confidence = groundings[-1].claim_confidence
+                    self._store.update_evidence_status(
+                        evidence_ids[id(ev)],
+                        evidence_status=groundings[-1].evidence_status,
+                        claim_confidence=groundings[-1].claim_confidence,
+                    )
 
             self._store.set_groundings(job_id, groundings)
             self._store.set_summary(

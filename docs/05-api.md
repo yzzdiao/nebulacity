@@ -311,3 +311,46 @@ backend: FastAPI app.openapi() → packages/contracts/openapi.json
 - URL 版本 `/api/v1`；破坏性变更升 v2，一期不涉及。
 - 新增字段只增不删；前端对未知字段宽容（不 `strict()` 外部响应）。
 - `WorldSnapshot` 增加可选字段视为兼容；结构性变更需 `version` 提升并同步前端 `SCHEMA_VERSION`。
+
+---
+
+## 8. 实现现状（M4.5 · 2026-12-06 实测）
+
+> 1–7 节是设计稿。实际实现只有 **39 个端点**（9 个世界只读 + 30 个 AI 能力），设计稿里的 `goals` / `pipeline` / `world` / `rooms` / `sessions` / `reviews` 属于 M5，尚未实现。
+
+### 8.1 端点清单（`/api/v1`）
+
+| 组 | 数量 | 路径 |
+|---|---|---|
+| 世界数据 | 9 | `GET /cities`、`/cities/{id}`、`/cities/{id}/districts`、`/districts/{id}`、`/buildings`、`/buildings/{id}`、`/knowledge`、`/knowledge/{id}`、`/health` |
+| AI 基础设施 | 3 | `POST /ai/playground`、`GET /ai/config`、`GET /ai/models` |
+| 知识计划（M4.2） | 8 | `POST /knowledge-plans/generate`、`GET /knowledge-plans`、`GET/PATCH/POST .../{id}`（detail / edit / confirm / reject）、`GET .../{id}/versions` |
+| 知识获取（M4.3） | 10 | `POST/GET /acquisition-jobs`、`GET .../{id}`、`POST .../{id}/start|retry|cancel`、`GET .../sources|chunks|evidence|grounding` |
+| 知识图谱（M4.4） | 9 | `POST /knowledge-graphs/build`、`GET /drafts/{id}`、`.../changes`、`.../conflicts`、`POST .../validate`、`PATCH .../{id}`、`POST .../commit`、`GET /{graph}/versions`、`.../{version}` |
+
+### 8.2 归属与认证（M4.5 新增）
+
+| Header | 用途 |
+|---|---|
+| `Authorization: Bearer <jwt>` | JWT 模式下的唯一身份来源（HS256，验签通过才认） |
+| `X-Plan-Owner: <name>` | 开发模式（`AUTH_MODE=header`）下的身份来源；**生产启用即启动报错** |
+
+取值规则：`[A-Za-z0-9_-]{1,64}`，非法降级为 `anonymous`。三个模块（Plan / Acquisition / Graph）共用同一套解析，行为完全一致。
+
+**越权响应是 404 不是 403**：跨 owner 读别人的草稿 / 任务 / 图谱一律 `404`，不泄露「这个 ID 存在但不属于你」。
+
+### 8.3 commit 的两处行为收紧（M4.5）
+
+1. **证据绑不上不再静默跳过**。必要证据（`isRequired` 默认 `true`）任何一项校验失败 → `422`，`payload.issues[].code == "EVIDENCE_BINDING"`，`reason` 前缀是 `REF:` / `EXISTS:` / `PERSIST:` / `OWNER:` / `JOB:` / `CHUNK:` 之一，指明失败阶段。
+2. **`GraphVersionDetail` 新增 `bindingReport`**：
+
+```json
+{
+  "validated": true, "total": 1, "bound": 1, "skippedOptional": 0,
+  "missingRequired": 0, "complete": true,
+  "items": [{ "evidenceId": "evd-00000001", "nodeRef": "node-async",
+              "required": true, "status": "bound", "reason": "" }]
+}
+```
+
+`complete=false` 表示有**可选**证据没绑上（显式标 `isRequired: false` 的那些），不是静默丢数据。

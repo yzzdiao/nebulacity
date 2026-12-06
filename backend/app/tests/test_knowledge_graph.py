@@ -462,7 +462,7 @@ def test_24_pg_graph_tables_and_commit():
         ).scalars().all()
         assert expected.issubset(set(rows))
 
-        # 用真 UUID 证据，跳过非 UUID slug（M4.3 内存证据不伪造 FK）。
+        # M4.5.4：必要证据绑不上 → 整个 commit 失败，一个字节都不写。
         owner = f"pg-{uuid.uuid4().hex[:8]}"
         graph_id = f"graph-{uuid.uuid4().hex[:8]}"
         content = GraphDraftContent(
@@ -489,18 +489,44 @@ def test_24_pg_graph_tables_and_commit():
                 trace=GenerationTrace(),
                 dedupe_slug=uuid.uuid4().hex[:16],
             )
+        with pytest.raises(GraphValidationError) as exc:
+            store.commit_draft_atomic(
+                record,
+                version_no=store.next_version_no(graph_id),
+                snapshot=content.model_dump(mode="json"),
+                actor="pg-test",
+            )
+        assert "required evidence" in str(exc.value)
+        assert exc.value.issues and exc.value.issues[0]["code"] == "EVIDENCE_BINDING"
+        # 拒绝后没有留下任何节点行（未提交成功即未写库）。
+        from app.models import GraphNodeModel
+
+        assert session.scalar(
+            select(func.count()).select_from(GraphNodeModel).where(GraphNodeModel.owner == owner)
+        ) == 0
+
+        # 标成可选时才允许跳过，且报告里要看得到。
+        content_optional = content.model_copy(deep=True)
+        content_optional.evidence_bindings[0].is_required = False
+        with unit_of_work(session) as uow:
+            record2 = store.create_draft(
+                owner=owner, graph_id=graph_id, plan_id="plan-pg2", job_ids=[],
+                content=content_optional,
+                changes=DraftChangeSummary(added_nodes=2, added_relations=1, added_evidence=1, conflicts=1),
+                trace=GenerationTrace(),
+                dedupe_slug=uuid.uuid4().hex[:15],
+            )
         version, counts = store.commit_draft_atomic(
-            record,
+            record2,
             version_no=store.next_version_no(graph_id),
-            snapshot=content.model_dump(mode="json"),
-            grounded=[{"evidence_id": "ev-slug-not-uuid", "claim": "c1"}],
+            snapshot=content_optional.model_dump(mode="json"),
             actor="pg-test",
         )
         assert version.version_no == 1
         assert counts["nodes"] == 2 and counts["relations"] == 1
         assert counts["skippedBindings"] == 1  # 非法 UUID 不伪造 FK
-
-        from app.models import GraphNodeModel
+        assert counts["bindingReport"]["complete"] is False
+        assert counts["bindingReport"]["missingRequired"] == 0
 
         assert session.scalar(
             select(func.count()).select_from(GraphNodeModel).where(GraphNodeModel.owner == owner)

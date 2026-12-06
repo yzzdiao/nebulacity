@@ -506,3 +506,57 @@ nebulacity/
 - 语音输入、TTS 朗读
 - Neo4j、微服务、K8s
 - LLM 直接生成 3D 资产（美术资源由 Blender 手工资产库提供）
+
+---
+
+## 14. 实现现状（M4.5 · 持久化与跨模块契约）
+
+### 14.1 三个 Protocol 取代具体类依赖
+
+跨模块依赖从「import 具体实现」改成「依赖 Protocol」：
+
+| Protocol | 文件 | 方法数 | 实现 |
+|---|---|---|---|
+| `PlanStorePort` | `backend/app/knowledge_plans/store.py` | 3 | `PlanDraftStore`（内存）/ `PgPlanDraftStore` |
+| `AcquisitionStorePort` | `backend/app/acquisition/store.py` | 21 | `InMemoryAcquisitionStore` / `PgAcquisitionStore` |
+| `GraphStore` | `backend/app/knowledge_graph/store.py` | 11 | `InMemoryGraphStore` / `PgGraphStore` |
+
+`PlanStorePort` 刻意只声明 3 个方法（`get` / `list_for_owner` / `versions`）——契约面越大，跨模块就越容易顺手用上「只有内存实现才有」的便捷方法。
+
+### 14.2 deps 层按后端切换
+
+```python
+_store = PlanDraftStore()             # mock 后端，进程内
+@lru_cache(maxsize=1)
+def _pg_store() -> PgPlanDraftStore:  # postgres 后端，进程级复用
+    ...
+
+def get_plan_store() -> PlanStorePort:
+    return _pg_store() if _use_postgres() else _store
+```
+
+端点签名不变：它们要的是 Protocol，具体实现由 `REPOSITORY_BACKEND` 决定。
+
+### 14.3 启动恢复
+
+`lifespan` 启动即调 `recover_jobs()`：
+
+- `status='running'` → `failed` + `error_code='process_restarted'`（上个进程已退出，任务不可能自己走完）
+- `status='pending'` → 只计数，**不自动重跑**（避免重启瞬间打光外呼配额，等人工 retry）
+
+### 14.4 事务边界在 Store，不在 Service
+
+`commit_draft_atomic` 在 `unit_of_work` 内完成「预检版本冲突 → 校验绑定 → 清旧节点 → 建节点/关系/绑定/冲突 → 建版本 → 改草稿状态」。校验前置在**任何写入之前**：`not decision.can_commit` 直接抛异常，一个字节都不落库。
+
+### 14.5 归属解析收敛
+
+```
+Authorization: Bearer <jwt>   ─┐
+X-Plan-Owner: <name>          ─┴→ resolve_identity(...) → OwnerIdentity(owner, authenticated, source, subject)
+```
+
+`AUTH_MODE=header`（默认）：有 Authorization 用它，否则用 `X-Plan-Owner`，都没有则 `anonymous`。
+`AUTH_MODE=jwt`：只认 HS256 验签通过的 token，无 token 一律匿名，**不回退 X-Plan-Owner**。
+`ENVIRONMENT=production` + `AUTH_MODE=header` → 启动即 `RuntimeError`。
+
+`repository.py` 层的**每个查询都把 owner 放进 WHERE**，越权在数据访问层就被挡住，不靠 Service 记得过滤。

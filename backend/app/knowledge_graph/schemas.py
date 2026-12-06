@@ -160,6 +160,15 @@ class EvidenceBindingSuggestion(CamelModel):
     evidence_status: EvidenceStatus = EvidenceStatus.UNSUPPORTED
     source_chunk_id: str = Field(default="", max_length=128)
     learning_source_id: str = Field(default="", max_length=128)
+    # M4.5 §6：区分「必要证据」与「可选证据」。必要证据校验不过 → commit 失败；
+    # 可选证据校验不过 → 跳过并在完整性报告里记 skippedOptional。
+    # 默认 True：M4.4 的绑定都是 builder 从 grounded evidence 生成的，本来就该绑定成，
+    # 静默降级成可选会让「关键证据悄悄消失」重新变成默认行为。
+    is_required: bool = Field(
+        default=True,
+        description="必要证据缺失则整次提交失败；可选证据缺失只降级并在报告里列出",
+    )
+
 
 
 class ConflictRecord(CamelModel):
@@ -254,6 +263,9 @@ class GraphVersionDetail(CamelModel):
     created_by: str
     created_at: str
     snapshot_complete: bool = True
+    # M4.5 §6：commit 的完整性报告。`complete=False` 表示有可选证据没绑上，
+    # 不是「静默跳过」—— 明细逐条列出，调用方能看到跳了哪条、为什么。
+    binding_report: dict[str, Any] | None = None
 
 
 # ----------------------------------------------------------------- 请求 / 响应

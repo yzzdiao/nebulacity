@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.acquisition.store import InMemoryAcquisitionStore
+from app.acquisition.store import AcquisitionStorePort
 from app.knowledge_graph.builder import build_content
 from app.knowledge_graph.deduplicator import DEDUP_PROMPT_VERSION, semantic_candidates
 from app.knowledge_graph.exceptions import (
@@ -60,7 +60,7 @@ def _summary_for(content: GraphDraftContent) -> DraftChangeSummary:
 
 
 def _grounded_claim_dicts(
-    acquisition_store: InMemoryAcquisitionStore,
+    acquisition_store: AcquisitionStorePort,
     owner: str,
     job_ids: list[str],
     *,
@@ -78,7 +78,7 @@ def _grounded_claim_dicts(
             job = acquisition_store.get_job(job_id, owner=owner)
         except Exception:
             continue  # 输入校验阶段已标出无效 job；这里不让它打断 build
-        evidences = acquisition_store.list_job_evidence(job_id)
+        evidences = acquisition_store.list_job_evidence(job_id, owner=owner)
         fallback_node = job.knowledge_node_id or node_hint or ""
         for ev in evidences:
             claims.append(
@@ -101,8 +101,8 @@ class GraphService:
         self,
         store: GraphStore,
         *,
-        plan_store: PlanDraftStore,
-        acquisition_store: InMemoryAcquisitionStore,
+        plan_store: PlanStorePort,
+        acquisition_store: AcquisitionStorePort,
         ai_service: Any | None = None,
     ) -> None:
         self.store = store
@@ -167,7 +167,7 @@ class GraphService:
 
         # 证据真源是 M4.3 acquisition store，不是草稿自己生成的 binding 列表。
         real_evidence = [ev for job in request.job_ids
-                         for ev in self.acquisition_store.list_job_evidence(job)]
+                         for ev in self.acquisition_store.list_job_evidence(job, owner=owner)]
         validation = self._validate(
             content,
             known_evidence_ids={ev.slug for ev in real_evidence},
@@ -217,7 +217,7 @@ class GraphService:
     def validate(self, draft_id: str, *, owner: str) -> ValidationReport:
         record = self.store.get_draft(draft_id, owner=owner)
         real_evidence = [ev for job in record.job_ids
-                         for ev in self.acquisition_store.list_job_evidence(job)]
+                         for ev in self.acquisition_store.list_job_evidence(job, owner=owner)]
         evidence_ids = {ev.slug for ev in real_evidence}
         evidence_claims = {ev.slug: ev.claim for ev in real_evidence}
         report = self._validate(
@@ -267,13 +267,15 @@ class GraphService:
 
         # 证据真源在 M4.3 acquisition store；不能用草稿自己的 binding 当
         # known_evidence_ids —— 那样伪造的 ID 会「自证清白」通过校验。
-        known_ids = {ev.slug for job in record.job_ids
-                     for ev in self.acquisition_store.list_job_evidence(job)}
+        # 跨模块读一律带 owner：隔离由读取方自己这一侧保证，不假设上游已过滤。
+        real_evidence = [
+            ev for job in record.job_ids
+            for ev in self.acquisition_store.list_job_evidence(job, owner=owner)
+        ]
         report = self._validate(
             content,
-            known_evidence_ids=known_ids,
-            evidence_claims={ev.slug: ev.claim for job in record.job_ids
-                             for ev in self.acquisition_store.list_job_evidence(job)},
+            known_evidence_ids={ev.slug for ev in real_evidence},
+            evidence_claims={ev.slug: ev.claim for ev in real_evidence},
         )
         self.store.update_draft(
             record,
@@ -321,15 +323,14 @@ class GraphService:
             )
 
         snapshot = record.content.model_dump(mode="json")
-        grounded = [
-            {"evidence_id": b.evidence_id, "claim": b.claim}
-            for b in record.content.evidence_bindings
-        ]
+        decision = self.store.bind_decision(
+            record.content, owner=owner, job_ids=list(record.job_ids)
+        )
         version, _counts = self.store.commit_draft_atomic(
             record,
             version_no=self.store.next_version_no(record.graph_id),
             snapshot=snapshot,
-            grounded=grounded,
+            decision=decision,
             actor=request.actor.strip() or owner,
         )
         return version.detail()

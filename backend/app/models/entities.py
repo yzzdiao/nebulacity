@@ -23,11 +23,13 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
     Uuid,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -324,17 +326,76 @@ class LearningRecordModel(Base):
 
 
 class LearningSourceModel(Base):
-    """学习来源：知识节点的参考资料（本阶段只建表与约束，不实现抓取）。"""
+    """学习来源：一次采集抓到的页面/文件，也是 Evidence 的溯源根。
+
+    **M3.2 建表时只考虑了「节点上挂一份参考资料」**，所以字段是
+    `knowledge_node_id + source_type + title + uri`。M4.3 真正做采集时才发现
+    来源必须能回答四个 M3.2 没预料到的问题：
+
+    1. **属于谁** —— 多租户下同一个 URL 被两个用户采到，是两条独立记录。
+       没有 owner 就只能靠 job 间接判，`GET /sources/{id}` 这类按 ID 直查的端点会越权。
+    2. **属于哪个 Job** —— 失败重试要能列出「这次任务采到了什么」，只剩
+       `knowledge_node_id` 时无法回溯。
+    3. **抓取结果** —— `final_url`（重定向后的真实地址）、`http_status`、
+       `content_type`、`fetch_error/fetch_error_code`。M4.3 的这些信息原本只存在于
+       进程内存的 `StoredSource` 里，重启即失。
+    4. **可读标识** —— `slug`，给日志与 URL 用；内部一律用 UUID 主键。
+
+    因此 `knowledge_node_id` 改为可空（采集到的来源不一定已挂到某个节点上），
+    并补齐上述 10 列。**改造细节与回滚策略见 migration 的 docstring。**
+    """
 
     __tablename__ = "learning_sources"
+    __table_args__ = (
+        # slug 允许为空（M3.2 的历史行没有），但非空时必须唯一。
+        Index(
+            "uq_learning_source_slug",
+            "slug",
+            unique=True,
+            postgresql_where=text("slug IS NOT NULL"),
+        ),
+        Index("ix_learning_source_owner", "owner"),
+        Index("ix_learning_source_job", "job_id"),
+        Index("ix_learning_source_domain", "domain"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_new_uuid)
-    knowledge_node_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("knowledge_nodes.id", ondelete="CASCADE"), nullable=False, index=True
+    # M3.2 语义：来源挂在某个知识节点上。M4.5 起可空 —— 采集阶段还不知道要挂哪个节点。
+    knowledge_node_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("knowledge_nodes.id", ondelete="CASCADE"), nullable=True, index=True
     )
+    # 归属（M4.5）：owner 是字符串不是 FK，理由见 models/knowledge_plans.py 的模块 docstring。
+    owner: Mapped[str] = mapped_column(
+        String(64), nullable=False, default="anonymous", server_default="anonymous"
+    )
+    # 采集任务（M4.5）：job 删掉时来源一并删（CASCADE），Evidence 侧的 RESTRICT 会先挡住删除，
+    # 所以级联不会在用户不知情时抹掉已绑定的证据。
+    job_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("acquisition_jobs.id", ondelete="CASCADE"), nullable=True
+    )
+    slug: Mapped[str | None] = mapped_column(String(64), nullable=True)
     source_type: Mapped[str] = mapped_column(String(32), nullable=False)
     title: Mapped[str] = mapped_column(String(256), nullable=False)
     uri: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # 抓取结果（M4.5）：把 M4.3 只存在内存里的 StoredSource 字段补进表。
+    final_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    domain: Mapped[str] = mapped_column(
+        String(255), nullable=False, default="", server_default=""
+    )
+    trust: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    trust_reason: Mapped[str] = mapped_column(
+        String(255), nullable=False, default="", server_default=""
+    )
+    fetch_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    fetch_error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    http_status: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    content_type: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    fetched_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    processing_version: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="m4.3.v1", server_default="m4.3.v1"
+    )
     metadata_json: Mapped[dict] = mapped_column("metadata", JSONB, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=TIMESTAMP_NOW

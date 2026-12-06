@@ -66,6 +66,11 @@ class AcquisitionJobModel(Base):
     error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     result_summary: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    # M4.5：grounding 结果（每个 claim 一条）是 job 级派生数据 —— 它由全部证据
+    # 共同算出，不属于任何单条 Evidence，也不该拆成一张只增不改的表。
+    # 存 JSONB 而不是新表：它只在 job 完成时写一次、按 job 整体读，
+    # 没有独立查询需求，单列比一张 5 列的关联表更省事也更好回滚。
+    groundings: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
     processing_version: Mapped[str] = mapped_column(String(32), nullable=False, default="m4.3.v1")
     discovery_mode: Mapped[str] = mapped_column(String(64), nullable=False, default="mock")
     created_at: Mapped[datetime] = mapped_column(

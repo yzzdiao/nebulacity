@@ -1,4 +1,4 @@
-"""Alembic 环境：从 pydantic-settings 读取 DSN，目标元数据来自 9 实体 Base。
+"""Alembic 环境：从 pydantic-settings 读取 DSN，目标元数据来自 app.models 的 Base。
 
 DSN 优先级：环境变量 NEBULA_ALEMBIC_DSN > settings.database_url。
 这样测试库 upgrade/downgrade 可以用同一个 env.py 而不改代码。
@@ -13,7 +13,7 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import get_settings
 from app.core.database import Base
-import app.models  # noqa: F401 —— 导入以注册全部 9 个实体到 Base.metadata
+import app.models  # noqa: F401 —— 导入以注册全部 20 个实体到 Base.metadata
 
 config = context.config
 if config.config_file_name is not None:

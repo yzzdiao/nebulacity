@@ -363,3 +363,77 @@ space_objects.state（派生 + 落库）
 | messages | 数百 | |
 
 单机 PG 完全够，无需分库分表。
+
+---
+
+## 8. 实现现状（M4.5 · 2026-12-06 实测）
+
+> 以上 1–7 节是**编码前的设计基线**，本节记录落地后的真实表结构。两者不一致时以本节为准。
+> 依据：`backend/app/models/` 20 个 ORM 实体 + `alembic head = 851bc18ac3d9`，PG 里实测 21 张表（20 实体 + `alembic_version`）。
+
+### 8.1 表清单（20）
+
+| 来源 | 表 | 说明 |
+|---|---|---|
+| M3.1 | `users` / `cities` / `districts` / `buildings` | 世界只读数据 |
+| M3.2 | `knowledge_nodes` / `building_knowledge` / `knowledge_relations` / `learning_records` | 知识 + 建筑映射 |
+| M3.2 | `learning_sources` | 资料来源（M4.5 扩了 13 列，见 8.3） |
+| M4.3 | `acquisition_jobs` / `source_chunks` / `knowledge_evidence` | 采集任务 / 分块 / 证据 |
+| M4.4 | `graph_drafts` / `graph_versions` / `graph_nodes` / `graph_relations` / `graph_evidence_bindings` / `graph_conflicts` | 知识图谱草稿 / 版本 / 节点 / 关系 / 绑定 / 冲突 |
+| M4.5 | `plan_drafts` / `plan_versions` | 知识计划草稿 / 版本快照 |
+
+设计稿里的 `goals` / `jobs` / `job_stages` / `job_events` / `knowledge_graphs` / `learning_routes` / `route_phases` / `phase_nodes` / `worlds` / `space_objects` / `rooms` / `sessions` / `messages` / `artifacts` / `reviews` / `llm_calls` **尚未建表** —— 它们属于 M5 世界生成与学习闭环。实际实现用 `plan_drafts`（目标+计划）替代了 `goals`、用 `acquisition_jobs` 替代了 `jobs`，命名不同但职责对应。
+
+### 8.2 关键外键（真实约束名）
+
+```
+acquisition_jobs.knowledge_node_id  -> knowledge_nodes.id      RESTRICT  (nullable)
+source_chunks.job_id                -> acquisition_jobs.id    CASCADE
+source_chunks.source_id             -> learning_sources.id     CASCADE
+knowledge_evidence.job_id           -> acquisition_jobs.id    CASCADE
+knowledge_evidence.source_id        -> learning_sources.id     RESTRICT
+knowledge_evidence.chunk_id         -> source_chunks.id        CASCADE
+graph_relations.source_node_id      -> graph_nodes.id          (Uuid)
+graph_relations.target_node_id      -> graph_nodes.id          (Uuid)
+graph_evidence_bindings.node_id     -> graph_nodes.id          CASCADE
+graph_evidence_bindings.evidence_id -> knowledge_evidence.id   RESTRICT
+graph_evidence_bindings.source_chunk_id    -> source_chunks.id    RESTRICT (nullable)
+graph_evidence_bindings.learning_source_id -> learning_sources.id RESTRICT (nullable)
+fk_learning_source_job (显式命名)
+learning_sources.job_id             -> acquisition_jobs.id    CASCADE
+plan_versions.draft_id              -> plan_drafts.id          CASCADE
+```
+
+`knowledge_evidence.source_id` 用 RESTRICT 而非 CASCADE：证据的存在意义是溯源，来源被删掉后证据就成了无法核实的断言，宁可拦住删除也不产生孤儿。
+
+### 8.3 `learning_sources` 的语义变化
+
+设计稿里它只是「知识节点挂参考资料」。M4.3 采集落地后必须承载「一次任务采到的来源」，因此 M4.5 加了 13 列并放宽了一个 NOT NULL：
+
+| 列 | 类型 | 可空 | 说明 |
+|---|---|---|---|
+| `owner` | varchar(64) | NO | 归属，默认 `anonymous` |
+| `job_id` | uuid | YES | FK → `acquisition_jobs.id` CASCADE |
+| `slug` | varchar(64) | YES | 领域 ID，如 `src-00000001`；部分唯一索引 `WHERE slug IS NOT NULL` |
+| `final_url` | text | YES | 跟随重定向后的地址 |
+| `domain` | varchar(255) | NO | 默认 `''` |
+| `trust` | integer | NO | 0-4，规则算出 |
+| `trust_reason` | varchar(255) | NO | 默认 `''` |
+| `fetch_error` / `fetch_error_code` | text / varchar(64) | YES | 抓取失败原因 |
+| `http_status` | smallint | YES | |
+| `content_type` | varchar(128) | YES | |
+| `fetched_at` | timestamptz | YES | |
+| `processing_version` | varchar(32) | NO | 默认 `m4.3.v1` |
+
+`knowledge_node_id` 从 NOT NULL 改为 **nullable**：采集开始时还不知道最终落哪个知识节点，硬要求会逼着调用方编一个。
+
+### 8.4 迁移链
+
+```
+4e5b9c2fd496  initial 9 entities
+89e3d6a33d62  + acquisition 3 tables
+5e92ef3279b1  + knowledge graph 6 tables
+851bc18ac3d9  + plan 2 tables, learning_sources 13 cols, acquisition_jobs.groundings   ← head
+```
+
+`851bc18ac3d9` 的 `downgrade()` 含一条**有损**语句 `DELETE FROM learning_sources WHERE knowledge_node_id IS NULL`（新 schema 允许不挂节点的来源，旧 schema 不允许；不删则 `SET NOT NULL` 整体失败）。回滚前应先导出这部分行。

@@ -341,3 +341,26 @@ WorldLayout → 事务内批量 INSERT：
 - 多星球：`worlds.planet` 字段已存在
 - 从学习会话反哺知识：会话中产生的追问 → 生成 `content.pitfalls`（需用户确认）
 - RAG 问答：`knowledge_nodes.embedding` 已就位，检索接口未开
+
+---
+
+## 13. 实现现状（M4.1–M4.5 落地后）
+
+设计稿的 7 阶段（ACQUIRE / EXTRACT / RELATE / PLAN / CONFIRM / LAYOUT / MATERIALIZE）在代码里拆成两支：
+
+| 设计阶段 | 实现位置 | 说明 |
+|---|---|---|
+| PLAN | `app/knowledge_plans/`（M4.2） | 五阶段流水线：目标→领域→节点→关系→阶段；Kahn 拓扑校验 |
+| ACQUIRE + EXTRACT | `app/acquisition/`（M4.3） | 七阶段：Discovery→Fetch→Parse→Chunk→Evidence→Verify→Grounding |
+| RELATE + 图谱构建 | `app/knowledge_graph/`（M4.4） | 归一化→去重→关系映射→九项校验→草稿；`commit` 才进正式表 |
+| CONFIRM | `POST /knowledge-graphs/drafts/{id}/commit` | 人工关卡；`expected_revision` 乐观锁 |
+| LAYOUT / MATERIALIZE | **未实现**（M5） | 确定性布局算法属于 M5 World Generation Engine |
+
+**硬约束（贯穿四个阶段）**：
+
+1. 模型产出只是**候选**。M4.2 有 12 项校验、M4.3 有 4 项、M4.4 有 9 项，任何一项不过就退回。
+2. 服务端**不信模型自报的 confidence**。`low/medium/high` 由规则算出（来源信任度 × 证据类型 × 立场）。
+3. **冲突保留双方**。`evidence_status='conflicting'` 时同时保留正反证据并生成 `graph_conflicts` 记录，不做「择优保留」。
+4. **不伪装**。无搜索 Provider 就明说不注册；PDF/DOCX 无解析器返 501；跨模块 ID 不匹配报 `EXISTS:` / `PERSIST:` 并让整次提交失败。
+
+M5 接入点见 `M4.5-DELIVERY.md` §七。

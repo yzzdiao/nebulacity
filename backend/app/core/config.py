@@ -59,6 +59,17 @@ class Settings(BaseSettings):
     # Playground 是开发调试口，生产环境强制关闭（见 playground_enabled 属性）。
     ai_playground_enabled: bool = True
 
+    # ---------- M4.5.5 身份与归属 ----------
+    # "header" | "jwt"。header 只信任客户端自报的 X-Plan-Owner，**不是认证**；
+    # 生产环境强制 jwt（见 validate_auth），启动即失败而不是打警告。
+    auth_mode: str = "header"
+    # HS256 密钥。手写实现只用标准库 hmac/hashlib，不引入 PyJWT。
+    auth_jwt_secret: str = ""
+    auth_jwt_issuer: str = ""
+    auth_jwt_audience: str = ""
+    # 从 token 的哪个 claim 取 owner。
+    auth_jwt_claim: str = "sub"
+
     @property
     def is_production(self) -> bool:
         return self.environment.strip().lower() in {"prod", "production"}
@@ -125,10 +136,33 @@ class Settings(BaseSettings):
         if self.ai_timeout <= 0 or self.ai_total_timeout <= 0:
             raise ValueError("AI_TIMEOUT and AI_TOTAL_TIMEOUT must be > 0")
 
+    def validate_auth(self) -> None:
+        """认证配置校验（M4.5.5 §7）：生产禁止 header 模式，jwt 必须有密钥。
+
+        这里只做配置层校验；真正的解析与验签在 `app.core.security`。分开放是
+        为了让「配置错了」在启动期就炸，而不是等到第一个请求进来才 500。
+        """
+        mode = self.auth_mode.strip().lower()
+        if mode not in {"header", "jwt"}:
+            raise ValueError(f"AUTH_MODE must be 'header' or 'jwt', got {mode!r}")
+        if mode == "header":
+            if self.is_production:
+                raise RuntimeError(
+                    "AUTH_MODE=header trusts the client-supplied X-Plan-Owner header; "
+                    "production must set AUTH_MODE=jwt and AUTH_JWT_SECRET"
+                )
+            return
+        if not self.auth_jwt_secret.strip():
+            raise RuntimeError(
+                "AUTH_MODE=jwt requires AUTH_JWT_SECRET; "
+                "generate one with `python -c \"import secrets;print(secrets.token_urlsafe(48))\"`"
+            )
+
 
 @lru_cache
 def get_settings() -> Settings:
     """单例配置，避免每次依赖注入都重新解析 .env。"""
     settings = Settings()
     settings.validate_repository_backend()
+    settings.validate_auth()
     return settings

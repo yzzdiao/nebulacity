@@ -6,10 +6,19 @@
 - commit_draft_atomic 在一个 UoW 里完成版本 + 节点 + 关系 + 绑定 + 冲突 + 草稿状态，
   任何一步抛异常整体 rollback —— 这是 §8「原子性 / 失败回滚」的物理保证。
 
-关于证据引用：M4.3 的证据是进程内 slug（如 ev-00000001），而 graph_evidence_bindings
-的 evidence_id 是 UUID FK 指向 knowledge_evidence 表。因此只有「grounded 集合里出现、
-且是合法 UUID、且 DB 中真实存在」的证据才会物化成绑定；其余计入 skippedBindings，
-原始 claim/evidence 仍完整保留在草稿与版本快照里。这样既不伪造 FK，也不丢溯源信息。
+### M4.5 变更：证据绑定不再静默跳过（§6）
+
+M4.4 的做法是「grounded 里没有 / 不是 UUID / DB 查不到 → skipped_bindings += 1，
+图谱照样 committed」。这等于关键证据悄悄消失还宣称提交完整。
+
+现在绑定判定收敛到 `app.knowledge_graph.binding`：
+- 必要证据（`is_required=True`，默认）任何一项校验不过 → 抛 `GraphValidationError`，
+  整个 UoW rollback，一个字节都不写；
+- 可选证据校验不过 → 跳过，但逐条记进 `binding_report`，`complete=False`；
+- 报告随版本一起返回（`GraphVersionDetail.binding_report`），调用方能看见跳了谁、为什么。
+
+`node_id` 也不再退化成全零 UUID：node_ref 找不到就说明草稿与节点表不一致，
+这是程序错误，直接抛错比写脏数据好。
 """
 from __future__ import annotations
 
@@ -21,7 +30,17 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.uow import unit_of_work
-from app.knowledge_graph.exceptions import GraphNotFoundError, GraphVersionConflictError
+from app.knowledge_graph.binding import (
+    BindingDecision,
+    ResolvedEvidence,
+    Resolver,
+    evaluate_bindings,
+)
+from app.knowledge_graph.exceptions import (
+    GraphNotFoundError,
+    GraphValidationError,
+    GraphVersionConflictError,
+)
 from app.knowledge_graph.repository import GraphRepository
 from app.knowledge_graph.schemas import (
     DraftChangeSummary,
@@ -30,7 +49,12 @@ from app.knowledge_graph.schemas import (
     ValidationReport,
 )
 from app.knowledge_graph.store import DraftRecord, VersionRecord
-from app.models.acquisition import KnowledgeEvidenceModel
+from app.models.acquisition import (
+    AcquisitionJobModel,
+    KnowledgeEvidenceModel,
+    SourceChunkModel,
+)
+from app.models.entities import LearningSourceModel
 from app.models.knowledge_graph import GraphVersionModel
 
 
@@ -93,6 +117,9 @@ def _serializable(value: Any) -> Any:
 
 class PgGraphStore:
     """GraphStore 的 PostgreSQL 实现。Session 由 deps 注入，生命周期不属于本类。"""
+
+    #: PG 外键指向 knowledge_evidence.id，必须拿到真实 UUID。
+    require_persistent_ids = True
 
     def __init__(self, session: Session) -> None:
         self.session = session
@@ -168,12 +195,82 @@ class PgGraphStore:
             )
         return _to_version(model)
 
+    # ------------------------------------------------------------ resolver
+
+    def evidence_resolver(self) -> Resolver:
+        """按 slug（或 UUID）查证据真身：owner 来自 job，chunk/source 同时给出 slug 与 UUID。
+
+        草稿里存的是 slug，外键要 UUID；两边都返回，校验用 slug、写库用 UUID，
+        避免「校验用一套 ID、落库用另一套」这种经典错位。
+
+        **同时接受 slug 与 UUID**：M4.3 的公开 ID 是 slug，M4.4 的旧草稿里可能
+        已经写了 UUID。两种都认，调用方不必知道自己手里是哪种。
+        """
+
+        session = self.session
+
+        def _lookup(key: str) -> KnowledgeEvidenceModel | None:
+            by_slug = session.scalars(
+                select(KnowledgeEvidenceModel).where(KnowledgeEvidenceModel.slug == key)
+            ).first()
+            if by_slug is not None:
+                return by_slug
+            pk = _parse_uuid(key)
+            if pk is None:
+                return None
+            return session.get(KnowledgeEvidenceModel, pk)
+
+        def resolve(key: str) -> ResolvedEvidence | None:
+            evidence = _lookup(key)
+            if evidence is None:
+                return None
+            job = (
+                session.get(AcquisitionJobModel, evidence.job_id)
+                if evidence.job_id
+                else None
+            )
+            chunk = (
+                session.get(SourceChunkModel, evidence.chunk_id)
+                if evidence.chunk_id
+                else None
+            )
+            source = (
+                session.get(LearningSourceModel, evidence.source_id)
+                if evidence.source_id
+                else None
+            )
+            return ResolvedEvidence(
+                key=evidence.slug,
+                owner=job.owner if job is not None else "",
+                job_id=job.slug if job is not None else None,
+                chunk_id=chunk.slug if chunk is not None else None,
+                source_id=source.slug if source is not None else None,
+                db_evidence_id=str(evidence.id),
+                db_chunk_id=str(evidence.chunk_id) if evidence.chunk_id else None,
+                db_source_id=str(evidence.source_id) if evidence.source_id else None,
+            )
+
+        return resolve
+
+    def bind_decision(
+        self, content: GraphDraftContent, *, owner: str, job_ids: list[str]
+    ) -> BindingDecision:
+        return evaluate_bindings(
+            content.evidence_bindings,
+            node_refs={n.source_ref for n in content.nodes},
+            owner=owner,
+            job_ids=set(job_ids),
+            resolve=self.evidence_resolver(),
+            require_persistent_ids=True,
+        )
+
     # ------------------------------------------------------------ commit
 
     def commit_draft_atomic(
         self, record: DraftRecord, *, version_no: int,
-        snapshot: dict[str, Any], grounded: list[dict[str, Any]], actor: str,
-    ) -> tuple[VersionRecord, dict[str, int]]:
+        snapshot: dict[str, Any], actor: str,
+        decision: BindingDecision | None = None,
+    ) -> tuple[VersionRecord, dict[str, Any]]:
         """一个 UoW 内完成全部写入；任何失败整体 rollback。"""
         with unit_of_work(self.session):
             repo = GraphRepository(self.session)
@@ -185,10 +282,18 @@ class PgGraphStore:
                     f"version {version_no} of graph {record.graph_id} already exists"
                 )
 
-            known = {str(g.get("evidence_id")) for g in grounded if g.get("evidence_id")}
             content = record.content
+            if decision is None:
+                decision = self.bind_decision(
+                    content, owner=record.owner, job_ids=list(record.job_ids)
+                )
+            if not decision.can_commit:
+                # 必要证据绑不上：什么都不写，让调用方去补证据或改草稿。
+                raise GraphValidationError(
+                    f"{len(decision.missing_required)} required evidence binding(s) could not be verified",
+                    issues=decision.issues(),
+                )
 
-            # 先算好要写什么，任何一步失败都不落半截数据。
             repo.clear_graph_nodes(record.graph_id, record.owner)
 
             node_map: dict[str, uuid.UUID] = {}
@@ -200,6 +305,11 @@ class PgGraphStore:
                 node_map[node.source_ref] = created.id
 
             relation_count = 0
+            supported_refs = {
+                outcome.binding.node_ref
+                for outcome in decision.accepted
+                if outcome.binding.evidence_status.value == "supported"
+            }
             for rel in content.relations:
                 source_id = node_map.get(rel.source_ref)
                 target_id = node_map.get(rel.target_ref)
@@ -210,35 +320,53 @@ class PgGraphStore:
                     source_id=source_id, target_id=target_id,
                     relation_type=rel.relation_type.value,
                     weight=rel.weight,
-                    evidence_status="supported" if any(
-                        b.node_ref == rel.source_ref
-                        and b.evidence_status.value == "supported"
-                        for b in content.evidence_bindings
-                    ) else "unsupported",
+                    evidence_status="supported" if rel.source_ref in supported_refs else "unsupported",
                 )
                 relation_count += 1
 
             binding_count = 0
-            skipped_bindings = 0
-            for binding in content.evidence_bindings:
-                if binding.evidence_id not in known:
-                    skipped_bindings += 1
-                    continue
-                evidence_id = _parse_uuid(binding.evidence_id)
-                # 只物化 DB 真实存在的证据：内存 slug 与未持久化证据留痕不落库。
-                if evidence_id is None or self.session.get(KnowledgeEvidenceModel, evidence_id) is None:
-                    skipped_bindings += 1
-                    continue
-                chunk_id = _parse_uuid(binding.source_chunk_id)
-                source_id = _parse_uuid(binding.learning_source_id)
+            for outcome in decision.accepted:
+                binding = outcome.binding
+                node_id = node_map.get(binding.node_ref)
+                if node_id is None:
+                    # 校验阶段已经保证过；到这里不一致说明草稿在提交途中被改过。
+                    raise GraphValidationError(
+                        f"node_ref {binding.node_ref} is not part of this commit",
+                        issues=[{
+                            "code": "EVIDENCE_BINDING",
+                            "object_id": binding.node_ref,
+                            "message": "绑定目标节点不在本次提交范围内",
+                            "severity": "error",
+                        }],
+                    )
+                evidence_id = _parse_uuid(
+                    (outcome.resolved.db_evidence_id if outcome.resolved else None)
+                    or binding.evidence_id
+                )
+                if evidence_id is None:
+                    raise GraphValidationError(
+                        f"evidence {binding.evidence_id} has no persistent id",
+                        issues=[{
+                            "code": "EVIDENCE_BINDING",
+                            "object_id": binding.node_ref,
+                            "message": "证据没有持久化 ID，无法写入外键",
+                            "severity": "error",
+                        }],
+                    )
                 repo.add_binding(
                     graph_id=record.graph_id, owner=record.owner,
-                    node_id=node_map.get(binding.node_ref) or uuid.UUID(int=0),
+                    node_id=node_id,
                     evidence_id=evidence_id,
                     claim=binding.claim,
                     status=binding.evidence_status.value,
-                    chunk_id=chunk_id,
-                    source_id=source_id,
+                    chunk_id=_parse_uuid(
+                        (outcome.resolved.db_chunk_id if outcome.resolved else None)
+                        or binding.source_chunk_id
+                    ),
+                    source_id=_parse_uuid(
+                        (outcome.resolved.db_source_id if outcome.resolved else None)
+                        or binding.learning_source_id
+                    ),
                 )
                 binding_count += 1
 
@@ -266,12 +394,15 @@ class PgGraphStore:
             )
             version = _to_version(version_model)
 
+        report = decision.report()
+        version.binding_report = report
         return version, {
             "nodes": len(node_map),
             "relations": relation_count,
             "bindings": binding_count,
             "conflicts": conflict_count,
-            "skippedBindings": skipped_bindings,
+            "skippedBindings": len(decision.rejected),
+            "bindingReport": report,
         }
 
 

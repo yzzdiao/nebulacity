@@ -9,8 +9,12 @@
 装配顺序有讲究：中间件按「先注册后执行」的栈序生效，请求日志要在
 异常处理之前落在栈里，这样 500 也能被记到 method/path/状态与耗时。
 
-lifespan 负责释放 AI Provider 的 httpx 连接池；不关闭会在 uvicorn reload 时
-累积文件句柄（Windows 上尤其明显，会报 WinError 10048 或句柄泄漏）。
+lifespan 负责两件事：
+1. 启动时做一次采集任务恢复（M4.5.2 §4）：把上个进程遗留的 `running` 任务收成
+   `failed` 并给出可重试原因，`pending` 保持可重调度但不自动重跑 —— 重启瞬间
+   批量重跑会把外呼配额一次打光，而用户可能根本没在看结果。
+2. 关闭时释放 AI Provider 的 httpx 连接池；不关闭会在 uvicorn reload 时累积
+   文件句柄（Windows 上尤其明显，会报 WinError 10048 或句柄泄漏）。
 """
 from __future__ import annotations
 
@@ -20,6 +24,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1.deps_acquisition import recover_jobs
 from app.api.v1.deps_ai import close_ai_service
 from app.api.v1.router import router as v1_router
 from app.core.config import get_settings
@@ -33,7 +38,8 @@ configure_logging()
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    """启动/关闭钩子：只在关闭时有事做（释放 AI 连接池）。"""
+    """启动/关闭钩子：启动做任务恢复，关闭释放 AI 连接池。"""
+    recover_jobs()
     yield
     await close_ai_service()
 

@@ -101,6 +101,7 @@ class VersionRecord:
     snapshot: dict[str, Any]
     created_by: str
     created_at: str
+    binding_report: dict[str, Any] | None = None
 
     def detail(self) -> GraphVersionDetail:
         return GraphVersionDetail(
@@ -110,6 +111,7 @@ class VersionRecord:
             snapshot=self.snapshot,
             created_by=self.created_by,
             created_at=self.created_at,
+            binding_report=self.binding_report,
         )
 
     def summary(self) -> GraphVersionSummary:
@@ -150,8 +152,13 @@ class GraphStore(Protocol):
 
     def commit_draft_atomic(
         self, record: DraftRecord, *, version_no: int,
-        snapshot: dict[str, Any], grounded: list[dict[str, Any]], actor: str,
-    ) -> tuple[VersionRecord, dict[str, int]]: ...
+        snapshot: dict[str, Any], actor: str,
+        decision: Any | None = None,
+    ) -> tuple[VersionRecord, dict[str, Any]]: ...
+
+    def bind_decision(
+        self, content: GraphDraftContent, *, owner: str, job_ids: list[str]
+    ) -> Any: ...
 
 
 class InMemoryGraphStore:
@@ -167,6 +174,12 @@ class InMemoryGraphStore:
         self._relations: dict[tuple[str, str], list[dict[str, Any]]] = {}
         self._bindings: dict[tuple[str, str], list[dict[str, Any]]] = {}
         self._conflicts: dict[tuple[str, str], list[dict[str, Any]]] = {}
+        # 由装配层注入：`(slug, owner) -> ResolvedEvidence | None`。None = 没接真源。
+        self.evidence_lookup: Any | None = None
+
+    def set_evidence_lookup(self, lookup: Any | None) -> None:
+        """装配期注入证据查证器（deps_graph 在 Mock 后端挂内存版）。"""
+        self.evidence_lookup = lookup
 
     def _next(self, prefix: str) -> str:
         self._seq += 1
@@ -251,10 +264,32 @@ class InMemoryGraphStore:
                 )
             return record
 
+    def bind_decision(
+        self, content: GraphDraftContent, *, owner: str, job_ids: list[str]
+    ) -> Any:
+        """内存后端的绑定判定。
+
+        `self.evidence_lookup` 由装配层注入，签名 `(slug, owner) -> ResolvedEvidence|None`。
+        没注入时退化成「按原样接受 + 报告标 validated=False」—— 不假装校验过，
+        也不假装证据不存在。
+        """
+        from app.knowledge_graph.binding import evaluate_bindings
+
+        lookup = self.evidence_lookup
+        resolve = (lambda key: lookup(key, owner)) if lookup is not None else None
+        return evaluate_bindings(
+            content.evidence_bindings,
+            node_refs={n.source_ref for n in content.nodes},
+            owner=owner,
+            job_ids=set(job_ids),
+            resolve=resolve,
+        )
+
     def commit_draft_atomic(
         self, record: DraftRecord, *, version_no: int,
-        snapshot: dict[str, Any], grounded: list[dict[str, Any]], actor: str,
-    ) -> tuple[VersionRecord, dict[str, int]]:
+        snapshot: dict[str, Any], actor: str,
+        decision: Any | None = None,
+    ) -> tuple[VersionRecord, dict[str, Any]]:
         """内存版：版本 + 正式图 + 草稿状态在同一把锁下更新（模拟事务原子性）。"""
         with self._lock:
             existing = self._versions.get((record.graph_id, record.owner, version_no))
@@ -262,17 +297,34 @@ class InMemoryGraphStore:
                 raise GraphVersionConflictError(
                     f"version {version_no} of graph {record.graph_id} already exists"
                 )
-            key = (record.owner, record.graph_id)
             content = record.content
-            known = {str(g.get("evidence_id")) for g in grounded}
+            if decision is None:
+                decision = self.bind_decision(
+                    content, owner=record.owner, job_ids=list(record.job_ids)
+                )
+            if not decision.can_commit:
+                from app.knowledge_graph.exceptions import GraphValidationError
+
+                raise GraphValidationError(
+                    f"{len(decision.missing_required)} required evidence binding(s) could not be verified",
+                    issues=decision.issues(),
+                )
+
+            key = (record.owner, record.graph_id)
             bindings = [
-                b.model_dump(mode="json") for b in content.evidence_bindings
-                if b.evidence_id in known
+                {
+                    **outcome.binding.model_dump(mode="json"),
+                    "resolvedEvidenceId": (
+                        outcome.resolved.db_evidence_id if outcome.resolved else outcome.binding.evidence_id
+                    ),
+                }
+                for outcome in decision.accepted
             ]
             version = VersionRecord(
                 graph_id=record.graph_id, version_no=version_no,
                 change_summary=record.changes, snapshot=snapshot,
                 created_by=actor, created_at=_now(),
+                binding_report=decision.report(),
             )
             self._versions[(record.graph_id, record.owner, version_no)] = version
             self._nodes[key] = [n.model_dump(mode="json") for n in content.nodes]
@@ -287,7 +339,8 @@ class InMemoryGraphStore:
                 "relations": len(self._relations[key]),
                 "bindings": len(bindings),
                 "conflicts": len(self._conflicts[key]),
-                "skippedBindings": len(content.evidence_bindings) - len(bindings),
+                "skippedBindings": len(decision.rejected),
+                "bindingReport": decision.report(),
             }
 
     def clear(self) -> None:

@@ -32,7 +32,7 @@ from app.acquisition.schemas import (
     SourceDetailSchema,
 )
 from app.acquisition.store import (
-    InMemoryAcquisitionStore,
+    AcquisitionStorePort,
     StoredEvidence,
     StoredJob,
     StoredSource,
@@ -54,7 +54,7 @@ _TERMINAL = frozenset({"completed", "cancelled"})
 
 @dataclass(slots=True)
 class AcquisitionService:
-    store: InMemoryAcquisitionStore
+    store: AcquisitionStorePort
     worker: AcquisitionWorker | None = None
 
     # ------------------------------------------------------------ 生命周期
