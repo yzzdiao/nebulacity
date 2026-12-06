@@ -31,6 +31,18 @@ def _error_response(status: int, message: str) -> JSONResponse:
     return JSONResponse(status_code=status, content={"detail": payload})
 
 
+def error_payload(status: int, message: str) -> dict:
+    """构造端点侧 `HTTPException.detail` 用的标准错误体。
+
+    为什么暴露成函数：端点自己 raise HTTPException 时需要一个 dict，而 dict 的
+    形状必须与 `_error_response` 完全一致，否则同一个 4xx 出现两种 body
+    （这正是 M3.1B 修过的那类 bug）。让两边共用同一个构造函数，形状就只能有一个。
+    返回的 dict 允许调用方追加字段（如 validationIssues），因为 `detail` 会被
+    `http_exception_handler` 原样透传。
+    """
+    return ErrorPayload(code=status, message=message).model_dump()
+
+
 async def http_exception_handler(
     _request: Request, exc: StarletteHTTPException
 ) -> JSONResponse:
@@ -41,10 +53,14 @@ async def http_exception_handler(
     """
     detail = exc.detail
     if isinstance(detail, dict) and "message" in detail:
-        message = str(detail["message"])
+        # 只认识 message 会把端点附加的 issues / currentStatus 全部丢掉：业务
+        # 校验失败时前端拿不到「哪几条坏」，只能显示一句笼统的 422。因此原样
+        # 保留 dict 的其余键，只把 code 校正成真实状态码（端点与框架可能不一致）。
+        payload = dict(detail)
+        payload["code"] = exc.status_code
+        response = JSONResponse(status_code=exc.status_code, content={"detail": payload})
     else:
-        message = str(detail)
-    response = _error_response(exc.status_code, message)
+        response = _error_response(exc.status_code, str(detail))
     for key, value in (exc.headers or {}).items():
         response.headers[key] = value
     return response

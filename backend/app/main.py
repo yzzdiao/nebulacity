@@ -1,18 +1,26 @@
-"""NEBULA CITY FastAPI 应用入口（M3.1B 后端工程）。
+"""NEBULA CITY FastAPI 应用入口。
 
 职责边界：
 - 这里只装配应用、CORS、日志/请求中间件、统一异常处理与 v1 路由；
-- 业务逻辑在 services/，数据访问在 repositories/，HTTP 契约在 schemas/；
-- 本阶段没有 Agent / RAG / 数据库写入，数据全部来自只读 Mock。
+- 业务逻辑在 services/，数据访问在 repositories/，HTTP 契约在 schemas/，
+  AI 能力在 ai/（Provider 抽象 + 结构化输出引擎 + AIService）；
+- M3.x 提供九个只读城市端点，M4.1 增加仅开发环境的 AI Playground。
 
 装配顺序有讲究：中间件按「先注册后执行」的栈序生效，请求日志要在
 异常处理之前落在栈里，这样 500 也能被记到 method/path/状态与耗时。
+
+lifespan 负责释放 AI Provider 的 httpx 连接池；不关闭会在 uvicorn reload 时
+累积文件句柄（Windows 上尤其明显，会报 WinError 10048 或句柄泄漏）。
 """
 from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1.deps_ai import close_ai_service
 from app.api.v1.router import router as v1_router
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
@@ -22,21 +30,31 @@ from app.schemas.common import RootResponse
 settings = get_settings()
 configure_logging()
 
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """启动/关闭钩子：只在关闭时有事做（释放 AI 连接池）。"""
+    yield
+    await close_ai_service()
+
+
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     description=(
-        "NEBULA CITY 后端工程：M3.1B 使用只读 Mock Repository 提供九个只读端点，"
-        "OpenAPI 文档可直接在 /docs 查看。"
+        "NEBULA CITY 后端工程：九个只读城市端点（Mock 或 PostgreSQL），"
+        "外加仅开发环境可用的 AI Playground（M4.1）。OpenAPI 见 /docs。"
     ),
+    lifespan=lifespan,
 )
 
 # 开发环境只放行本地前端；配置可经 .env 覆盖，避免前端直连数据库。
+# M4.1 起放行 POST：Playground 需要写请求体（此前只有只读 GET）。
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_allow_origins,
     allow_credentials=True,
-    allow_methods=["GET", "OPTIONS"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 
