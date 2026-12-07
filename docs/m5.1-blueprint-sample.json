@@ -1,0 +1,423 @@
+{
+  "worldId": "world-42eba485d736",
+  "graphId": "graph-demo",
+  "graphVersion": 1,
+  "schemaVersion": "m5.1.0",
+  "generationConfig": {
+    "layoutStrategy": "slot_ring",
+    "stylePreset": "nebula-noir",
+    "seed": 1337,
+    "districts": {
+      "maxDistricts": 8,
+      "minBuildingsPerDistrict": 1,
+      "palette": [
+        "#34e0c8",
+        "#8f6bff",
+        "#4a6fd0",
+        "#ffb84d",
+        "#5ee39a",
+        "#ff6b7a",
+        "#7f93b8",
+        "#c084fc"
+      ]
+    },
+    "buildings": {
+      "maxBuildingsPerDistrict": 12,
+      "maxRoomsPerBuilding": 16,
+      "groupByDomain": true,
+      "promoteHubs": true,
+      "hubDegreeThreshold": 3,
+      "difficultyKind": {
+        "foundation": "residential-tower",
+        "intermediate": "research-building",
+        "advanced": "knowledge-tower"
+      }
+    },
+    "geometry": {
+      "platformRadius": 300.0,
+      "districtRingRatio": 0.68,
+      "districtRadiusRatio": 0.26,
+      "buildingSlotCount": 8,
+      "buildingRingMin": 0.56,
+      "buildingRingMax": 1.02,
+      "coreBuildingHeight": 236.0,
+      "heroHeightMultiplier": 1.34,
+      "coordinateQuantum": 0.5,
+      "minSpacingFactor": 1.15
+    },
+    "includeAnchors": true,
+    "propagateEvidenceStatus": true
+  },
+  "districts": [
+    {
+      "districtId": "sd-0aab7f8352e8",
+      "name": "rag-retrieval",
+      "cnName": "rag-retrieval",
+      "domainId": "rag-retrieval",
+      "description": "2 nodes · 3 internal relations",
+      "center": {
+        "x": 0.0,
+        "z": -144.0
+      },
+      "radius": 78.0,
+      "accent": "#ffb84d",
+      "signature": "knowledge-tower",
+      "orderIndex": 0,
+      "bounds": {
+        "minX": -78.0,
+        "maxX": 78.0,
+        "minZ": -222.0,
+        "maxZ": -66.0
+      },
+      "buildings": [
+        {
+          "buildingId": "sb-2cb1b8bf774c",
+          "districtId": "sd-0aab7f8352e8",
+          "name": "向量嵌入",
+          "kind": "knowledge-tower",
+          "trace": {
+            "sourceRef": "n-embedding",
+            "graphNodeSlug": "",
+            "canonicalName": "向量嵌入",
+            "domainId": "rag-retrieval",
+            "category": "concept",
+            "difficulty": "advanced"
+          },
+          "position": {
+            "x": 0.0,
+            "z": -144.0
+          },
+          "rotationY": 0.0,
+          "footprint": {
+            "width": 19.5,
+            "depth": 19.0
+          },
+          "height": 177.0,
+          "variant": 631,
+          "units": 2,
+          "degree": 4,
+          "isHub": true,
+          "rooms": [
+            {
+              "roomId": "sr-c65b60ab3e8f",
+              "buildingId": "sb-2cb1b8bf774c",
+              "name": "文本分块",
+              "level": 0,
+              "trace": {
+                "sourceRef": "n-chunking",
+                "graphNodeSlug": "",
+                "canonicalName": "文本分块",
+                "domainId": "rag-retrieval",
+                "category": "procedure",
+                "difficulty": "intermediate"
+              },
+              "radius": 6.0,
+              "height": 4.0,
+              "anchors": [
+                {
+                  "anchorId": "ma-9a39782109c2",
+                  "kind": "orb",
+                  "trace": {
+                    "sourceRef": "n-chunking",
+                    "graphNodeSlug": "",
+                    "canonicalName": "文本分块",
+                    "domainId": "rag-retrieval",
+                    "category": "procedure",
+                    "difficulty": "intermediate"
+                  },
+                  "angle": 0.0,
+                  "radius": 3.2,
+                  "height": 1.5,
+                  "label": "文本分块",
+                  "relationSlug": "",
+                  "asset": {
+                    "assetId": "artifact.orb",
+                    "manifestVersion": "m5.1.0",
+                    "variantParams": {
+                      "emissive": 0.8
+                    },
+                    "scale": 1.0
+                  }
+                }
+              ],
+              "mergedNodeRefs": []
+            }
+          ],
+          "mergedNodeRefs": [],
+          "asset": {
+            "assetId": "bld.core",
+            "manifestVersion": "m5.1.0",
+            "variantParams": {
+              "floors": 5,
+              "crown": "ring",
+              "palette": "cold"
+            },
+            "scale": 1.0
+          },
+          "description": "向量嵌入 的定义",
+          "anchorCount": 1
+        }
+      ],
+      "orphanNodeRefs": []
+    },
+    {
+      "districtId": "sd-1c8d40a759cd",
+      "name": "python-runtime",
+      "cnName": "python-runtime",
+      "domainId": "python-runtime",
+      "description": "2 nodes · 1 internal relations",
+      "center": {
+        "x": 0.0,
+        "z": 144.0
+      },
+      "radius": 78.0,
+      "accent": "#c084fc",
+      "signature": "residential-tower",
+      "orderIndex": 1,
+      "bounds": {
+        "minX": -78.0,
+        "maxX": 78.0,
+        "minZ": 66.0,
+        "maxZ": 222.0
+      },
+      "buildings": [
+        {
+          "buildingId": "sb-c4dd044c6ace",
+          "districtId": "sd-1c8d40a759cd",
+          "name": "asyncio event loop",
+          "kind": "residential-tower",
+          "trace": {
+            "sourceRef": "n-async",
+            "graphNodeSlug": "",
+            "canonicalName": "asyncio event loop",
+            "domainId": "python-runtime",
+            "category": "concept",
+            "difficulty": "foundation"
+          },
+          "position": {
+            "x": 0.0,
+            "z": 144.0
+          },
+          "rotationY": 0.0,
+          "footprint": {
+            "width": 19.5,
+            "depth": 15.5
+          },
+          "height": 102.0,
+          "variant": 334,
+          "units": 2,
+          "degree": 2,
+          "isHub": true,
+          "rooms": [
+            {
+              "roomId": "sr-6648c3c39758",
+              "buildingId": "sb-c4dd044c6ace",
+              "name": "await 表达式",
+              "level": 0,
+              "trace": {
+                "sourceRef": "n-await",
+                "graphNodeSlug": "",
+                "canonicalName": "await 表达式",
+                "domainId": "python-runtime",
+                "category": "concept",
+                "difficulty": "intermediate"
+              },
+              "radius": 6.0,
+              "height": 4.0,
+              "anchors": [
+                {
+                  "anchorId": "ma-5db6e7c58e37",
+                  "kind": "cube",
+                  "trace": {
+                    "sourceRef": "n-await",
+                    "graphNodeSlug": "",
+                    "canonicalName": "await 表达式",
+                    "domainId": "python-runtime",
+                    "category": "concept",
+                    "difficulty": "intermediate"
+                  },
+                  "angle": 0.0,
+                  "radius": 3.2,
+                  "height": 1.5,
+                  "label": "await 表达式",
+                  "relationSlug": "",
+                  "asset": {
+                    "assetId": "artifact.cube",
+                    "manifestVersion": "m5.1.0",
+                    "variantParams": {
+                      "emissive": 0.8
+                    },
+                    "scale": 1.0
+                  }
+                }
+              ],
+              "mergedNodeRefs": []
+            }
+          ],
+          "mergedNodeRefs": [],
+          "asset": {
+            "assetId": "bld.block",
+            "manifestVersion": "m5.1.0",
+            "variantParams": {
+              "floors": 4,
+              "crown": "ring",
+              "palette": "cold"
+            },
+            "scale": 1.0
+          },
+          "description": "asyncio event loop 的定义",
+          "anchorCount": 1
+        }
+      ],
+      "orphanNodeRefs": []
+    }
+  ],
+  "connections": [
+    {
+      "connectionId": "sc-0349950f30e0",
+      "relationSlug": "r-96d55b0b890a",
+      "relationType": "prerequisite",
+      "kind": "local_road",
+      "source": {
+        "kind": "building",
+        "objectId": "sb-c4dd044c6ace"
+      },
+      "target": {
+        "kind": "room",
+        "objectId": "sr-6648c3c39758"
+      },
+      "weight": 0.9,
+      "evidenceStatus": "unsupported",
+      "directed": true,
+      "width": 1.2,
+      "flow": true,
+      "bend": 5.875,
+      "crossDistrict": false,
+      "reason": "先懂循环再懂挂起"
+    },
+    {
+      "connectionId": "sc-62e5e0418e18",
+      "relationSlug": "r-beb5c410ecc8",
+      "relationType": "related_to",
+      "kind": "span_bridge",
+      "source": {
+        "kind": "building",
+        "objectId": "sb-c4dd044c6ace"
+      },
+      "target": {
+        "kind": "building",
+        "objectId": "sb-2cb1b8bf774c"
+      },
+      "weight": 0.4,
+      "evidenceStatus": "unsupported",
+      "directed": false,
+      "width": 0.9,
+      "flow": false,
+      "bend": 10.234,
+      "crossDistrict": true,
+      "reason": "并发对照"
+    },
+    {
+      "connectionId": "sc-6adbd1935e0c",
+      "relationSlug": "r-80cb0f119c9e",
+      "relationType": "contrasts_with",
+      "kind": "contrast_channel",
+      "source": {
+        "kind": "room",
+        "objectId": "sr-c65b60ab3e8f"
+      },
+      "target": {
+        "kind": "building",
+        "objectId": "sb-2cb1b8bf774c"
+      },
+      "weight": 0.3,
+      "evidenceStatus": "unsupported",
+      "directed": false,
+      "width": 0.7,
+      "flow": false,
+      "bend": -16.482,
+      "crossDistrict": false,
+      "reason": "切法与语义对比"
+    },
+    {
+      "connectionId": "sc-99402c3d524e",
+      "relationSlug": "r-a71cf049890e",
+      "relationType": "contains",
+      "kind": "hierarchy_link",
+      "source": {
+        "kind": "building",
+        "objectId": "sb-2cb1b8bf774c"
+      },
+      "target": {
+        "kind": "room",
+        "objectId": "sr-c65b60ab3e8f"
+      },
+      "weight": 0.2,
+      "evidenceStatus": "unsupported",
+      "directed": true,
+      "width": 0.8,
+      "flow": false,
+      "bend": 28.622,
+      "crossDistrict": false,
+      "reason": "层级归属"
+    },
+    {
+      "connectionId": "sc-9c7fecbf724a",
+      "relationSlug": "r-32f77b6767f5",
+      "relationType": "prerequisite",
+      "kind": "local_road",
+      "source": {
+        "kind": "room",
+        "objectId": "sr-c65b60ab3e8f"
+      },
+      "target": {
+        "kind": "building",
+        "objectId": "sb-2cb1b8bf774c"
+      },
+      "weight": 0.8,
+      "evidenceStatus": "unsupported",
+      "directed": true,
+      "width": 1.2,
+      "flow": true,
+      "bend": 30.782,
+      "crossDistrict": false,
+      "reason": "先分块再嵌入"
+    }
+  ],
+  "generationMetadata": {
+    "generator": "nebula-world-generator",
+    "generatorVersion": "m5.1.0",
+    "layoutStrategy": "slot_ring",
+    "configSignature": "74c93b053cee279804e0fe4bb113c2af",
+    "seed": 1337,
+    "checksum": "feb7bdb2836ca5d9ef0315d46bf5e6501732116c219d4eb710abcec4cef838e8",
+    "semanticPlanRef": "",
+    "nodeCount": 4,
+    "relationCount": 5,
+    "districtCount": 2,
+    "buildingCount": 2,
+    "roomCount": 2,
+    "anchorCount": 2,
+    "connectionCount": 5,
+    "orphanCount": 0,
+    "mergedNodeCount": 0,
+    "elapsedMs": 0.9,
+    "warnings": []
+  },
+  "blueprintVersion": 1,
+  "configVersion": "m5.1.0",
+  "assetVersion": "m5.1.0",
+  "status": "ready",
+  "traceIndex": {
+    "n-async": "sb-c4dd044c6ace",
+    "n-await": "sr-6648c3c39758",
+    "n-chunking": "sr-c65b60ab3e8f",
+    "n-embedding": "sb-2cb1b8bf774c"
+  },
+  "bounds": {
+    "minX": -80.0,
+    "maxX": 80.0,
+    "minZ": -224.0,
+    "maxZ": 224.0
+  }
+}

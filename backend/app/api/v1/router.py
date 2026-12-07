@@ -1,4 +1,8 @@
-"""v1 API 聚合路由：九个城市端点 + AI Playground（M4.1）+ 知识计划（M4.2）+ 获取引擎（M4.3）。"""
+"""v1 API 聚合路由。
+
+分组：世界数据（M3.2/M3.3，9 端点）+ AI Playground（M4.1）+ 知识计划（M4.2）+
+获取引擎（M4.3）+ 知识图谱（M4.4/M4.5）+ 世界生成（M5.1）。
+"""
 from __future__ import annotations
 
 from fastapi import APIRouter
@@ -13,6 +17,7 @@ from app.api.v1.endpoints import (
     knowledge,
     knowledge_graph,
     knowledge_plans,
+    worlds,
 )
 
 router = APIRouter(prefix="/api/v1")
@@ -30,3 +35,5 @@ router.include_router(acquisition.router)
 router.include_router(acquisition.sources_router)
 # M4.4：知识图谱草稿/审核/版本。全链路 owner 走 X-Plan-Owner 隔离占位。
 router.include_router(knowledge_graph.router)
+# M5.1：世界蓝图生成（只读知识层，产出空间设计图，不含 Three.js）。
+router.include_router(worlds.router)

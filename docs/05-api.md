@@ -316,7 +316,7 @@ backend: FastAPI app.openapi() → packages/contracts/openapi.json
 
 ## 8. 实现现状（M4.5 · 2026-12-06 实测）
 
-> 1–7 节是设计稿。实际实现只有 **39 个端点**（9 个世界只读 + 30 个 AI 能力），设计稿里的 `goals` / `pipeline` / `world` / `rooms` / `sessions` / `reviews` 属于 M5，尚未实现。
+> 1–7 节是设计稿。M4.5 结束时实际实现 **39 个端点**（9 个世界只读 + 30 个 AI 能力）。M5.1 追加 **8 个世界生成端点**（§9），合计 47。设计稿里的 `goals` / `pipeline` / `rooms` / `sessions` / `reviews` 仍未实现。
 
 ### 8.1 端点清单（`/api/v1`）
 
@@ -354,3 +354,124 @@ backend: FastAPI app.openapi() → packages/contracts/openapi.json
 ```
 
 `complete=false` 表示有**可选**证据没绑上（显式标 `isRequired: false` 的那些），不是静默丢数据。
+
+---
+
+## 9. 实现现状追加：M5.1 世界生成 8 端点（2026-12-06 实测）
+
+> 追加在 §8 之后。`/api/v1` 总路由 **47**（§8 的 39 + 本节 8）。全部 `prefix="/worlds"`，`tags=["world"]`。
+
+### 9.1 端点清单
+
+| 方法 | 路径 | 作用 | 关键语义 |
+|---|---|---|---|
+| `POST` | `/worlds` | 从图谱版本生成蓝图 | 同 `(owner, graphId, configSignature)` → 同 `worldId`；重复调用版本号 +1、checksum 不变；`reusedWorld` 标记是否复用已有世界 |
+| `GET` | `/worlds` | 我的世界列表 | 按 `updated_at` 倒序 |
+| `GET` | `/worlds/{id}` | 世界详情 + 当前蓝图摘要 | 跨 owner 与不存在同为 `404` |
+| `GET` | `/worlds/{id}/blueprints` | 历史蓝图列表 | 只给摘要，不给整份蓝图 |
+| `GET` | `/worlds/{id}/blueprints/{version}` | 某一版完整蓝图 | `version` 省略/`0` 取最新 |
+| `GET` | `/worlds/{id}/objects` | 空间对象投影（按行） | `stableId` 升序；含 `removedInVersion` 供前端区分「已消失但保留」 |
+| `GET` | `/worlds/{id}/verify` | 三项自检 | `checksumMatch` / 连接两端都在对象索引里 / 建筑所属城区在本蓝图内 |
+| `POST` | `/worlds/{id}/sync` | 检查图谱是否已更新 | 只标 `stale`，**不自动重建** |
+
+### 9.2 生成请求
+
+```json
+{
+  "graphId": "graph-demo",
+  "graphVersion": 1,
+  "worldId": "",
+  "config": {
+    "layoutStrategy": "slot_ring",
+    "stylePreset": "nebula-noir",
+    "seed": 1337,
+    "districts": { "maxDistricts": 8, "minBuildingsPerDistrict": 1 },
+    "buildings": {
+      "maxBuildingsPerDistrict": 12,
+      "maxRoomsPerBuilding": 16,
+      "groupByDomain": true,
+      "promoteHubs": true,
+      "hubDegreeThreshold": 3
+    },
+    "geometry": { "platformRadius": 300, "coordinateQuantum": 0.5 },
+    "includeAnchors": true,
+    "propagateEvidenceStatus": true
+  },
+  "rebuildDistricts": [],
+  "reuseStableIds": true
+}
+```
+
+`graphVersion: 0` 表示取该图谱最新已提交版本；图谱一个版本都没有时返回 `404`，消息 `graph {id} has no committed version; commit a graph draft first`。
+
+`config` 省略时用默认值。`layoutStrategy` 目前只有 `slot_ring` 实现，`grid` / `voronoi` / `manual` 是枚举占位（未实现，选了会 422 —— 见 M5.1-DESIGN §15 L3）。
+
+### 9.3 生成响应（真实样本，`_m51probe.py` 实测）
+
+```json
+{
+  "world": {
+    "worldId": "world-42eba485d736",
+    "graphId": "graph-demo",
+    "name": "graph-demo world",
+    "status": "active",
+    "currentBlueprintVersion": 1,
+    "latestGraphVersionNo": 1
+  },
+  "blueprint": {
+    "worldId": "world-42eba485d736",
+    "blueprintVersion": 1,
+    "graphVersion": 1,
+    "schemaVersion": "m5.1.0",
+    "status": "ready",
+    "checksum": "4078cb85e82527e3…",
+    "districtCount": 2, "buildingCount": 3, "roomCount": 1,
+    "anchorCount": 1, "connectionCount": 4
+  },
+  "diff": {
+    "added": [], "removed": [], "kept": 7,
+    "moved": [], "reshaped": [],
+    "stableIdReuseRate": 1.0,
+    "objects": 7, "graphNodeBindings": 4
+  },
+  "reusedWorld": true
+}
+```
+
+第二次同配置调用实测：`blueprintVersion` 2、`checksum` 相同、`diff.kept` 7、`stableIdReuseRate` 1.0、`added`/`removed` 皆空。
+
+### 9.4 `verify` 响应
+
+```json
+{
+  "worldId": "world-42eba485d736",
+  "blueprintVersion": 1,
+  "graphVersion": 1,
+  "valid": true,
+  "checksumMatch": true,
+  "issues": [],
+  "counts": { "districts": 2, "buildings": 3, "rooms": 1, "anchors": 1, "connections": 4 }
+}
+```
+
+`issues` 非空的情形：蓝图被外部改过（checksum 不符）、连接端点指向不存在的对象、建筑 `districtId` 不在本蓝图内。三种都会让 `valid=false`，但**不抛异常** —— 校验端点要能报告坏数据，而不是自己也挂掉。
+
+### 9.5 `sync` 响应
+
+```json
+{ "stale": true, "worldVersion": 1, "latestGraphVersion": 2, "marked": 1 }
+```
+
+`marked` 是本轮被标 `stale` 的蓝图行数。**只有 `status='ready'` 的行会被标记**，`worlds.current_blueprint_version` 不动 —— 用户当前的视图不因为后台图谱更新而跳变。重建必须显式再调 `POST /worlds`。
+
+### 9.6 错误映射
+
+| 异常 | 状态码 | `payload` 形态 |
+|---|---|---|
+| `WorldNotFoundError` | 404 | `{code, message}` |
+| `WorldOwnershipError` | 403 | `{code, message}` |
+| `WorldStateError` | 409 | `{code, message, **details}` |
+| `WorldVersionConflictError` | 409 | `{code, message}` |
+| `WorldValidationError` | 422 | `{code, message, issues: [...]}` |
+| 其它 | 500 | `{code: 500, message: "world generation failed"}`（不泄露内部消息） |
+| 图谱不存在 | 404 | 由 `GraphNotFoundError` 原样透出 `{code: 404, message: "..."}` |

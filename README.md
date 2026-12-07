@@ -7,7 +7,7 @@
 [![Three.js](https://img.shields.io/badge/Three.js-r169-000000?logo=three.js&logoColor=white)](apps/web)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.136-009688?logo=fastapi&logoColor=white)](backend)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](backend)
-[![Tests](https://img.shields.io/badge/tests-201%20passing-2ea043)](backend/app/tests)
+[![Tests](https://img.shields.io/badge/tests-226%20passing-2ea043)](backend/app/tests)
 
 NebulaCity 是一个**空间记忆学习平台**。传统知识库把内容堆成列表，NebulaCity 把它摊成城市：每个城区是一个知识域，每栋建筑是一个知识主题，点击建筑进入内部房间阅读、作答、留下学习记录。核心假设很朴素——**空间位置是人类最古老的记忆编码方式**，把抽象知识挂到具体方位、建筑形态和路径依赖上，比线性列表更容易被回忆。
 
@@ -49,6 +49,7 @@ M4 起后端在原有 9 个只读世界端点之上，多了三层 AI 能力，�
 | M4.3 知识获取与证据引擎 | Discovery→Fetch→Parse→Chunk→Evidence→Verify→Grounding 七阶段 | `POST/GET /acquisition-jobs` 等 10 个 | **PG**（4 张表，M4.5 起） |
 | M4.4 知识图谱 | 计划 + 证据 → 可审核草稿 → 九项校验 → 原子提交 → 版本快照 | `POST /knowledge-graphs/build` 等 9 个 | **全落 PG**（6 张表） |
 | M4.5 持久化与契约收口 | Plan / Job / 证据 / 图谱全落 PG；三套 ID 统一；证据绑定六项校验；统一 owner 解析（header / JWT） | 端点零新增，行为收紧 | 全层 20 张表 |
+| M5.1 世界蓝图 | `GraphVersion.snapshot` → 确定性布局 → 可复现、可校验、可版本化的 `WorldBlueprint`（区/楼/房/锚/连接五层 + `traceIndex` 反查） | `POST /worlds` 等 8 个 | **PG**（3 张表） |
 
 M4.3 的核心契约：**模型产出只是候选**。每条 claim 必须引用真实 chunk，服务端四项校验（source 存在 / chunk 归属 / 摘录存在 / location 匹配）全过才落证据，Grounding 四状态 `supported` / `partially_supported` / `unsupported` / `conflicting` 由规则算出，不采信模型自报置信度。
 
@@ -58,7 +59,7 @@ Discovery 默认不注册任何 Provider——没有真实搜索 Key 时只跑 M
 
 ### M4 代码总览
 
-五个阶段合计 **62 个 Python 文件 / 10,621 行**，加 **152 项测试**（全项目 201 项）。
+五个阶段合计 **62 个 Python 文件 / 10,621 行**，加 **152 项测试**（全项目 226 项）。M5.1 再加 13 个生产文件（`app/world/` 10 + `models/world.py` + `deps_world.py` + `endpoints/worlds.py`）/ 3,799 行，加迁移 191 行与测试 498 行合计 4,488 行、25 项测试。
 
 | 阶段 | 目录 | 文件 / 行数 | 测试 | 核心文件 |
 |---|---|---|---|---|
@@ -67,6 +68,9 @@ Discovery 默认不注册任何 Provider——没有真实搜索 Key 时只跑 M
 | M4.3 | `app/acquisition/` | 25 / 3,344 | 26 | `store.py` 288 · `worker.py` 249 · `schemas.py` 178 · `fetching/fetcher.py` 155 |
 | M4.4 | `app/knowledge_graph/` | 12 / 2,458 | 24 | `service.py` 346 · `pg_store.py` 400 · `repository.py` 316 · `binding.py` 226 |
 | M4.5 | `*/pg_store.py` · `*/repository.py` · `core/security.py` · `deps_owner.py` | 8 / 2,097 | 15 | `knowledge_plans/pg_store.py` 432 · `acquisition/repository.py` 426 · `acquisition/pg_store.py` 371 · `core/security.py` 262 |
+| M5.1 | `app/world/` | 10 / 3,407 | 25 | `schemas.py` 706 · `layout.py` 546 · `mapping.py` 516 · `store.py` 395 · `service.py` 391 |
+
+M5.1 另加前端两个契约文件（`apps/web/src/types/blueprint.ts` 422 行、`data/blueprintAdapter.ts` 246 行）、迁移 `8f21c4d7ab90`（191 行）、`models/world.py`（181 行）。**前端 3D 引擎一行未改。**
 
 配套的 API 层与模型：`api/v1/endpoints/` 四个端点文件（ai 104 / knowledge_plans 303 / acquisition 125 / knowledge_graph 131 行）、四个 `deps_*.py` 装配文件（60–73 行）、`models/acquisition.py` 142 行 + `models/knowledge_graph.py` 192 行。
 
@@ -132,7 +136,7 @@ M4.1 是底座，不在这条流水线上：它提供 `AIService.generate(schema
                             │ HTTP · JSON · camelCase
                             │ 统一信封 {code,message,data}
 ┌───────────────────────────▼──────────────────────────────────┐
-│  API — FastAPI · /api/v1 · 39 路由（9 世界 + 30 AI）· OpenAPI    │
+│  API — FastAPI · /api/v1 · 47 路由（9 世界 + 30 AI + 8 世界生成）· OpenAPI │
 │  Controller 只做参数接收 + Service 调用 + 响应包装              │
 └───────────────────────────┬──────────────────────────────────┘
                             │ 依赖注入（条件装配）
@@ -208,11 +212,11 @@ users ─┬─< cities ─< districts ─┬─< buildings ─< building_knowle
 3. **`order_index` 保序**：一个建筑关联多个知识点时的阅读顺序是产品语义，不能靠插入顺序碰运气。
 ### AI 能力层新增表（M4.3 / M4.4 / M4.5，共 11 张）
 
-M4.1 无表。M4.3 加 3 张、M4.4 加 6 张、M4.5 加 2 张，合计 20 张：
+M4.1 无表。M4.3 加 3 张、M4.4 加 6 张、M4.5 加 2 张、M5.1 加 3 张，合计 23 张：
 
 | 阶段 | 表 | 职责 |
 |---|---|---|
-| M4.3 | cquisition_jobs | 获取任务（owner / 状态机 / 幂等键 / attempt / 阶段 / 错误） |
+| M4.3 | acquisition_jobs | 获取任务（owner / 状态机 / 幂等键 / attempt / 阶段 / 错误） |
 | M4.3 | source_chunks | 来源切分块（(source_id, content_hash) 与 (source_id, ordinal) 双唯一） |
 | M4.3 | knowledge_evidence | 校验通过的证据（(job_id, claim_hash, chunk_id) 唯一） |
 | M4.4 | graph_drafts | 图谱草稿（status 六值 / revision 乐观锁 / content + changes + validation + trace） |
@@ -223,10 +227,12 @@ M4.1 无表。M4.3 加 3 张、M4.4 加 6 张、M4.5 加 2 张，合计 20 张�
 | M4.4 | graph_conflicts | 冲突记录（5 类冲突 × 3 种处理状态，冲突双方并存） |
 | M4.5 | plan_drafts | 知识计划草稿（(owner, slug) 与 (owner, idempotency_key) 双唯一，status 五值 + revision 乐观锁） |
 | M4.5 | plan_versions | 计划版本快照（(draft_id, version) 唯一，每次生成/编辑/确认都留一份） |
+| M5.1 | worlds | 世界（(owner, slug) 唯一，slug 由 (owner, graphId, configSignature) 派生；configSignature 决定「同图谱可生成多风格世界」） |
+| M5.1 | world_blueprints | 蓝图快照（(world_id, blueprint_version) 唯一，整份 JSONB + generationMetadata + checksum + stale_reason） |
+| M5.1 | world_objects | 空间对象投影（(world_id, stable_id) 唯一，first/last/removedInVersion 三态；graph_node_id FK **SET NULL**） |
 
-刻意选择：**不改 knowledge_relations**。它的 kind CHECK 只有 prerequisite / 
-elated / extends 三值，而 M4.4 需要六类语义关系；改约束会破坏已上线的世界数据，所以新建 graph_relations 独立承载，并在 uilder.map_relation() 里做三值→六值的显式映射（prerequisite→prerequisite、
-elated→related_to、extends→implements）。
+刻意选择：**不改 knowledge_relations**。它的 kind CHECK 只有 prerequisite / related / extends 三值，而 M4.4 需要六类语义关系；改约束会破坏已上线的世界数据，所以新建 graph_relations 独立承载，并在 builder.map_relation() 里做三值→六值的显式映射（prerequisite→prerequisite、
+related→related_to、extends→implements）。
 
 ---
 
@@ -399,17 +405,18 @@ cd backend
 # 必须用项目内 venv，禁止系统 Python
 .\.venv\Scripts\Activate.ps1
 $env:PYTHONPATH="."
-python -m pytest -q                              # 201 项全量
+python -m pytest -q                              # 226 项全量
 python -m pytest -q app/tests/test_persistence.py # 15 项 M4.5 PG 持久化与契约
+python -m pytest -q app/tests/test_world.py       # 25 项 M5.1 蓝图映射/布局/增量/API
 python -m pytest -q app/tests/test_knowledge_graph.py # 24 项：图谱/校验/提交/版本/API/PG
 python -m pytest -q app/tests/test_acquisition.py # 26 项：获取/证据/任务/API/Migration
 python -m pytest -q app/tests/test_m331.py        # 7 项 PG 集成
 python -m compileall -q app                       # 语法闸门
 ```
 
-- **201 项全绿**（M4.1 的 56 项 AI + M4.2 的 31 项知识计划 + M4.3 的 26 项获取 + M4.4 的 24 项图谱 + M4.5 的 15 项持久化 = 152 项 AI 能力层，余下 49 项为世界 API / 分层 / 错误码 / PG 集成）：路由、信封、错误码、分层依赖、Mock/PG 仓储、重试退避、状态机、SSRF/文件/Chunking/Evidence/Grounding、图谱九项校验/提交原子性/版本快照、**跨进程持久化 / 15 步业务闭环含重启 / 证据绑定六项校验 / 无悬空外键 / owner 三层隔离 / 迁移约束真实存在**。
+- **226 项全绿**（M4.1 的 56 项 AI + M4.2 的 31 项知识计划 + M4.3 的 26 项获取 + M4.4 的 24 项图谱 + M4.5 的 15 项持久化 + M5.1 的 25 项世界蓝图 = 177 项能力层，余下 49 项为世界 API / 分层 / 错误码 / PG 集成）：路由、信封、错误码、分层依赖、Mock/PG 仓储、重试退避、状态机、SSRF/文件/Chunking/Evidence/Grounding、图谱九项校验/提交原子性/版本快照、**跨进程持久化 / 15 步业务闭环含重启 / 证据绑定六项校验 / 无悬空外键 / owner 三层隔离 / 迁移约束真实存在**。
 - 集成测试用 `skipif` 探活，PG 不在时自动跳过而不是红一片——**看到 skipped 非零必须查因**，多半是 venv 缺依赖。
-- Alembic head 现为 `851bc18ac3d9`（`4e5b9c2fd496` → `89e3d6a33d62` 加 3 张获取表 → `5e92ef3279b1` 加 6 张图谱表 → `851bc18ac3d9` 加 2 张计划表 + `learning_sources` 13 列 + `acquisition_jobs.groundings`），dev/test 双库 `upgrade head` → `downgrade 5e92ef3279b1` → `upgrade head` → `downgrade base` → `upgrade head` 五步往返实测通过。
+- Alembic head 现为 `8f21c4d7ab90`（`4e5b9c2fd496` → `89e3d6a33d62` 加 3 张获取表 → `5e92ef3279b1` 加 6 张图谱表 → `851bc18ac3d9` 加 2 张计划表 + `learning_sources` 13 列 + `acquisition_jobs.groundings` → `8f21c4d7ab90` 加 3 张世界表），dev/test 双库 `upgrade head` → `downgrade 5e92ef3279b1` → `upgrade head` → `downgrade base` → `upgrade head` 五步往返实测通过。
 
 前端闸门：
 
@@ -451,11 +458,12 @@ NebulaCity/
 │  │  │                         M4.5：binding.py（证据绑定六项校验 + 完整性报告）
 │  │  ├─ services/              业务规则
 │  │  ├─ repositories/          仓储接口 + Mock 实现 + PG 实现
-│  │  ├─ models/                20 张表 ORM（9 基础 + 3 获取引擎 + 6 知识图谱 + 2 知识计划）
+│  │  ├─ world/                  M5.1：语义映射 / 确定性布局 / 蓝图组装 / 三态增量 / PG 仓储
+│  │  ├─ models/                23 张表 ORM（9 基础 + 3 获取 + 6 图谱 + 2 计划 + 3 世界）
 │  │  ├─ schemas/               Pydantic 契约（camelCase 输出）
 │  │  ├─ core/                  配置 / 会话 / UnitOfWork / 错误处理 / security.py（HS256 验签）
 │  │  ├─ data/                  幂等种子
-│  │  └─ tests/                 单元 + API + 集成测试（201 项）
+│  │  └─ tests/                 单元 + API + 集成测试（226 项）
 │  ├─ alembic/                  迁移（真实 upgrade / downgrade）
 │  └─ scripts/                  种子、冒烟、联调取证
 ├─ docs/                        架构、UI/UX、3D 规范、数据库、API、AI 工作流、排期、验收
@@ -493,7 +501,7 @@ NebulaCity/
 6. **前端单 bundle 1.2 MB**（gzip 370 kB），未做代码分割与按需加载。
 7. **无 pgvector / RAG**。数据库选型已就位，向量检索与 AI 出题未实现。
 8. **`metadata` 与 ORM 保留字冲突**。Python 侧属性叫 `metadata_json`、DB 列名是 `metadata`，写新模型时别照抄属性名。
-9. **M4.5 起 Plan / Job / 来源 / Chunk / 证据 / 图谱全部落 PG**（20 张表），重启可读。`REPOSITORY_BACKEND=mock` 时仍走三个进程内 Store（`PlanDraftStore` / `InMemoryAcquisitionStore` / `InMemoryGraphStore`），**仅供单测与无 PG 的 API 联调**，不是生产路径。
+9. **M4.5 起 Plan / Job / 来源 / Chunk / 证据 / 图谱全部落 PG，M5.1 起世界蓝图亦落 PG**（23 张表），重启可读。`REPOSITORY_BACKEND=mock` 时仍走三个进程内 Store（`PlanDraftStore` / `InMemoryAcquisitionStore` / `InMemoryGraphStore`），**仅供单测与无 PG 的 API 联调**，不是生产路径。
 10. **无真实搜索 Provider**。M4.3 Discovery 默认不注册任何 Provider，只跑 Mock 候选与手动 URL；要接真实搜索需实现 `SourceDiscoveryProvider` 并显式注册。
 11. **PDF / DOCX 解析返回 501**。当前只实装 TXT / Markdown，PDF/DOCX 有明确接口但无解析器；不会拿假解析器硬读。
 12. **获取引擎抓取是同步阻塞**，通过 `asyncio.to_thread` 放下线程池；未做并发度限制与队列持久化。
@@ -506,7 +514,8 @@ NebulaCity/
 ## 路线图
 
 - ~~**M4.5**：Plan / Job / 证据 / 图谱全落 PG，统一三套 ID 与跨模块契约~~ ✅ 已完成
-- **M5**：World Generation Engine —— 把已提交的图谱变成 3D 场景（建筑生成、区域编排、城市演化）；同时补真实搜索 Provider、写入链路（POST / PATCH）、JWT 签发端点与用户表
+- ~~**M5.1**：Spatial Domain Model & World Blueprint —— 图谱 → 确定性布局 → 可复现可校验的世界设计图~~ ✅ 已完成
+- **M5.2**：Foreground —— 蓝图接到 SceneCanvas（连接层渲染、房间吃 SpatialRoom、diff 局部重绘、stale 提示）；后续补真实搜索 Provider、写入链路（POST / PATCH）、JWT 签发端点与用户表
 - **M6**：pgvector 语义检索 + 复习排程（SM-2）+ 训练结算
 - **M7**：代码分割、按需加载城区、世界重建 diff
 

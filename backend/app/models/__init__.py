@@ -1,4 +1,4 @@
-"""ORM 模型包：20 实体定义（M3.2 的 9 + M4.3 的 3 + M4.4 的 6 + M4.5 的 2），
+"""ORM 模型包：23 实体定义（M3.2 的 9 + M4.3 的 3 + M4.4 的 6 + M4.5 的 2 + M5.1 的 3），
 导入本包即让 Alembic 发现全部表。
 
 Model 与 Schema 严格分离：本包里的类是数据库映射，不是 API Response。
@@ -30,6 +30,7 @@ from app.models.knowledge_graph import (
     GraphVersionModel,
 )
 from app.models.knowledge_plans import PlanDraftModel, PlanVersionModel
+from app.models.world import WorldBlueprintModel, WorldModel, WorldObjectModel
 
 __all__ = [
     "AcquisitionJobModel",
@@ -52,4 +53,7 @@ __all__ = [
     "PlanVersionModel",
     "SourceChunkModel",
     "UserModel",
+    "WorldBlueprintModel",
+    "WorldModel",
+    "WorldObjectModel",
 ]

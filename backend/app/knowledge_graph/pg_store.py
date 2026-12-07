@@ -55,7 +55,7 @@ from app.models.acquisition import (
     SourceChunkModel,
 )
 from app.models.entities import LearningSourceModel
-from app.models.knowledge_graph import GraphVersionModel
+from app.models.knowledge_graph import GraphNodeModel, GraphVersionModel
 
 
 def _now() -> str:
@@ -194,6 +194,22 @@ class PgGraphStore:
                 f"version {version_no} of graph {graph_id} not found"
             )
         return _to_version(model)
+
+    # --------------------------------------------------------- M5 只读扩展
+
+    def node_ids_by_ref(self, graph_id: str, *, owner: str) -> dict[str, uuid.UUID]:
+        """`source_ref`（= `graph_nodes.slug`）→ `graph_nodes.id`。
+
+        M5 世界生成要把建筑/房间挂到真节点外键上，而 M4.4 的 `VersionRecord.
+        snapshot` 只带 `source_ref` 不带 UUID。这里补一条只读查询面：**只读
+        已提交版本的节点表，不碰草稿**。解析不到就是 NULL 外键，不伪造。
+        """
+        rows = self.session.scalars(
+            select(GraphNodeModel).where(
+                GraphNodeModel.graph_id == graph_id, GraphNodeModel.owner == owner
+            )
+        ).all()
+        return {row.slug: row.id for row in rows}
 
     # ------------------------------------------------------------ resolver
 

@@ -577,3 +577,57 @@ for (const [key, list] of groups) {
 - ❌ 城市里放可交互 NPC / 角色（一期不涉及）
 - ❌ 真实物理引擎（无碰撞模拟，只做包围盒）
 - ❌ 建筑内部做成完整楼层（房间是"概念空间"，不是建筑剖面）
+
+---
+
+## 12. M5.1 实现现状（蓝图契约层的真实落地）
+
+> 本章由 M5.1 追加。§1–§11 是 2025 年写下的目标规范，其中一部分已经落地、一部分仍是设计。
+> **判据是 `backend/app/world/` 里的真实代码与 25 项测试，不是本章之外的任何描述。**
+> 完整契约见 [M5.1-DESIGN.md](../M5.1-DESIGN.md)，示例见 [m5.1-blueprint-sample.json](m5.1-blueprint-sample.json)。
+
+### 12.1 已对齐（规范写的与蓝图实际产出一致）
+
+| 规范条款 | 蓝图字段 | 实测 |
+|---|---|---|
+| §4.5 记忆物五种 `cube / shard / orb / tablet / ring` | `AnchorKind` 五值枚举 | `_CATEGORY_ANCHOR = {concept: cube, fact: tablet, procedure: orb, skill: shard, meta: ring}` |
+| §4.6 八色域色板 | `DistrictGenerationConfig.palette` | 八色常量逐字相同：`#34e0c8 #8f6bff #4a6fd0 #ffb84d #5ee39a #ff6b7a #7f93b8 #c084fc` |
+| §5 房间 `radius 6u`、记忆物环绕 `radius 3.2u` | `SpatialRoom.radius=6.0`、`MemoryAnchor.radius=3.2` | 与规范同值 |
+| §4.4 主干道 `1.6u`、区内路 `1.2u` | `_GEOMETRY_HINTS[trunk_road]=(1.6, True)`、`[local_road]=(1.2, True)` | 宽度与是否带流动光带都一致 |
+| §4.4 流动方向即「先学 → 后学」 | `SpatialConnection.directed` + `source/target` | `prerequisite/contains/depends_on/implements` 有向；`related_to/contrasts_with` 无向 |
+| §4.1 「district 数量按 domain 决定」 | `BuildingGenerationConfig.group_by_domain` + `DistrictGenerationConfig.max_districts=8` | 城区数 = 知识域数，超 8 个时把成员最少的域并入最大域并留 `warnings` |
+| §4.3 Archetype 五类资产 | `layout.KIND_ASSET` | `knowledge-tower→bld.core`、`research-building→bld.lab`、`data-center→bld.archive`、`residential-tower→bld.block`、`energy-core→bld.bridge` |
+| §9 GLB 复用（资产引用不塞文件） | `AssetReference{asset_id, manifest_version, variant_params, scale}` | 蓝图里 **0 个 mesh、0 个几何参数、0 个文件内容**，只有 id 与参数 |
+
+### 12.2 未实现（仍是设计，不要按本文档验收）
+
+| 规范条款 | 现状 | 归属阶段 |
+|---|---|---|
+| §1 城市半径公式 `R = 22 + 1.6*sqrt(n)*4` | 蓝图用固定平台半径 `platform_radius=300` + 比例参数（`district_ring_ratio=0.68`、`district_radius_ratio=0.26`），不随节点数缩放 | M5.3 或更后 |
+| §4.2 Voronoi 不规则多边形城区边界 | `SpatialDistrict.bounds` 是轴对齐矩形，够做剔除与相机取景，不够做视觉边界 | M5.2（视觉）/ M5.3（几何） |
+| §4.3 尺寸公式 `h = 4 + 10*importance + 1.5*difficulty` | 蓝图用 `KIND_ENVELOPE` 区间 + `importance` 与难度加成混合取高度，并按 `0.5u` 量化 | 不需要改（现写法可复现且受包络约束） |
+| §4.4 支路（`related`）宽度 `0.6u` | 蓝图里 `related_to` 走 `span_bridge`、宽度 `0.9u` —— **有意偏离**：跨区连廊比地面支路宽，否则 300u 平台上会看不见 | 已在 M5.1-DESIGN §5 记录 |
+| §4.4 环路（算法生成 `1.4u`） | 蓝图里没有「环路」这一形态，只有六种关系映射出的八种连接 | M5.2 渲染层可叠加装饰环路 |
+| §4.3 状态视觉编码（locked / available / in_progress / mastered 四态） | 蓝图不含学习状态 —— 它属于用户维度，不属于世界设计图 | M5.4 |
+| §6 交互（raycast 节流 80ms、三模式相机、键位表） | 现有 `CameraRig` + `OrbitControls` 已实现 orbit/focus，未接蓝图 | M5.2 |
+| §7 性能（LOD 四档、draw call ≤45、InstancedMesh、视锥剔除、`frameloop="demand"`） | 全部未做。蓝图层已把「按城区查对象」做成 `world_objects` 表（`ix_world_object_world_kind`），供后续分区加载 | M5.3 |
+| §8 Blender 15 个 GLB | 未制作；蓝图只写 `assetId` 与 `variantParams`，资产缺失不影响蓝图正确性 | 资产阶段 |
+
+### 12.3 与现有静态城市的关系
+
+现有 33 栋静态建筑（`apps/web/src/data/cityData.ts`）**一行未改，仍是默认首屏**。
+
+蓝图生成的是一座**平行**的世界，两者共存：
+
+| | 静态城市 | 蓝图世界 |
+|---|---|---|
+| 数据来源 | `cityData.ts` 硬编码 + `mulberry32(seedBase + hash(districtId))` | `graph_versions.snapshot` + `uniform(*parts)`（sha256） |
+| 城区 | 固定 4 个，写死在 `DistrictId` 字面量联合里 | 按知识域动态生成，数量与名字都不固定 |
+| 建筑 | 每区 8 栋，共 33 栋 | `max_buildings_per_district=12`，由节点数与 `degree` 决定 |
+| 房间 | 无（`InteriorScene` 按 index 均分圆周） | 每栋楼 0–16 间，按成员节点分配 + 溢出不丢弃 |
+| 连接 | 区级装饰 Bezier，与知识零关联 | 每条连接对应一条真实 `knowledge_relation` |
+| 可复现 | 同 seed 可复现 | 同图谱版本 + 同配置 → checksum 逐字节相同（跨 `PYTHONHASHSEED` 实测） |
+
+前端侧由 `apps/web/src/data/blueprintAdapter.ts` 把蓝图转成 `RenderBuildingSpec` / `RenderDistrictMeta`，**放宽 `districtId` 类型而不改动 `types/city.ts`** —— 改那个四值联合会让现有 `DISTRICTS[...]` 全部下标访问失去类型保障。
+
+**M5.1 只交付 Adapter 纯函数，不接线 `SceneCanvas`。** 接线属 M5.2，理由写在 `blueprintAdapter.ts` 文件头：M5.1 的可验收性必须独立于 3D 渲染，同一蓝图输出的渲染数据必须逐字节相同，这样才能用测试而不是截图证明它对。

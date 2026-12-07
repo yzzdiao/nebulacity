@@ -370,6 +370,7 @@ space_objects.state（派生 + 落库）
 
 > 以上 1–7 节是**编码前的设计基线**，本节记录落地后的真实表结构。两者不一致时以本节为准。
 > 依据：`backend/app/models/` 20 个 ORM 实体 + `alembic head = 851bc18ac3d9`，PG 里实测 21 张表（20 实体 + `alembic_version`）。
+> M5.1 追加 §9（+3 张世界表，head 推到 `8f21c4d7ab90`）。
 
 ### 8.1 表清单（20）
 
@@ -381,8 +382,9 @@ space_objects.state（派生 + 落库）
 | M4.3 | `acquisition_jobs` / `source_chunks` / `knowledge_evidence` | 采集任务 / 分块 / 证据 |
 | M4.4 | `graph_drafts` / `graph_versions` / `graph_nodes` / `graph_relations` / `graph_evidence_bindings` / `graph_conflicts` | 知识图谱草稿 / 版本 / 节点 / 关系 / 绑定 / 冲突 |
 | M4.5 | `plan_drafts` / `plan_versions` | 知识计划草稿 / 版本快照 |
+| M5.1 | `worlds` / `world_blueprints` / `world_objects` | 世界 / 蓝图快照 / 空间对象投影（见 §9） |
 
-设计稿里的 `goals` / `jobs` / `job_stages` / `job_events` / `knowledge_graphs` / `learning_routes` / `route_phases` / `phase_nodes` / `worlds` / `space_objects` / `rooms` / `sessions` / `messages` / `artifacts` / `reviews` / `llm_calls` **尚未建表** —— 它们属于 M5 世界生成与学习闭环。实际实现用 `plan_drafts`（目标+计划）替代了 `goals`、用 `acquisition_jobs` 替代了 `jobs`，命名不同但职责对应。
+设计稿里的 `goals` / `jobs` / `job_stages` / `job_events` / `knowledge_graphs` / `learning_routes` / `route_phases` / `phase_nodes` / `worlds`（M5.1 已按新语义建表，见 §9）/ `space_objects`（M5.1 以 `world_objects` 落地）/ `rooms` / `sessions` / `messages` / `artifacts` / `reviews` / `llm_calls` **尚未建表** —— 它们属于 M5 世界生成与学习闭环。实际实现用 `plan_drafts`（目标+计划）替代了 `goals`、用 `acquisition_jobs` 替代了 `jobs`，命名不同但职责对应。
 
 ### 8.2 关键外键（真实约束名）
 
@@ -402,6 +404,9 @@ graph_evidence_bindings.learning_source_id -> learning_sources.id RESTRICT (null
 fk_learning_source_job (显式命名)
 learning_sources.job_id             -> acquisition_jobs.id    CASCADE
 plan_versions.draft_id              -> plan_drafts.id          CASCADE
+world_blueprints.world_id           -> worlds.id               CASCADE
+world_objects.world_id              -> worlds.id               CASCADE
+world_objects.graph_node_id         -> graph_nodes.id          SET NULL  (nullable)
 ```
 
 `knowledge_evidence.source_id` 用 RESTRICT 而非 CASCADE：证据的存在意义是溯源，来源被删掉后证据就成了无法核实的断言，宁可拦住删除也不产生孤儿。
@@ -433,7 +438,110 @@ plan_versions.draft_id              -> plan_drafts.id          CASCADE
 4e5b9c2fd496  initial 9 entities
 89e3d6a33d62  + acquisition 3 tables
 5e92ef3279b1  + knowledge graph 6 tables
-851bc18ac3d9  + plan 2 tables, learning_sources 13 cols, acquisition_jobs.groundings   ← head
+851bc18ac3d9  + plan 2 tables, learning_sources 13 cols, acquisition_jobs.groundings
+8f21c4d7ab90  + world 3 tables                                                        ← head
 ```
 
 `851bc18ac3d9` 的 `downgrade()` 含一条**有损**语句 `DELETE FROM learning_sources WHERE knowledge_node_id IS NULL`（新 schema 允许不挂节点的来源，旧 schema 不允许；不删则 `SET NOT NULL` 整体失败）。回滚前应先导出这部分行。
+
+---
+
+## 9. 实现现状追加：M5.1 世界生成三表（2026-12-06 实测）
+
+> 依据：`backend/app/models/world.py`（181 行）+ `backend/alembic/versions/8f21c4d7ab90_add_world_generation_3_tables.py`（191 行）。
+> `alembic head = 8f21c4d7ab90`，全库 **23 张表**（20 M4.5 + 3 M5.1），PG 里实测 24 张（含 `alembic_version`）。
+
+### 9.1 三张表的分工
+
+| 表 | 粒度 | 为什么单独存在 |
+|---|---|---|
+| `worlds` | 一个「世界」= 某图谱 + 某套生成配置 | `worlds.slug` 由 `(owner, graphId, configSignature)` 派生，所以「同一图谱能否生成多个不同风格的世界」由主键唯一约束天然回答，不需要额外开关 |
+| `world_blueprints` | 世界的某一个版本 | 整份蓝图是**不可变快照**（JSONB），版本号 `(world_id, blueprint_version)` 唯一。这是「如何查看历史世界版本」的实现方式 |
+| `world_objects` | 蓝图里的每个空间对象一行 | 蓝图 JSON 里已经有一切，但这张表让「某城区有哪些楼」「某知识节点落在哪间房」可以**按行查**，不必反序列化整份蓝图，供后续分区加载与空间索引使用 |
+
+`world_objects` 是**投影**不是真源：真源是 `world_blueprints.blueprint`。两者由 `WorldRepository.sync_objects()` 在同一事务里保持同步。
+
+### 9.2 `worlds`
+
+| 列 | 类型 | 可空 | 说明 |
+|---|---|---|---|
+| `id` | uuid | NO | PK |
+| `slug` | varchar(96) | NO | `world-{sha256[:12]}`，由 `(owner, graph_id, config_signature)` 派生 |
+| `owner` | varchar(64) | NO | 归属，默认 `anonymous` |
+| `graph_id` | varchar(128) | NO | 指向 M4.4 图谱（`graph_versions.graph_id`） |
+| `name` / `description` | varchar(128) / text | NO | 展示用，`description` 默认 `''` |
+| `status` | varchar(16) | NO | `active` / `archived`，默认 `active` |
+| `generation_config` | jsonb | NO | 完整 `WorldGenerationConfig` |
+| `config_signature` | varchar(64) | NO | 配置指纹，与 `slug` 一起构成「同配置 = 同世界」 |
+| `current_blueprint_version` | integer | NO | 指向 `world_blueprints`，默认 `0`（尚未生成） |
+| `latest_graph_version_no` | integer | NO | 上次生成时读的图谱版本，`sync` 用它判断是否落后 |
+| `created_at` / `updated_at` | timestamptz | NO | `updated_at` 有 `onupdate` |
+
+约束：`uq_world_owner_slug (owner, slug)`、`ck_world_status status IN ('active','archived')`、`ck_world_blueprint_version current_blueprint_version >= 0`、`ix_world_owner_graph (owner, graph_id)`。
+
+### 9.3 `world_blueprints`
+
+| 列 | 类型 | 可空 | 说明 |
+|---|---|---|---|
+| `id` | uuid | NO | PK |
+| `world_id` | uuid | NO | FK → `worlds.id` **CASCADE** |
+| `owner` | varchar(64) | NO | 冗余存一份，让按 owner 查蓝图不必 JOIN |
+| `blueprint_version` | integer | NO | 从 1 开始，`(world_id, blueprint_version)` 唯一 |
+| `graph_id` / `graph_version_no` | varchar(128) / integer | NO | 这份蓝图基于哪个图谱版本 |
+| `schema_version` | varchar(16) | NO | 默认 `m5.1.0`，蓝图结构版本，前端据此判断能否渲染 |
+| `config_version` | varchar(16) | NO | 默认 `m5.1.0`，配置结构版本（与 `generation_config` 内容无关） |
+| `asset_version` | varchar(16) | NO | 默认 `m5.1.0`，资产清单版本 |
+| `status` | varchar(16) | NO | `draft` / `ready` / `stale` / `archived` |
+| `blueprint` | jsonb | NO | **整份 `WorldBlueprint`**（含 districts / connections / traceIndex / bounds） |
+| `generation_metadata` | jsonb | NO | 计数、`checksum`、`warnings`、`elapsedMs` |
+| `checksum` | varchar(64) | NO | 列冗余一份便于 SQL 比对；权威值在 `blueprint.generationMetadata.checksum`，两者必须相同（`verify` 端点校验） |
+| `stale_reason` | text | NO | 默认 `''`；图谱更新后 `mark_stale` 写入原因 |
+| `created_at` | timestamptz | NO | |
+
+约束：`uq_world_blueprint_world_no (world_id, blueprint_version)`、`ck_world_blueprint_version_no blueprint_version >= 1`、`ck_world_blueprint_status status IN ('draft','ready','stale','archived')`、`ix_world_blueprint_owner_world (owner, world_id)`、`ix_world_blueprint_graph (graph_id, graph_version_no)`。
+
+### 9.4 `world_objects`
+
+| 列 | 类型 | 可空 | 说明 |
+|---|---|---|---|
+| `id` | uuid | NO | PK |
+| `world_id` | uuid | NO | FK → `worlds.id` **CASCADE** |
+| `stable_id` | varchar(96) | NO | `sd-…` 城区 / `sb-…` 建筑 / `sr-…` 房间 / `ma-…` 锚点；`(world_id, stable_id)` 唯一 |
+| `kind` | varchar(16) | NO | `district` / `building` / `room` / `anchor` |
+| `parent_stable_id` | varchar(96) | NO | 父对象 stable_id，默认 `''`（城区无父） |
+| `graph_node_ref` | varchar(128) | NO | 反查用：M4 图谱快照里的 `source_ref`，默认 `''`（城区没有单一节点） |
+| `graph_node_id` | uuid | **YES** | FK → `graph_nodes.id`，**`ON DELETE SET NULL`** |
+| `first_version` | integer | NO | 该对象首次出现的蓝图版本 |
+| `last_version` | integer | NO | 最后一次出现的蓝图版本 |
+| `removed_in_version` | integer | YES | 已消失时记版本号，行**保留** |
+| `position` | jsonb | NO | `{x,z}` 或 `{x,z,level}` 或 `{angle,radius,height}` |
+| `payload` | jsonb | NO | 该对象自己的属性（name / height / footprint / …），**不复制正文** |
+| `updated_at` | timestamptz | NO | |
+
+约束：`uq_world_object_stable (world_id, stable_id)`、`ck_world_object_kind kind IN ('district','building','room','anchor')`、`ck_world_object_first_version first_version >= 1`、`ix_world_object_world_kind (world_id, kind)`、`ix_world_object_graph_ref (world_id, graph_node_ref)`、`ix_world_object_parent (world_id, parent_stable_id)`。
+
+**为什么 `graph_node_id` 用 `SET NULL` 而不是 `RESTRICT`**：M4.4 每次 commit 都 `clear_graph_nodes` 把该图旧节点行全删再重建，RESTRICT 会让「重新提交知识图谱」这个**正常流程**被卡死。SET NULL 让节点消失时空间对象保留为历史，`graph_node_ref` 字符串仍可追溯到旧 ref，符合 §7「知识节点删除后如何处理原建筑和房间」。
+
+### 9.5 三态增量语义
+
+`WorldRepository.sync_objects(*, world_id, version, index, previous)` 只做三件事，不删行：
+
+| 情况 | 动作 |
+|---|---|
+| 新 `stable_id`（`stable_id` 是由语义派生的，加节点不会改变既有对象的 id） | INSERT，`first_version = last_version = version` |
+| 已存在 | UPDATE `last_version` / `position` / `payload`；若 `removed_in_version` 非空则清空（**复活计数**） |
+| 本版不再出现 | 只写 `removed_in_version = version`，**行保留** |
+
+`stable_id` 用 `sha256(prefix ‖ semantic_parts)[:12]`，语义部分包含域 id / 节点 ref 等稳定标识，**不含坐标、不含序号、不含时间**，所以「新增一个知识节点不会导致整座城市的位置全部改变」。
+
+### 9.6 迁移链（更新）
+
+```
+4e5b9c2fd496  initial 9 entities
+89e3d6a33d62  + acquisition 3 tables
+5e92ef3279b1  + knowledge graph 6 tables
+851bc18ac3d9  + plan 2 tables, learning_sources 13 cols, acquisition_jobs.groundings
+8f21c4d7ab90  + world 3 tables                                                        ← head
+```
+
+`8f21c4d7ab90` 的 `downgrade()` 纯逆向 drop（objects → blueprints → worlds），**无有损语句**：世界可以整座重生成，没有「回滚就丢数据」的顾虑。dev / test 双库 `upgrade head` / `downgrade 851bc18ac3d9` / `upgrade head` 往返实测通过。
