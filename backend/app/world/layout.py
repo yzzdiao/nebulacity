@@ -290,6 +290,50 @@ def _golden_angle(index: int) -> float:
     return (index * 2.399963229728653) % (2 * math.pi)
 
 
+def _split_by_room_plan(
+    *,
+    district: "SpatialDistrict",
+    plan: SemanticPlan,
+    member_nodes: list[NodeView],
+) -> tuple[dict[str, list[NodeView]], list[NodeView]]:
+    """按 `plan.room_plan` 把成员拆成 (已规划: building_id → 有序成员, 未规划列表)。
+
+    三条防御：
+    1. `room_plan` 的键是 **hub node ref**（M5.2 规划层用 node ref 说话），到我
+       们这里要换成 building_id。映射不上就当作没规划过，**不静默丢节点**。
+    2. 同一个节点若被多个楼同时认领（AI 给了重复分配），只认第一栋，其余记
+       warning —— 这是「重复归属」在几何层的最后一道拦截。
+    3. `room_plan` 里提到的节点若本区没有（跨区误规划），直接忽略并记 warning。
+    """
+    if not plan.room_plan:
+        return {}, list(member_nodes)
+    by_ref = {node.ref: node for node in member_nodes}
+    hub_to_building = {b.trace.source_ref: b.building_id for b in district.buildings}
+    planned: dict[str, list[NodeView]] = {}
+    claimed: set[str] = set()
+    for hub_ref, member_refs in plan.room_plan.items():
+        building_id = hub_to_building.get(hub_ref)
+        if building_id is None:
+            continue
+        bucket = planned.setdefault(building_id, [])
+        for ref in member_refs:
+            node = by_ref.get(ref)
+            if node is None:
+                plan.warnings.append(
+                    f"room_plan references unknown node {ref} for building {building_id}"
+                )
+                continue
+            if ref in claimed:
+                plan.warnings.append(
+                    f"node {ref} planned into multiple buildings; kept the first"
+                )
+                continue
+            claimed.add(ref)
+            bucket.append(node)
+    unplanned = [node for node in member_nodes if node.ref not in claimed]
+    return planned, unplanned
+
+
 def _make_room(
     *,
     building: SpatialBuilding,
@@ -450,33 +494,61 @@ def build_layout(plan: SemanticPlan, *, config: WorldGenerationConfig) -> Layout
         )
         result.warnings.extend(collisions)
 
-        # ---- 3. 房间：本域的 member 节点轮流分配进 hub 建筑 ----
+        # ---- 3. 房间：本域的 member 节点分配进 hub 建筑 ----
+        #
+        # 默认（`plan.room_plan` 为空）是 M5.1 的**轮流分配**：第 i 个成员进第
+        # `i % len(buildings)` 栋楼。
+        #
+        # M5.2 的 AI 若给了楼内组织（hub ref → 成员 refs），那几栋楼按给定顺序
+        # 收人，其余成员仍按轮流转给「没有规划组的楼」。这样「AI 只规划了一部分
+        # 建筑」不会让其余建筑的房间凭空消失，也不会因为某栋楼被 AI 规划了就把
+        # 未规划成员全塞进它。
         member_refs = plan.members.get(domain.domain_id, [])
         member_nodes = [plan.node(ref) for ref in member_refs]
         member_nodes = [n for n in member_nodes if n is not None]
         if member_nodes:
+            planned, unplanned = _split_by_room_plan(
+                district=district, plan=plan, member_nodes=member_nodes
+            )
+            queues: dict[str, list[NodeView]] = {}
+            for building in district.buildings:
+                queues[building.building_id] = list(planned.get(building.building_id, []))
+            targets = [
+                b.building_id
+                for b in district.buildings
+                if not planned.get(b.building_id)
+            ] or [b.building_id for b in district.buildings]
+            for i, node in enumerate(unplanned):
+                queues[targets[i % len(targets)]].append(node)
+
             per_building_cap = config.buildings.max_rooms_per_building
-            for i, node in enumerate(member_nodes):
-                building = district.buildings[i % len(district.buildings)]
-                if len(building.rooms) < per_building_cap:
-                    room = _make_room(
-                        building=building, node=node, index=len(building.rooms), config=config
-                    )
-                    building.rooms.append(room)
-                    building.units += 1
-                    building.anchor_count += len(room.anchors)
-                    result.object_index[node.ref] = room.room_id
-                else:
-                    # 满员：合并进同建筑内 room 数最少的那个，**不丢弃、不静默**。
-                    target = min(building.rooms, key=lambda r: (len(r.merged_node_refs), r.room_id))
-                    target.merged_node_refs.append(node.ref)
-                    building.units += 1
-                    result.object_index[node.ref] = target.room_id
-                    result.warnings.append(
-                        f"node {node.ref} merged into room {target.room_id}: "
-                        f"building {building.building_id} reached max_rooms_per_building="
-                        f"{per_building_cap}"
-                    )
+            for building in district.buildings:
+                for node in queues.get(building.building_id, []):
+                    if len(building.rooms) < per_building_cap:
+                        room = _make_room(
+                            building=building,
+                            node=node,
+                            index=len(building.rooms),
+                            config=config,
+                        )
+                        building.rooms.append(room)
+                        building.units += 1
+                        building.anchor_count += len(room.anchors)
+                        result.object_index[node.ref] = room.room_id
+                    else:
+                        # 满员：合并进同建筑内 room 数最少的那个，**不丢弃、不静默**。
+                        target = min(
+                            building.rooms,
+                            key=lambda r: (len(r.merged_node_refs), r.room_id),
+                        )
+                        target.merged_node_refs.append(node.ref)
+                        building.units += 1
+                        result.object_index[node.ref] = target.room_id
+                        result.warnings.append(
+                            f"node {node.ref} merged into room {target.room_id}: "
+                            f"building {building.building_id} reached max_rooms_per_building="
+                            f"{per_building_cap}"
+                        )
         if not district.buildings:
             result.warnings.append(f"district {district.district_id} produced no building")
 

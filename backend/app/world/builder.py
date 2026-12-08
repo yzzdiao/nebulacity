@@ -48,13 +48,20 @@ def assemble_blueprint(
     world_id: str = "",
     blueprint_version: int = 1,
     previous: dict[str, Any] | None = None,
+    semantic_plan: SemanticPlan | None = None,
 ) -> tuple[WorldBlueprint, LayoutResult, SemanticPlan]:
     """组装一份完整蓝图。返回 (blueprint, layout, plan) 便于调用方取统计与 diff。
 
     `previous` 是上一版的 `{"objects": {stable_id: {...}}}`，用于 diff。
+
+    `semantic_plan` 是 M5.2 接缝：规划阶段（`app/world_planning/assembler.py`）已经把
+    AI 的语义建议修成合法的 `SemanticPlan`（domains / hubs / members / room_plan），
+    传进来就跳过 `build_semantic_plan`，几何仍由 `build_layout` 确定性派生。
+    **只替换语义层，不替换几何层** —— 传进来的 plan 也必须能通过 layout 的同一套
+    约束，否则出来的坐标依旧是「按 AI 意思摆的」。
     """
     started = time.perf_counter()
-    plan = build_semantic_plan(snapshot, config=config)
+    plan = semantic_plan or build_semantic_plan(snapshot, config=config)
     layout = build_layout(plan, config=config)
     resolved_world = world_id or world_id_for(
         owner=owner, graph_id=graph_id, config=config

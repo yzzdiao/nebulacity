@@ -316,7 +316,7 @@ backend: FastAPI app.openapi() → packages/contracts/openapi.json
 
 ## 8. 实现现状（M4.5 · 2026-12-06 实测）
 
-> 1–7 节是设计稿。M4.5 结束时实际实现 **39 个端点**（9 个世界只读 + 30 个 AI 能力）。M5.1 追加 **8 个世界生成端点**（§9），合计 47。设计稿里的 `goals` / `pipeline` / `rooms` / `sessions` / `reviews` 仍未实现。
+> 1–7 节是设计稿。M4.5 结束时实际实现 **39 个端点**（9 个世界只读 + 30 个 AI 能力）。M5.1 追加 **8 个世界生成端点**（§9）→ 47；M5.2 追加 **9 个世界规划端点**（§10）→ 56。设计稿里的 `goals` / `pipeline` / `rooms` / `sessions` / `reviews` 仍未实现。
 
 ### 8.1 端点清单（`/api/v1`）
 
@@ -475,3 +475,48 @@ backend: FastAPI app.openapi() → packages/contracts/openapi.json
 | `WorldValidationError` | 422 | `{code, message, issues: [...]}` |
 | 其它 | 500 | `{code: 500, message: "world generation failed"}`（不泄露内部消息） |
 | 图谱不存在 | 404 | 由 `GraphNotFoundError` 原样透出 `{code: 404, message: "..."}` |
+
+
+---
+
+## 10. M5.2 世界规划端点（实现现状，实测为准）
+
+前缀 `/api/v1/world-planning`，共 **9 条**；`/api/v1` 总路由 47 → **56**。全部强制 owner 隔离，越权与不存在统一 404（错误信息不区分两者，避免探测）。
+
+| 方法 | 路径 | 作用 |
+|---|---|---|
+| POST | `/drafts` | 生成规划草稿（九步编排，async） |
+| GET | `/drafts` | 列出当前 owner 的草稿 |
+| GET | `/drafts/{draft_id}` | 详情（content / validation / metadata / changes） |
+| GET | `/drafts/{draft_id}/status` | 状态 + 进度 + 下一步动作 |
+| GET | `/drafts/{draft_id}/versions` | 规划版本快照列表 |
+| PATCH | `/drafts/{draft_id}` | 局部修改（带 `expectedRevision` 乐观锁） |
+| POST | `/drafts/{draft_id}/validate` | 重新校验，返回 `ValidationReport` |
+| POST | `/drafts/{draft_id}/confirm` | 校验 + 生成蓝图 + 确认 |
+| POST | `/drafts/{draft_id}/reject` | 拒绝（终态） |
+
+### 10.1 生成请求
+
+```json
+{
+  "graphId": "graph-demo",
+  "graphVersion": 1,
+  "useAi": false,
+  "generationConfig": {"layoutStrategy": "slot_ring", "seed": 1337},
+  "preferences": {"clusterGranularity": "balanced", "districtCountHint": 2}
+}
+```
+
+`useAi=false` 走全规则路径，metadata 写 `aiParticipated=false`、`fallbackReason="ai_disabled"`；`useAi=true` 时三阶段 AI 建议任一失败即降级为规则，不阻断整体规划。
+
+### 10.2 确认响应
+
+确认成功返回 `ConfirmPlanningResponse{draft, blueprint, blueprintVersion, alreadyConfirmed}`。`blueprint` 就是 M5.1 契约的 `WorldBlueprint`（`schemaVersion="m5.1.0"`），M5.3 无需知道它是否经过规划。已 confirmed 再调用 → `alreadyConfirmed=true`、`blueprint=null`，不产第二版。
+
+### 10.3 错误映射
+
+`PlanningError` 自带 `status_code` 与 `code`；覆盖 graph 404 / version 404 / graph empty 422 / provider 503 / timeout 504 / AI 输出 502 / coverage 422 / duplicate 422 / relation 422 / validation 422 / 保存 500 / 越权 403 / 状态冲突 409 / 并发冲突 409；兜底 500 `world planning failed`（不泄露内部消息）。422 附 `issues`，coverage/duplicate/relation 分别附 `missing` / `duplicates` / `relations`。
+
+### 10.4 用户隔离
+
+`deps_world_planning.get_planning_owner()` 用统一的 `resolve_identity(_provider(), authorization, x_plan_owner).owner`；Store 的每个查询都把 owner 放进 WHERE，越权在数据访问层即被挡住。

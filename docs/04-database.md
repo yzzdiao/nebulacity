@@ -541,7 +541,60 @@ world_objects.graph_node_id         -> graph_nodes.id          SET NULL  (nullab
 89e3d6a33d62  + acquisition 3 tables
 5e92ef3279b1  + knowledge graph 6 tables
 851bc18ac3d9  + plan 2 tables, learning_sources 13 cols, acquisition_jobs.groundings
-8f21c4d7ab90  + world 3 tables                                                        ← head
+8f21c4d7ab90  + world 3 tables
+b7d3e9f24a15  + world planning 2 tables                                               ← head
 ```
 
 `8f21c4d7ab90` 的 `downgrade()` 纯逆向 drop（objects → blueprints → worlds），**无有损语句**：世界可以整座重生成，没有「回滚就丢数据」的顾虑。dev / test 双库 `upgrade head` / `downgrade 851bc18ac3d9` / `upgrade head` 往返实测通过。
+
+
+---
+
+## 10. M5.2 世界规划表（实现现状，实测为准）
+
+M5.2 新增 2 张表，全库从 23 张增至 **25 张**。与 M5.1 的 `worlds` 系列分开：规划表存「可审核的意图」，世界表存「可渲染的事实」，确认时才由前者产出后者。
+
+### 10.1 两表分工
+
+| 表 | 职责 | 写入时机 |
+|---|---|---|
+| `world_plan_drafts` | 规划草稿当前态 + 校验报告 + 生成元数据 + 乐观锁 | generate / save_content / confirm / reject |
+| `world_plan_versions` | 每次内容变更的不可变快照 | save_content / confirm / reject 各写一条 |
+
+### 10.2 `world_plan_drafts`（22 列）
+
+| 列 | 类型 | 说明 |
+|---|---|---|
+| `id` | uuid PK | 主键对外只作定位，slug 才是稳定标识 |
+| `owner` | varchar(64) | 字符串非 FK：`users` 只有 seed，设 FK 会让未登录流程 500 |
+| `slug` | varchar(64) | `wp-{sha256(owner‖graphId‖version)[:12]}`，同目标复用同一草稿 |
+| `graph_id` / `graph_version` | varchar(128) / int | 指向 M4.4 已提交版本，**只读不写知识层** |
+| `world_id` | varchar(96) | 对应 M5.1 `worlds.slug`，generate 时按 owner+graph+config 派生 |
+| `status` | varchar(16) | `generating` / `pending_review` / `confirmed` / `rejected` / `failed` |
+| `revision` | int | 乐观锁；`expected_revision` 不符报 409 |
+| `dedupe_key` / `idempotency_key` | varchar(64) / varchar(128) NULL | `UNIQUE(owner, dedupe_key)` 之外的幂等兜底 |
+| `content` / `validation` | jsonb NULL | `PlanningDraftContent` / `ValidationReport` 快照 |
+| `metadata` | jsonb NOT NULL | ORM 属性 `metadata_json`；含 `aiParticipated` / stages / token |
+| `preferences` / `generation_config` | jsonb NOT NULL | 用户偏好与生成配置快照 |
+| `config_signature` | varchar(64) | 配置哈希，决定「同图谱能否有多风格规划」 |
+| `confirmed_at` | varchar(32) NULL | 确认时间 |
+| `committed_blueprint_version` | int NULL | 确认产出的蓝图版本号；确认前为空 |
+| `error_code` / `error_message` | varchar(64) NULL / text NULL | 失败留痕（含失败阶段） |
+| `created_at` / `updated_at` | timestamp | `server_default=now()` |
+
+约束（实测 9 个）：`uq_world_plan_draft_owner_slug(owner, slug)` / `uq_world_plan_draft_owner_idem(owner, idempotency_key)` / `ck_world_plan_draft_status IN (...五态)` / `ck_world_plan_draft_revision >= 1` + 主键 2 个；索引 `ix_world_plan_draft_owner_status(owner, status)` / `ix_world_plan_draft_graph(graph_id, graph_version)` + 2 个唯一索引。
+
+### 10.3 `world_plan_versions`（11 列）
+
+`id` / `draft_id` FK→`world_plan_drafts.id CASCADE` / `version` / `status` / `reason varchar(64)` / `revision` / `cluster_count` / `district_count` / `building_count` / `snapshot jsonb` / `created_at`。
+约束：`uq_world_plan_version_draft_no(draft_id, version)` / `ck_world_plan_version_no >= 1` / `ix_world_plan_version_draft`。
+
+### 10.4 三态与版本语义
+
+- `failed` **不在终态集合**：可重新生成（复用同一 slug），但不可确认；历史失败留在 versions 快照。
+- `confirm` 已 confirmed 幂等短路，不写第二个蓝图版本；用户双击不会多出一版没人看的世界。
+- `PATCH` / `confirm` / `reject` 全部带 `expected_revision`，冲突 409。
+
+### 10.5 Migration `b7d3e9f24a15`
+
+`down_revision='8f21c4d7ab90'`。JSONB 列 `server_default='{}'::jsonb`；`downgrade()` 逆序 drop（versions → drafts），无数据依赖。dev/test 双库 `upgrade head → downgrade 8f21c4d7ab90 → upgrade head → downgrade base → upgrade head` 五步往返实测全 EXIT 0，head = `b7d3e9f24a15`。

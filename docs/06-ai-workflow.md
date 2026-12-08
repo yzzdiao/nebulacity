@@ -364,3 +364,40 @@ WorldLayout → 事务内批量 INSERT：
 4. **不伪装**。无搜索 Provider 就明说不注册；PDF/DOCX 无解析器返 501；跨模块 ID 不匹配报 `EXISTS:` / `PERSIST:` 并让整次提交失败。
 
 M5 接入点见 `M4.5-DELIVERY.md` §七。
+
+
+---
+
+## 13. M5.2 世界规划阶段（实现现状，实测为准）
+
+设计稿的 LAYOUT / MATERIALIZE 在 M5.1 落地为确定性布局，M5.2 在其前面补了「语义规划」一层：把 M4 图谱转成可审核的 Draft，确认后才交 M5.1 布局。
+
+### 13.1 设计七阶段 → 代码映射（更新）
+
+| 设计阶段 | 代码落点 | 状态 |
+|---|---|---|
+| PLAN / RELATE | `app/knowledge_graph/`（M4.4） | 已实现，九项校验 + 原子提交 |
+| CONFIRM | `POST /knowledge-graphs/drafts/{id}/commit` | 人工关卡 + `expected_revision` 乐观锁 |
+| **SEMANTIC PLAN** | `app/world_planning/`（M5.2） | 三阶段 AI 建议 + Python 结构校验 → 可审核 Draft |
+| LAYOUT | `app/world/layout.py`（M5.1） | 确定性布局：`stable_id` / `uniform` / `quantize` |
+| MATERIALIZE | `app/world/builder.py::assemble_blueprint` | confirm 时才调用，产出 `WorldBlueprint` |
+
+### 13.2 AI 与规则的分工（M5.2 的核心）
+
+| 谁 | 负责 |
+|---|---|
+| AI（三阶段，可降级） | 聚类建议、城区主题命名、楼内知识组织建议 |
+| Python（规则层） | 每节点唯一归属、domain 划界、ID 派生、六关系查表映射、十二项校验、持久化 |
+
+三条硬约束：
+1. **AI 拿不到坐标、稳定 ID 前缀、连接形态**——这些由规则层派生，模型给出也不采纳。
+2. **失败降级不阻断**：`_ask()` 失败返回 `None`，后续用规则兜底；M5.2 的产物是规划，建议可缺、结构不可缺（与 M4.2 五阶段失败立刻抛相反）。
+3. **不把 Mock 当真实 AI**：metadata 的 `aiParticipated` 如实标记；测试里 Mock 只在 `useAi=true` 的用例注入，其余 24 项是纯规则路径。
+
+### 13.3 Prompt 版本与留痕
+
+`PROMPT_VERSION="m5.2.v1"`，三段独立 system prompt（cluster / district / building，失败模式不同），token 上限 3200 / 1600 / 3200。每次外呼（成功或失败）都记 `PlanningStageTrace`：stage / ok / latency / retry / input/output tokens / prompt_chars / error_code / accepted / repaired。JSON Schema 由 `AIService._compose_system()` 自动贴入 system prompt，prompt 不手写字段说明。
+
+### 13.4 确认关卡
+
+`POST /world-planning/drafts/{id}/confirm` 先校验 `ValidationReport.valid`，无效直接 422 `E_VALIDATION`；通过后一次完成「生成蓝图 + 写版本 + 标 confirmed + 回填」，已 confirmed 幂等短路。`ValidationReport` 七字段齐全（valid / errors / warnings / coverage / duplicateAssignments / missingNodes / invalidRelations），**不采信模型自报 confidence**。

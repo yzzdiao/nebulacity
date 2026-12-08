@@ -560,3 +560,37 @@ X-Plan-Owner: <name>          ─┴→ resolve_identity(...) → OwnerIdentity(
 `ENVIRONMENT=production` + `AUTH_MODE=header` → 启动即 `RuntimeError`。
 
 `repository.py` 层的**每个查询都把 owner 放进 WHERE**，越权在数据访问层就被挡住，不靠 Service 记得过滤。
+
+
+---
+
+## 15. M5.2 规划层架构（实现现状，实测为准）
+
+### 15.1 分层与依赖方向（单向无环）
+
+```
+API      endpoints/world_planning.py（只 DTO + 异常翻译）
+         deps_world_planning.py（Annotated[T, Depends(f)] 注入）
+   ↓
+Service  world_planning/service.py::PlanningService（九步编排 + 状态机）
+   ↓
+Domain   context / prompts / clustering / districts / buildings / spatial / validator / assembler
+   ↓
+Persist  store.py（Protocol + 内存）/ repository.py（只 flush）/ pg_store.py（短事务）
+   ↓
+Model    app/models/world_planning.py（2 张表）
+```
+
+硬边界：`app/world_planning/*` 不 import 知识图谱的写接口；只读面经 `GraphVersionSource`（仅 `get_version` / `list_versions`）注入，类型层面保证「规划不写知识库」。AI Provider 不写库，`_ask()` 只返回建议对象。
+
+### 15.2 与 M5.1 的三处加法式接缝
+
+1. `SemanticPlan.room_plan`（`dict[str, list[str]]`，默认空）—— 规划层指定「哪栋楼收哪些成员节点」。
+2. `layout._split_by_room_plan()` —— 房间分配先按规划分组，再轮流填未规划者；三条防御保证不丢节点、不重复归属、不引用不存在的节点。
+3. `builder.assemble_blueprint(semantic_plan=...)` —— 可选参数，不传时 M5.1 行为逐字节不变。
+
+实测接缝后 `test_world.py` 25 项仍全绿；静态城市与 `SceneCanvas` / `BuildingInstance` / `InteriorScene` / `CameraRig` 均未触碰。
+
+### 15.3 持久化与幂等
+
+`world_plan_drafts` + `world_plan_versions` 双表快照（同 M4.5 计划草稿模式）；`owner` 为字符串非 FK；`UNIQUE(owner, slug)` + `UNIQUE(owner, idempotency_key)` 双保险；`revision` 乐观锁；每个 Store 方法短事务，不跨请求持锁。

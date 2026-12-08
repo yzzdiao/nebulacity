@@ -162,6 +162,11 @@ class SemanticPlan:
     members: dict[str, list[str]] = field(default_factory=dict)
     #: domain_id → 无任何关系边的孤立 node refs（→ 区级广场）
     orphans: dict[str, list[str]] = field(default_factory=dict)
+    #: M5.2 接缝：hub node ref → 该建筑内部应收的成员 node refs（有序）。
+    #: 空字典 = 保持 M5.1 的轮流分配，行为逐字节不变。AI 规划过的楼内组织
+    #: 通过它落地；没有条目的建筑仍走轮流分配，所以「AI 只规划了一部分」
+    #: 不会让其余建筑的房间凭空消失。
+    room_plan: dict[str, list[str]] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
     def node(self, ref: str) -> NodeView | None:
