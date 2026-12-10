@@ -7,7 +7,7 @@
 [![Three.js](https://img.shields.io/badge/Three.js-r169-000000?logo=three.js&logoColor=white)](apps/web)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.136-009688?logo=fastapi&logoColor=white)](backend)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](backend)
-[![Tests](https://img.shields.io/badge/tests-251%20passing-2ea043)](backend/app/tests)
+[![Tests](https://img.shields.io/badge/tests-283%20backend%20%C2%B7%2040%20frontend-2ea043)](backend/app/tests)
 
 NebulaCity 是一个**空间记忆学习平台**。传统知识库把内容堆成列表，NebulaCity 把它摊成城市：每个城区是一个知识域，每栋建筑是一个知识主题，点击建筑进入内部房间阅读、作答、留下学习记录。核心假设很朴素——**空间位置是人类最古老的记忆编码方式**，把抽象知识挂到具体方位、建筑形态和路径依赖上，比线性列表更容易被回忆。
 
@@ -21,6 +21,7 @@ NebulaCity 是一个**空间记忆学习平台**。传统知识库把内容堆�
 
 - [AI 能力层](#ai-能力层)
   - [M4 代码总览](#m4-代码总览)
+  - [M5.3–M5.5 代码总结](M5.3-M5.5-CODE-SUMMARY.md)
   - [四条贯穿全层的硬约束](#四条贯穿全层的硬约束)
 - [核心设计决策](#核心设计决策)
 - [系统架构](#系统架构)
@@ -60,7 +61,7 @@ Discovery 默认不注册任何 Provider——没有真实搜索 Key 时只跑 M
 
 ### M4 代码总览
 
-五个阶段合计 **62 个 Python 文件 / 10,621 行**，加 **152 项测试**（全项目 251 项）。M5.1 再加 13 个生产文件（`app/world/` 10 + `models/world.py` + `deps_world.py` + `endpoints/worlds.py`）/ 3,799 行，加迁移 191 行与测试 498 行合计 4,488 行、25 项测试。M5.2 再加 15 个生产文件（`app/world_planning/` 15，含 `service.py` 925 行）/ 5,676 行，加 `models/world_planning.py`（148 行）、两个 API 装配文件（92 + 301 行）、迁移 164 行与测试 541 行合计 6,922 行、25 项测试。
+五个阶段合计 **62 个 Python 文件 / 10,621 行**，加 **152 项测试**（全项目 283 项）。M5.1 再加 13 个生产文件（`app/world/` 10 + `models/world.py` + `deps_world.py` + `endpoints/worlds.py`）/ 3,799 行，加迁移 191 行与测试 498 行合计 4,488 行、25 项测试。M5.2 再加 15 个生产文件（`app/world_planning/` 15，含 `service.py` 925 行）/ 5,676 行，加 `models/world_planning.py`（148 行）、两个 API 装配文件（92 + 301 行）、迁移 164 行与测试 541 行合计 6,922 行、25 项测试。M5.3 再加 16 个生产文件（`app/layout/` 16）/ 3,192 行，加 `models/layout.py`（128 行）、两个 API 装配文件（76 + 248 行）、迁移 209 行与测试 841 行合计 4,694 行、32 项测试。
 
 | 阶段 | 目录 | 文件 / 行数 | 测试 | 核心文件 |
 |---|---|---|---|---|
@@ -71,8 +72,23 @@ Discovery 默认不注册任何 Provider——没有真实搜索 Key 时只跑 M
 | M4.5 | `*/pg_store.py` · `*/repository.py` · `core/security.py` · `deps_owner.py` | 8 / 2,097 | 15 | `knowledge_plans/pg_store.py` 432 · `acquisition/repository.py` 426 · `acquisition/pg_store.py` 371 · `core/security.py` 262 |
 | M5.1 | `app/world/` | 10 / 3,407 | 25 | `schemas.py` 706 · `layout.py` 546 · `mapping.py` 516 · `store.py` 395 · `service.py` 391 |
 | M5.2 | `app/world_planning/` | 15 / 5,676 | 25 | `service.py` 925 · `schemas.py` 689 · `buildings.py` 495 · `store.py` 458 · `validator.py` 445 |
+| M5.3 | `app/layout/` | 16 / 3,192 | 32 | `schemas.py` 461 · `collision.py` 346 · `store.py` 324 · `service.py` 312 · `pg_store.py` 269 · `engine.py` 243 |
 
-M5.1 另加前端两个契约文件（`apps/web/src/types/blueprint.ts` 422 行、`data/blueprintAdapter.ts` 246 行）、迁移 `8f21c4d7ab90`（191 行）、`models/world.py`（181 行）。M5.2 另加迁移 `b7d3e9f24a15`（164 行）、`models/world_planning.py`（148 行）与 API 两个装配文件，完全复用 M5.1 的 `WorldBlueprint` schema。**前端 3D 引擎一行未改。**
+M5.1 另加前端两个契约文件（`apps/web/src/types/blueprint.ts` 422 行、`data/blueprintAdapter.ts` 246 行）、迁移 `8f21c4d7ab90`（191 行）、`models/world.py`（181 行）。M5.2 另加迁移 `b7d3e9f24a15`（164 行）、`models/world_planning.py`（148 行）与 API 两个装配文件，完全复用 M5.1 的 `WorldBlueprint` schema。M5.3 另加迁移 `c4a91e2f7b08`（209 行）、`models/layout.py`（128 行）与 API 两个装配文件，复用 M5.2 的 `PlanningDraftContent` 与 `world.mapping` 的关系映射表。**M5.3 之前前端 3D 引擎一行未改（连续两个阶段）。**
+
+**M5.4 是第一次动前端**——但它动的不是引擎，是**在引擎旁边加一层装配层**：`apps/web/src/scene/`（9 个模块，1,876 行）把 M5.3 的 `SpatialLayoutResult` 转成与渲染器无关的 `RenderSceneData`，`engine/scene/`（3 个组件，437 行）再把它接到既有 `SceneCanvas`；旧静态城市路径逐字保留（`dataSource` 默认 `'static-city'`，不传参数时行为与 M5.3 交付时完全一致）。测试另计 982 行（`scene/__tests__/` 2 文件）。
+
+| 模块（M5.4） | 文件 | 行数 | 职责 |
+|---|---|---|---|
+| A 资产注册表 | `scene/assetRegistry.ts` | 193 | 八类资产 × 13 项元数据；程序化资产 `uri: null` 也有稳定 `assetId` |
+| B 资产选择器 | `scene/assetSelector.ts` | 162 | 类型映射 → 尺寸/标签/版本打分 → 程序化兜底，**缺模型不阻塞整城** |
+| C 场景装配 | `scene/assembly.ts` | 443 | 布局 → `RenderSceneData`；Static/Dynamic/Interactive 三层；`diffScene` / `assemblePartial` |
+| D 对象注册表 | `scene/objectRegistry.ts` | 191 | `building:sb-x` 业务 ID，**禁用 three.js UUID 当主键** |
+| E 主题与光照 | `scene/materialTheme.ts` | 203 | 五主题；只改四个 glow 槽位，不重建材质（避免 shader 重编译） |
+| F R3F 适配 | `scene/adapter.ts` + `engine/scene/*` | 141 + 437 | `API DTO → RenderSceneData → 组件 → Mesh`；Mesh 不发请求 |
+| G 异步加载 | `scene/assetLoader.ts` | 286 | 缓存 / 超时 / 重试 / 失败 fallback / `disposeAll`；单资产失败不崩全城 |
+| H 性能与 LOD | `scene/perfStats.ts` + `scene/lod.ts` | 169 + 88 | 三档 LOD + 视野粗筛 + 指标记录；**DPR 仍只由 PerfGovernor 管** |
+| I 版本与增量 | `scene/assembly.ts` 的 `SceneVersion`/`diffScene` | — | 六段指纹；未变对象原样复用，相机不被重置 |
 
 配套的 API 层与模型：`api/v1/endpoints/` 四个端点文件（ai 104 / knowledge_plans 303 / acquisition 125 / knowledge_graph 131 行）、四个 `deps_*.py` 装配文件（60–73 行）、`models/acquisition.py` 142 行 + `models/knowledge_graph.py` 192 行。
 
@@ -138,7 +154,7 @@ M4.1 是底座，不在这条流水线上：它提供 `AIService.generate(schema
                             │ HTTP · JSON · camelCase
                             │ 统一信封 {code,message,data}
 ┌───────────────────────────▼──────────────────────────────────┐
-│  API — FastAPI · /api/v1 · 56 路由（9 世界 + 30 AI + 8 世界生成 + 9 世界规划）· OpenAPI │
+│  API — FastAPI · /api/v1 · 65 路由（9 世界 + 30 AI + 8 世gen + 9 规划 + 9 布局）· OpenAPI │
 │  Controller 只做参数接收 + Service 调用 + 响应包装              │
 └───────────────────────────┬──────────────────────────────────┘
                             │ 依赖注入（条件装配）
@@ -212,9 +228,9 @@ users ─┬─< cities ─< districts ─┬─< buildings ─< building_knowle
 1. **`building_knowledge` 是关联的唯一真源**。早期版本把 `knowledge_node_ids` 双写进 `buildings.visual_config`，两处一旦不同步就静默错乱；现在 `visual_config` 只管视觉，关联只读关联表。
 2. **FK 分流**：视觉侧（城市→城区→建筑、知识→记录）用 CASCADE，删掉就干净消失；内容侧（建筑→知识关联）用 RESTRICT，删知识前必须先解绑，避免悄悄丢内容。
 3. **`order_index` 保序**：一个建筑关联多个知识点时的阅读顺序是产品语义，不能靠插入顺序碰运气。
-### AI 能力层新增表（M4.3 / M4.4 / M4.5，共 11 张）
+### AI 能力层新增表（M4.3 – M5.5，共 22 张）
 
-M4.1 无表。M4.3 加 3 张、M4.4 加 6 张、M4.5 加 2 张、M5.1 加 3 张、M5.2 加 2 张，合计 25 张：
+M4.1 无表。M4.3 加 3 张、M4.4 加 6 张、M4.5 加 2 张、M5.1 加 3 张、M5.2 加 2 张、M5.3 加 2 张、M5.5 加 4 张，加上 M3.2 的 9 张合计 31 张：
 
 | 阶段 | 表 | 职责 |
 |---|---|---|
@@ -234,6 +250,14 @@ M4.1 无表。M4.3 加 3 张、M4.4 加 6 张、M4.5 加 2 张、M5.1 加 3 张�
 | M5.1 | world_objects | 空间对象投影（(world_id, stable_id) 唯一，first/last/removedInVersion 三态；graph_node_id FK **SET NULL**） |
 | M5.2 | world_plan_drafts | 世界规划草稿（(owner, slug) 幂等；(owner, idempotencyKey) 唯一；status 五态 + revision 乐观锁 + validation/metadata/generationConfig JSONB） |
 | M5.2 | world_plan_versions | 规划版本快照（draft_id FK CASCADE；(draft_id, version) 唯一；每次 save/confirm/reject 落一份不可变快照） |
+| M5.3 | layout_runs | 布局运行（(owner, slug) 幂等；(owner, idempotency_key) 唯一；status 四态 + latestVersion 乐观锁 + config/quality/layout JSONB） |
+| M5.3 | layout_results | 布局版本结果（(run_id, version) 唯一；layout + validation + quality + checksum 各一份不可变快照） |
+| M5.5 | learning_progress | 学习进度（(owner, node_ref) 唯一；masteryScore 0–1 / confidence 0–1 / correct+incorrect ≤ attemptCount 三重 CHECK；status 三态） |
+| M5.5 | memory_cues | 空间记忆线索（(owner, node_ref) 唯一；revision 单调递增；source 只认 ai / user；confirmed 由用户置位） |
+| M5.5 | recall_questions | 主动回忆题目（question_id 唯一；(owner, node_ref, question_type, seq) 唯一；question_type 七值 CHECK；difficulty 1–5） |
+| M5.5 | recall_attempts | 答题记录（attempt_id 全局唯一；(owner, attempt_id) 唯一做幂等；grading_status 三态；evaluation / review_snapshot JSONB） |
+
+M5.5 刻意选择：**新建 `learning_progress` 而不复用 M3.2 的 `learning_records`**。后者的 `user_id` 是 `users.id` 的 FK UUID，而 M4 之后全项目统一走 owner 字符串（`X-Plan-Owner` / JWT sub），两套体系不通；强行插会 FK 违反，放宽又会破坏 M3 已定的约束语义。代价是同一语义存在两张表，`learning_records` 保持只读派生（`derive_learning_records()` 恒返回 `not-started`），真源只有 `learning_progress`。
 
 刻意选择：**不改 knowledge_relations**。它的 kind CHECK 只有 prerequisite / related / extends 三值，而 M4.4 需要六类语义关系；改约束会破坏已上线的世界数据，所以新建 graph_relations 独立承载，并在 builder.map_relation() 里做三值→六值的显式映射（prerequisite→prerequisite、
 related→related_to、extends→implements）。
@@ -292,6 +316,25 @@ AI 能力层端点（M4.1–M4.4）：
 | POST | `/knowledge-graphs/drafts/{id}/commit` | 原子提交：写版本/节点/关系/绑定/冲突 |
 | GET | `/knowledge-graphs/{graph_id}/versions` | 版本列表（递增 `versionNo`） |
 | GET | `/knowledge-graphs/{graph_id}/versions/{id}` | 版本快照（完整节点/关系/绑定） |
+
+M5.5 学习闭环端点（12 条，全部带 `X-Plan-Owner` 或 JWT 做 owner 隔离）：
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/learning/space?layoutId=` | 三层空间地图（城区/建筑/房间）+ 每单元进度 + 统计；房间来自 M5.2 草稿 `roomGroups` |
+| GET | `/learning/dashboard?layoutId=` | 仪表盘：统计 + 薄弱节点 + 待复习 + 近期掌握 |
+| GET | `/learning/progress` | 进度列表（`dueOnly` / `limit` ≤500 / `offset`） |
+| GET | `/learning/progress/{node_ref}` | 单节点进度；**未学过返回零值快照，不返 404** |
+| GET | `/learning/cues/{node_ref}` | 记忆线索；无则 `data: null` |
+| POST | `/learning/cues/{node_ref}` | 生成线索（`regenerate` / `hint`）；AI 失败落本地兜底并回 `fallbackReason` |
+| PATCH | `/learning/cues/{node_ref}` | 编辑线索（PATCH 语义：只改传了的字段，revision 单调 +1，source 变 `user`） |
+| GET | `/learning/questions/{node_ref}?includeAnswer=` | 题目列表；`includeAnswer=false` 时清空参考答案与正确选项 |
+| POST | `/learning/questions/{node_ref}?layoutId=` | 出题（`questionTypes` 七选 / `perType` 1–3 / `regenerate` / `difficulty` 1–5） |
+| POST | `/learning/attempts?layoutId=` | 交卷评分（`attemptId` 幂等键；重复提交原样重放，不调模型、不改掌握度） |
+| GET | `/learning/attempts?nodeRef=&limit=` | 答题历史 |
+| GET | `/learning/review-queue?layoutId=&limit=` | 复习队列（按 priority 降序，含 risk / daysUntil / reasons） |
+
+评分边界：**模型只对 rubric 的每个维度给 `met` / `partial` / `missed` 与证据摘录，总分由后端 `rubric.evaluate()` 按模板权重算**；`mustHit` 维度未命中时总分封顶 0.4。模型不可用或输出校验失败时走 `local_grading()` 按关键点词面匹配兜底，可复现、可申诉，不产生「随机掌握度」。
 
 `/world` 存在的原因很直接：首屏需要城市、建筑、知识、关系四份数据，拆成四个请求会让三维场景起势变成瀑布流，还会出现「楼在但知识没到」的半渲染态。
 
@@ -409,19 +452,34 @@ cd backend
 # 必须用项目内 venv，禁止系统 Python
 .\.venv\Scripts\Activate.ps1
 $env:PYTHONPATH="."
-python -m pytest -q                              # 251 项全量
+python -m pytest -q                              # 315 项全量
 python -m pytest -q app/tests/test_persistence.py # 15 项 M4.5 PG 持久化与契约
 python -m pytest -q app/tests/test_world.py       # 25 项 M5.1 蓝图映射/布局/增量/API
 python -m pytest -q app/tests/test_world_planning.py # 25 项 M5.2 聚类/城区/楼/关系/校验/AI/Draft/API
+python -m pytest -q app/tests/test_layout.py      # 21 项 M5.3 坐标/城区/建筑/碰撞/道路/质量/增量/性能
+python -m pytest -q app/tests/test_layout_persistence.py # 11 项 M5.3 持久化/版本/幂等/隔离/API
+python -m pytest -q app/tests/test_learning.py      # 32 项 M5.5 学习闭环（导航/映射/线索/题目/评分/掌握度/复习/幂等/隔离）
 python -m pytest -q app/tests/test_knowledge_graph.py # 24 项：图谱/校验/提交/版本/API/PG
 python -m pytest -q app/tests/test_acquisition.py # 26 项：获取/证据/任务/API/Migration
 python -m pytest -q app/tests/test_m331.py        # 7 项 PG 集成
 python -m compileall -q app                       # 语法闸门
 ```
 
-- **251 项全绿**（M4.1 的 56 项 AI + M4.2 的 31 项知识计划 + M4.3 的 26 项获取 + M4.4 的 24 项图谱 + M4.5 的 15 项持久化 + M5.1 的 25 项世界蓝图 + M5.2 的 25 项世界规划 = 202 项能力层，余下 49 项为世界 API / 分层 / 错误码 / PG 集成）：路由、信封、错误码、分层依赖、Mock/PG 仓储、重试退避、状态机、SSRF/文件/Chunking/Evidence/Grounding、图谱九项校验/提交原子性/版本快照、**跨进程持久化 / 15 步业务闭环含重启 / 证据绑定六项校验 / 无悬空外键 / owner 三层隔离 / 迁移约束真实存在**。
+- **315 项全绿**（M4.1 的 56 项 AI + M4.2 的 31 项知识计划 + M4.3 的 26 项获取 + M4.4 的 24 项图谱 + M4.5 的 15 项持久化 + M5.1 的 25 项世界蓝图 + M5.2 的 25 项世界规划 + M5.3 的 32 项程序化布局 + M5.5 的 32 项学习闭环 = 266 项能力层，余下 49 项为世界 API / 分层 / 错误码 / PG 集成）：路由、信封、错误码、分层依赖、Mock/PG 仓储、重试退避、状态机、SSRF/文件/Chunking/Evidence/Grounding、图谱九项校验/提交原子性/版本快照、**跨进程持久化 / 15 步业务闭环含重启 / 证据绑定六项校验 / 无悬空外键 / owner 三层隔离 / 迁移约束真实存在**。
 - 集成测试用 `skipif` 探活，PG 不在时自动跳过而不是红一片——**看到 skipped 非零必须查因**，多半是 venv 缺依赖。
-- Alembic head 现为 `b7d3e9f24a15`（`4e5b9c2fd496` → `89e3d6a33d62` 加 3 张获取表 → `5e92ef3279b1` 加 6 张图谱表 → `851bc18ac3d9` 加 2 张计划表 + `learning_sources` 13 列 + `acquisition_jobs.groundings` → `8f21c4d7ab90` 加 3 张世界表 → `b7d3e9f24a15` 加 2 张世界规划表），dev/test 双库 `upgrade head` → `downgrade 8f21c4d7ab90` → `upgrade head` → `downgrade base` → `upgrade head` 五步往返实测通过。
+
+前端（M5.4 起有测试基础设施：vitest + jsdom）：
+
+```bash
+cd apps/web
+npx vitest run        # 56 项：28 装配层 + 12 接线/兼容/主题 + 16 学习闭环
+npx tsc --noEmit      # 类型闸门（strict + noUnusedLocals）
+npx vite build        # 生产构建
+```
+
+- **56 项全绿**（`scene/__tests__/scene.test.ts` 28 + `scene/__tests__/scene.wiring.test.ts` 12 + `ui/learning/__tests__/learning.test.ts` 16）：资产注册表/选择器/兜底/装配/契约/业务 ID/对象注册表/主题/增量/加载缓存/资源释放/LOD/加载失败/旧 33 建筑兼容/相机聚焦。
+- `vite build` 产物 `index-*.js` 约 1.26 MB（gzip 389 kB），构建警告「chunk > 500 kB」是 three.js 固有体积，不是本轮引入。
+- Alembic head 现为 `d9f2a71c3e60`（`4e5b9c2fd496` → `89e3d6a33d62` 加 3 张获取表 → `5e92ef3279b1` 加 6 张图谱表 → `851bc18ac3d9` 加 2 张计划表 + `learning_sources` 13 列 + `acquisition_jobs.groundings` → `8f21c4d7ab90` 加 3 张世界表 → `b7d3e9f24a15` 加 2 张世界规划表 → `c4a91e2f7b08` 加 2 张布局表 → `d9f2a71c3e60` 加 4 张学习表），dev/test 双库 `upgrade head` → `downgrade 8f21c4d7ab90` → `upgrade head` → `downgrade base` → `upgrade head` 五步往返实测通过。
 
 前端闸门：
 
@@ -450,7 +508,11 @@ NebulaCity/
 │  │  ├─ state/                 CityDataProvider（服务端状态机）
 │  │  ├─ data/                  DTO→场景适配、运行时城区注册表、Mock 种子
 │  │  ├─ engine/                R3F 场景：canvas / 建筑原型 / 道路 / 环境 / 性能
+│  │  │  └─ scene/              M5.4：装配层接线组件（AssembledCity / buildingSpec / ScenePerfBridge）
+│  │  ├─ scene/                 M5.4：布局→渲染数据装配（资产/选择/注册表/主题/装配/加载/LOD/指标）
 │  │  ├─ ui/                    UI 层：品牌头 / 城区面板 / Inspector / 图例 / HUD
+│  │  │  └─ learning/            M5.5：学习闭环六个面板 + 共享视觉件（五态语义）
+│  │  ├─ navigation/             M5.5：导航状态机（纯函数 reducer + useSyncExternalStore 旁路）
 │  │  └─ types/                 契约类型
 │  └─ .shots/                   验收脚本与截图
 ├─ backend/                     后端
@@ -465,11 +527,13 @@ NebulaCity/
 │  │  ├─ repositories/          仓储接口 + Mock 实现 + PG 实现
 │  │  ├─ world/                  M5.1：语义映射 / 确定性布局 / 蓝图组装 / 三态增量 / PG 仓储
 │  │  ├─ world_planning/        M5.2：AI 三阶段语义建议 / 规则修复 / 十二项校验 / Draft 状态机
-│  │  ├─ models/                25 张表 ORM（9 基础 + 3 获取 + 6 图谱 + 2 计划 + 3 世界 + 2 世界规划）
+│  │  ├─ layout/                M5.3：城区/建筑落位 / AABB+OBB 碰撞 / A* 物理路径 / 质量指标 / 增量 diff
+│  │  ├─ learning/              M5.5：空间单元派生 / 评分 rubric / 掌握度 / SM-2 复习 / 线索与题目 / 编排服务
+│  │  ├─ models/                31 张表 ORM（9 基础 + 3 获取 + 6 图谱 + 2 计划 + 3 世界 + 2 世界规划 + 2 布局 + 4 学习）
 │  │  ├─ schemas/               Pydantic 契约（camelCase 输出）
 │  │  ├─ core/                  配置 / 会话 / UnitOfWork / 错误处理 / security.py（HS256 验签）
 │  │  ├─ data/                  幂等种子
-│  │  └─ tests/                 单元 + API + 集成测试（251 项）
+│  │  └─ tests/                 单元 + API + 集成测试（315 项）
 │  ├─ alembic/                  迁移（真实 upgrade / downgrade）
 │  └─ scripts/                  种子、冒烟、联调取证
 ├─ docs/                        架构、UI/UX、3D 规范、数据库、API、AI 工作流、排期、验收
@@ -507,13 +571,16 @@ NebulaCity/
 6. **前端单 bundle 1.2 MB**（gzip 370 kB），未做代码分割与按需加载。
 7. **无 pgvector / RAG**。数据库选型已就位，向量检索与 AI 出题未实现。
 8. **`metadata` 与 ORM 保留字冲突**。Python 侧属性叫 `metadata_json`、DB 列名是 `metadata`，写新模型时别照抄属性名。
-9. **M4.5 起 Plan / Job / 来源 / Chunk / 证据 / 图谱全部落 PG，M5.1 起世界蓝图、M5.2 起规划草稿亦落 PG**（25 张表），重启可读。`REPOSITORY_BACKEND=mock` 时仍走三个进程内 Store（`PlanDraftStore` / `InMemoryAcquisitionStore` / `InMemoryGraphStore`），**仅供单测与无 PG 的 API 联调**，不是生产路径。
+9. **M4.5 起 Plan / Job / 来源 / Chunk / 证据 / 图谱全部落 PG，M5.1 起世界蓝图、M5.2 起规划草稿、M5.3 起空间布局亦落 PG**（27 张表），重启可读。`REPOSITORY_BACKEND=mock` 时仍走三个进程内 Store（`PlanDraftStore` / `InMemoryAcquisitionStore` / `InMemoryGraphStore`），**仅供单测与无 PG 的 API 联调**，不是生产路径。
 10. **无真实搜索 Provider**。M4.3 Discovery 默认不注册任何 Provider，只跑 Mock 候选与手动 URL；要接真实搜索需实现 `SourceDiscoveryProvider` 并显式注册。
 11. **PDF / DOCX 解析返回 501**。当前只实装 TXT / Markdown，PDF/DOCX 有明确接口但无解析器；不会拿假解析器硬读。
 12. **获取引擎抓取是同步阻塞**，通过 `asyncio.to_thread` 放下线程池；未做并发度限制与队列持久化。
 13. **证据绑定不再静默跳过**。`graph_evidence_bindings.evidence_id` 是指向 `knowledge_evidence` 的 UUID FK，而 M4.3 对外的证据 ID 是 slug（如 `evd-00000001`）。M4.5 的 resolver 两种都接受（先按 slug、再按 UUID 查），并按 `REF` / `EXISTS` / `PERSIST` / `OWNER` / `JOB` / `CHUNK` 六项依次校验：必要证据（`isRequired` 默认 true）任何一项不过 → 整次 commit 422 `EVIDENCE_BINDING`，一个字节都不写；只有显式标 `isRequired: false` 的可选证据才降级，并出现在 `bindingReport` 里。**旧的 `skippedBindings` 静默丢弃行为已废弃**。
 14. **合并建议只做建议**。`merge_suggestions` 的 `same_entity` / `homonym` / `highly_related_not_mergeable` 三类都由规则或 LLM 产出，服务端**不会自动合并节点**——合并必须人工在 PATCH 里显式改 `nodes`，避免模型把两个不同概念合成一个。
 15. **`contrasts_with` / `related_to` 允许成环**。只有 `prerequisite` / `contains` / `depends_on` 进 DAG 拓扑校验；语义类关系成环是合法的知识结构，强行无环会把真实图谱判成非法。
+16. **M5.4 的资产全为程序化占位**。`scene/assetRegistry.ts` 的 15 条资产 `uri` 全为 `null`，几何仍由 `engine/geometries.ts` 的 8 个基本体拼出来——**没有真实 GLB 文件**。加载器（`assetLoader.ts`）的缓存/超时/重试/释放/失败 fallback 是完整的，只是当前没有外部文件可加载，测试用 mock loader 覆盖。
+17. **装配层与 M2 城区的 ID 空间不通**。M5.3 的 `sd-xxx` / `sb-xxx` 不是 M2 的 `DistrictId` 联合类型。装配模式下城区着色靠 `renderParams.accent`，`BuildingSpec.districtId` 统一填占位值 `'core'`，`knowledgeNodeIds` 只在 `traceIndex` 命中真实 node ref 时才给——**不假装两套 ID 能互相映射**，两套数据源也不混用。
+18. **M5.4 默认仍是静态城市**。`dataSource` 默认 `'static-city'`；要看装配结果需显式给 `?layout=lay-xxxxxxxxxxxx` 或 `VITE_LAYOUT_ID`。装配失败自动回退静态城市，不会白屏。
 
 ---
 
@@ -522,8 +589,11 @@ NebulaCity/
 - ~~**M4.5**：Plan / Job / 证据 / 图谱全落 PG，统一三套 ID 与跨模块契约~~ ✅ 已完成
 - ~~**M5.1**：Spatial Domain Model & World Blueprint —— 图谱 → 确定性布局 → 可复现可校验的世界设计图~~ ✅ 已完成
 - ~~**M5.2**：World Generation Planner —— AI 语义建议 + Python 结构校验 → 可审核 Draft → 确认后产蓝图~~ ✅ 已完成
-- **M5.3**：Procedural Layout Engine —— 蓝图接到 SceneCanvas（连接层按 kind 渲染、房间吃 SpatialRoom/MemoryAnchor、diff 局部重绘、stale 提示）；后续补真实搜索 Provider、JWT 签发端点与用户表
-- **M6**：pgvector 语义检索 + 复习排程（SM-2）+ 训练结算
+- ~~**M5.3**~~：Procedural Layout Engine —— 已完成 ✅（城区/建筑落位、AABB+OBB 碰撞、A\* 物理路径、八项质量指标、增量 diff、2 表 + 9 端点 + 32 项测试）
+- ~~**M5.4**~~：3D Asset & Scene Assembly —— 已完成 ✅（九模块装配层、五主题、三档 LOD、资产加载器、对象注册表、六段版本指纹、40 项前端测试）
+- ~~**M5.5**~~：Spatial Learning Interaction Engine —— 已完成 ✅（八模块学习闭环、四表、12 端点、五态视觉、SM-2 变体复习排程、315 后端 + 56 前端测试）
+- **M5.6**：World Evolution Engine —— 世界随学习进度演化（不提前实现）
+- **M6**：pgvector 语义检索 + 真实搜索 Provider + JWT 签发端点与用户表
 - **M7**：代码分割、按需加载城区、世界重建 diff
 
 ---

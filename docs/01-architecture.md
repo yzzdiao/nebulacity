@@ -594,3 +594,156 @@ Model    app/models/world_planning.py（2 张表）
 ### 15.3 持久化与幂等
 
 `world_plan_drafts` + `world_plan_versions` 双表快照（同 M4.5 计划草稿模式）；`owner` 为字符串非 FK；`UNIQUE(owner, slug)` + `UNIQUE(owner, idempotency_key)` 双保险；`revision` 乐观锁；每个 Store 方法短事务，不跨请求持锁。
+
+---
+
+## 16. M5.4 前端装配层架构（实现现状，实测为准）
+
+### 16.1 四层职责（单向，每层只认识下一层）
+
+```
+API      api/layouts.ts（只 HTTP + 错误解析）
+   ↓ 原始 JSON
+Adapter  scene/adapter.ts（JSON → 领域形状；不碰 three）
+   ↓ SpatialLayoutResult
+Assembly scene/assembly.ts（领域 → RenderSceneData；不 import three）
+   ↓ RenderSceneData
+Render   engine/scene/AssembledCity.tsx + engine/SceneCanvas.tsx（→ 组件 → Mesh）
+```
+
+**为什么 Adapter 与 Assembly 拆成两层**：Adapter 处理「后端的 JSON 长什么样」，Assembly 处理「场景该怎么组织」。M5.1 的 `blueprintAdapter.ts` 就是因为两者耦合，改渲染需求要动 DTO 解析。M5.4 分开后，`layers`/`diff`/`themeSignature` 这些装配概念不会渗进 DTO 层。
+
+**为什么不 import three**：装配是纯数据变换，40 项测试在 Node/jsdom 下跑，不启 WebGL。若 `assembly.ts` 依赖 three，"数据对不对"就无法脱离浏览器验证。
+
+### 16.2 九模块与文件映射
+
+| 模块 | 文件 | 关键约束 |
+|---|---|---|
+| A Asset Registry | `scene/assetRegistry.ts` | 程序化资产 `uri: null`；重复 `assetId` 抛错 |
+| B Asset Selector | `scene/assetSelector.ts` | 评分 0.65 尺寸 + 0.30 标签 + 0.05 版本；`minScore=0.45`；兜底链两级 |
+| C Scene Assembly | `scene/assembly.ts` | 七步；`themeOverride` 优先于资产材质；布局 warning 一条不吞 |
+| D Scene Object Registry | `scene/objectRegistry.ts` | `sceneObjectId = ${entityType}:${entityId}`；**无 three UUID** |
+| E Material & Lighting | `scene/materialTheme.ts` | 五主题；只改 4 个 glow 槽位；`applyThemeToPool` 就地改不 new |
+| F R3F Adapter | `scene/adapter.ts` + `engine/scene/*` | Mesh 不发 HTTP；`useFrame` 不 setState |
+| G Async Asset Loading | `scene/assetLoader.ts` | 缓存/超时(8s)/重试(2次)/fallback/`disposeAll`；URI 白名单 |
+| H Performance & LOD | `scene/perfStats.ts` + `scene/lod.ts` + `engine/scene/ScenePerfBridge.tsx` | **DPR 只由 `PerfGovernor` 管**；`ScenePerfBridge` 只读 `gl.info.render` 与 `delta` |
+| I Versioning & Incremental | `scene/assembly.ts`（`SceneVersion` / `diffScene` / `assemblePartial`） | 六段指纹；`objectFingerprint` 不含 `renderState`/`visible` |
+
+### 16.3 状态流与回退
+
+```
+App.tsx  readLayoutId()（?layout= > VITE_LAYOUT_ID > null）
+   ↓ layoutId 非空才 enabled
+useAssembledScene  idle → loading → ready | error
+   ↓ 契约前置：isCompatibleLayout（主版本）+ hasUsableCoordinateContract（axisUp='y' & groundPlane='xz'）
+   ↓ setLayout({ ...detail.layout, layoutId: detail.summary.layoutId })   ← 几何哈希换 store slug
+assembleScene → RenderSceneData
+   ↓
+SceneCanvas  dataSource === 'assembled-layout' ? <AssembledCity/> : 静态城市分支
+   ↓ status === 'error'
+App 自动 setDataSource('static-city')（不白屏）
+```
+
+**竞态防护**：`useAssembledScene` 用 `seqRef` + `AbortController`，迟到的旧响应直接丢弃（同 `CityDataContext.loadBuildingDetail` 的模式）。
+
+### 16.4 三条硬边界（写进 `MODULE_DEPENDENCIES.md`）
+
+- `scene/*` **不 import three**；一切 three.js 调用关在 `engine/` 里。
+- `assembly.ts` 是**唯一**把 `SpatialLayoutResult` 转成 `RenderSceneData` 的地方。
+- `engine/scene/*` 不发 HTTP、`useFrame` 不 `setState`；数据只从 props 来，交互只往回调走。
+
+### 16.5 旧路径兼容
+
+`SceneCanvas` 新增 4 个 props 全可选（`dataSource` / `assembledScene` / `onSelectBusinessId` / `onSceneReport`），`BuildingInstance` 新增 2 个全可选（`businessId` / `businessDistrictId`）。不传时走原有分支，`userData` 条件展开保证与 M2 逐字相同。`CameraRig` / `InteriorScene` / `DeepSpace` / `CityProps` / `RoadNetwork` / `PerfGovernor` **一行未改**。
+
+---
+
+## 17. M5.5 学习闭环架构（实现现状，实测为准）
+
+### 17.1 后端分层（单向，纯函数与 IO 严格分开）
+
+```
+api/v1/endpoints/learning.py   只做 HTTP：路径参数、Query 校验、异常翻译
+   ↓
+api/v1/deps_learning.py        owner / store / service 装配（PG 与内存双实现切换）
+   ↓
+learning/service.py            编排：取数、校验、幂等、事务边界、DTO 组装（1,129 行）
+   ↓
+learning/{space,mastery,scheduler,rubric,prompts}.py   纯函数：无 IO、无 store、无 AI
+learning/{store,repository,pg_store}.py                持久化：协议 + 两实现
+   ↓
+layout/store.py（只读 run.layout）+ world_planning/store.py（只读草稿 room_groups）
+ai/services/ai_service.py（只读，不写库）
+```
+
+**为什么四个算法模块必须无 IO**：掌握度、复习调度、评分权重、空间派生这四件事是产品语义的核心，必须能被穷举单测。它们一旦 import 了 store 或 AI，「算得对不对」就变成「跑起来才知道」。当前 `mastery.py`(198 行) / `scheduler.py`(292 行) / `rubric.py`(166 行) / `space.py`(239 行) 全部只依赖标准库与 `schemas.py` 的常量。
+
+### 17.2 八模块与文件映射
+
+| 模块 | 文件 | 关键约束 |
+|---|---|---|
+| A Spatial Navigation | `apps/web/src/navigation/navigationState.ts`(253) + `navigationStore.ts` + `useNavigation.ts` | 纯函数 reducer；五级层级；`camera-settled` 序号不匹配即丢弃（可中断）；只在四个引用变化时广播 |
+| B Knowledge Space Interaction | `backend/app/learning/space.py`(239) | 城区→建筑→房间三层；`unit_id` 去重保留 `node_refs` 更多者；建筑 `node_ref` 用 `source_node_ref`（不是 `building_id`，草稿重排会变） |
+| C Spatial Memory Encoding | `learning/prompts.py`(374) + `service.py::generate_cue/update_cue` | 五字段结构化校验；失败保留原内容并回 `fallbackReason`；`provider/model` 仅在 `ai_participated` 时写入 |
+| D Active Recall Engine | `learning/rubric.py`(166) + `prompts.py::GRADING_SYSTEM` | 七题型七套维度；**模型只判 `met`/`partial`/`missed`，总分由后端按写死权重算**；`must_hit` 未命中封顶 0.4 |
+| E Learning Progress Engine | `learning/mastery.py`(198) | `MasteryInput` **类型上无时长字段**；`evidence × volume + prior × (1-volume)` 再乘复习一致性；单次影响 `1/Σw` 可算 |
+| F Spaced Repetition Engine | `learning/scheduler.py`(292) | SM-2 变体；`quality_of` 六档；ease 钳 `[1.3, 2.8]`；间隔钳 `[1, 180]`；**每次影响都写 reason**，末条恒为风险+优先级 |
+| G Learning UI Integration | `apps/web/src/ui/learning/`(7 文件 1,137) + `types/learning.ts::learningVisual` | 五态唯一入口；`.learn-state--{not-started,learning,mastered,weak,due}` |
+| H Learning Record & Data Integrity | `learning/service.py::submit_attempt` + `models/learning.py` | 幂等检查在调模型**之前**；一次 `unit_of_work` 写 progress + attempt；`(owner, attempt_id)` 唯一 |
+
+### 17.3 提交答题的完整链路（唯一的写路径）
+
+```
+find_attempt(attempt_id, owner)   命中 → _replay 原样返回（不调模型、不改掌握度）
+→ get_question(question_id)       题与 node_ref 不匹配 → 422；多选题空答案 → 422
+→ _evaluate()                     多选走 auto_grade_choice（零 AI 调用）
+                                  其余走 AI 只取维度判定 + 证据摘录
+                                  模型失败/维度为空 → local_grading 词面兜底
+→ rubric.evaluate()               后端按 RUBRIC_TEMPLATES 权重算分；mustHit 未命中封顶 0.4
+→ _recent_scores()                最近 8 次已评分成绩（倒序加权）
+→ mastery.compute_mastery()       evidence → volume → base → consistency → score → status
+→ scheduler.plan_review()         质量分 → ease → 间隔 → 优先级 → 风险 → reasons[]
+→ store.save_progress()           整行写：计数/掌握度/复习计划一次落地
+→ store.create_attempt()          答题记录留档（evaluation + review_snapshot）
+```
+
+**三条不可越界的顺序**：幂等在模型之前（重试不产生模型调用）、评分在掌握度之前（失败不污染掌握度）、掌握度在复习计划之前（计划要用新掌握度）。
+
+### 17.4 前端数据流
+
+```
+App.tsx  layoutId（?layout= > VITE_LAYOUT_ID > null）
+   ↓ layoutId 非空才渲染「学习闭环」入口
+LearningPanel（Tab：城市状态 / 记忆线索 / 主动回忆 / 进度与复习）
+   ↓
+state/useLearning.ts       useLearningSpace / useLearningDashboard / useLearningNode
+   ↓                       attemptIdRef 持幂等键，交卷成功即清空
+api/learning.ts → api/client.ts（apiGet 读 / apiWrite 写）
+   ↓
+navigation/useNavigation.ts → navigationStore（useSyncExternalStore 旁路，不用 Context）
+```
+
+**为什么导航不用 Context**：镜头命令是高频的（每帧都可能 `camera-settled`），Context 一变整棵树重渲染。`navigationStore` 用 `useSyncExternalStore` + 两套 listener 集合（`subscribeNavigation` / `subscribeCamera`），且只在 `location`/`history`/`route`/`routeIndex` 四个引用变化时广播结构变化 —— 纯镜头相位变化只通知 `useCameraPhase()`。
+
+**导航态与学习态物理隔离**：`navigation/*` 里一个字段都不含掌握度/答题/复习；`useLearning.ts` 不 import `navigationStore`。§七 第 5 条不靠约定，靠 import 图。
+
+### 17.5 五态视觉语义（唯一映射入口）
+
+```ts
+learningVisual(progress): 'not-started' | 'learning' | 'mastered' | 'weak' | 'due'
+```
+
+优先级：`due`（`nextReviewAt` 真实存在且已过期）> `weak`（`masteryScore < 0.5` 且已开始）> `mastered` > `learning` > `not-started`。
+
+**修掉的缺陷**：初版把 `nextReviewAt === null` 当作「待复习」，导致刚答完题（后端还没排下一次复习）的节点全部闪脉冲动画。现在只有真实存在的过期时刻才算 `due` —— 这是「视觉状态必须与真实学习状态对应」（§三 G）的具体落实。
+
+### 17.6 四条硬边界（写进 `MODULE_DEPENDENCIES.md` §5.4）
+
+- **导航状态与学习状态不共享 store**：两个 store 互不 import。
+- **`MasteryInput` 没有时长字段**：学习时长只在 `ProgressRecord.learning_duration_ms` 累加展示，类型层面无法进入掌握度。
+- **AI 只产候选，不写库**：`CueContent` / `QuestionBatch` / `GradingResult` 都是待校验候选；落库一律经 `service.py` 重新分配 ID/序号/权重。
+- **分数只能由 `rubric.evaluate()` 算**：LLM 只给维度判定与证据，权重在 `RUBRIC_TEMPLATES` 写死，前端不重算总分。
+
+### 17.7 旧路径兼容
+
+`KnowledgeDetail` 只新增一个可选 prop `onStartLearning`：不传时渲染「学习闭环需要先打开一个已生成的布局」提示，传了才渲染按钮。`App.tsx` 的 `learningOpen` 默认 `false`，`layoutId` 为空时不渲染任何学习入口 —— **静态城市路径（默认）与 M5.4 装配路径逐字未变**。后端 12 条端点全部新增，无既有端点签名改动。

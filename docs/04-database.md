@@ -598,3 +598,179 @@ M5.2 新增 2 张表，全库从 23 张增至 **25 张**。与 M5.1 的 `worlds`
 ### 10.5 Migration `b7d3e9f24a15`
 
 `down_revision='8f21c4d7ab90'`。JSONB 列 `server_default='{}'::jsonb`；`downgrade()` 逆序 drop（versions → drafts），无数据依赖。dev/test 双库 `upgrade head → downgrade 8f21c4d7ab90 → upgrade head → downgrade base → upgrade head` 五步往返实测全 EXIT 0，head = `b7d3e9f24a15`。
+
+---
+
+## 11. M5.3 空间布局两表（实现现状，实录为准）
+
+M5.2 把「语义意图」落成草稿；M5.3 把草稿落成「几何事实」。两表分工：
+
+| 表 | 职责 | 谁的视角 |
+|---|---|---|
+| `layout_runs` | 布局运行的**身份与当前态**：哪个 owner、从哪个草稿、什么配置、最新是第几版 | 服务层的入口 |
+| `layout_results` | 每个版本的**不可变快照**：`layout` / `validation` / `quality` / `checksum` | 历史与回放 |
+
+**为什么不合并成一张表**：当前态与历史是两种访问模式。合并要么每次读当前版都要 `max(version)` 聚合，要么历史版本被覆盖后回不到旧版。M5.2 的 `plan_drafts` / `plan_versions` 已按同样理由分开，这里保持一致。
+
+### 11.1 `layout_runs`（21 列）
+
+```
+id / owner / slug / world_id / draft_id / graph_id / graph_version /
+status / latest_version / config_signature / input_fingerprint /
+algorithm_version / idempotency_key / layout / validation / quality /
+config / error_code / error_message / created_at / updated_at
+```
+
+- `slug` 形如 `lay-<sha256(owner‖draft_id‖config_signature)[:12]>`，**这是对外的 `layoutId`**。
+- `status ∈ {generating, ready, stale, failed}`。`stale` = 上游图谱版本前进但布局未重算（`sync` 语义，不自动重建）。
+- `idempotency_key` 与 `owner` 组成 `uq_layout_run_owner_idem`；同一 key 二次提交复用同一 slug，不产生第二条记录。
+- `latest_version` 是单调递增的版本号（`ck_layout_run_version >= 0`），与 `layout_results.version` 一一对应。
+
+### 11.2 `layout_results`（13 列）
+
+```
+id / run_id / version / layout_id / input_fingerprint / config_signature /
+algorithm_version / checksum / layout / validation / quality / reason / created_at
+```
+
+- `run_id` 外键 `fk_layout_result_run`，`ON DELETE CASCADE`（删 run 连带清历史，避免孤儿版本）。
+- `uq_layout_result_run_version` 保证同 run 的版本号唯一 —— 这是「版本号不能跳号也不能重复」的唯一真实约束，其余靠服务层。
+- `reason ∈ {generated, regenerated, partial_update}`，用于回答「这一版是为什么产生的」。
+- `checksum` 是布局内容的规范序列化哈希（排除 `elapsed_ms` 与 `warnings`），**同一 `(graph_version, draft_checksum, config_signature)` 必得同一 checksum**，可直接当缓存键。
+- `layout_id` 这里是**几何内容哈希**，与 `layout_runs.slug` 是两个不同身份（见 `M5.3-DELIVERY.md` §7 缺陷 A）。
+
+### 11.3 索引与约束（PG 实测）
+
+索引 9：`pk_layout_runs` / `pk_layout_results` / `uq_layout_run_owner_slug` / `uq_layout_run_owner_idem` / `uq_layout_result_run_version` / `ix_layout_run_owner_status` / `ix_layout_run_world` / `ix_layout_result_run` / `ix_layout_result_fingerprint`
+
+约束 9：`ck_layout_run_status` / `ck_layout_run_version` / `ck_layout_result_version` / `fk_layout_result_run` + 上述 4 个 uq + 2 个 pk
+
+### 11.4 迁移链（第 6 支）
+
+```
+4e5b9c2fd496（9 基础）
+→ 89e3d6a33d62（+3 获取）
+→ 5e92ef3279b1（+6 图谱）
+→ 851bc18ac3d9（+2 计划 + learning_sources 13 列大改）
+→ 8f21c4d7ab90（+3 世界）
+→ b7d3e9f24a15（+2 世界规划）
+→ c4a91e2f7b08（+2 布局）   ← 当前 head
+```
+
+dev（`nebulacity`）与 test（`nebulacity_test`）双库各跑 `upgrade head → downgrade b7d3e9f24a15 → upgrade head → downgrade base → upgrade head`，**10 次调用 EXIT 全 0**，两库均停在 `c4a91e2f7b08 (head)`。
+
+---
+
+## 12. M5.5 学习闭环四表（实现现状，实录为准）
+
+M5.3 把草稿落成几何事实；M5.5 把几何事实挂上「学习行为」。四表分工：
+
+| 表 | 职责 | 谁的视角 |
+|---|---|---|
+| `learning_progress` | 一个 owner 在一个知识点上的**当前学习态**：掌握度、信心、计数、复习计划 | 面板与调度器的唯一真源 |
+| `memory_cues` | 空间记忆线索（锚点 / 隐喻 / 故事 / 口诀 / 绑定物品），可编辑可重新生成 | 学习者 |
+| `recall_questions` | 七题型题目，每题带 rubric 维度、关键点、参考答案 | 出题与判分 |
+| `recall_attempts` | 每次作答的**不可变记录**：答案、评分结果、掌握度前后、复习快照 | 追溯与申诉 |
+
+### 12.1 `learning_progress`（25 列 / 2 索引 / 7 约束）
+
+```
+id / owner / node_ref / learning_status / mastery_score / mastery_level /
+confidence_level / attempt_count / correct_count / incorrect_count /
+correct_streak / review_count / on_time_reviews / learning_duration_ms /
+importance / interval_days / ease / last_reviewed_at / next_review_at /
+mastery_reasons / review_reasons / mastery_algorithm / scheduler_version /
+created_at / updated_at
+```
+
+- `owner` 是 `String(64)`，**不是 FK**。M4 之后全项目统一走 owner 字符串（`X-Plan-Owner` / JWT sub）。
+- `node_ref` 是知识点引用（来自 M5.2 草稿的 `source_refs[].source_ref`）；`uq_learning_progress_owner_node` 保证 `(owner, node_ref)` 唯一。
+- 五条 CHECK：`ck_learning_progress_mastery`（`mastery_score` 0–1）/ `ck_learning_progress_confidence`（0–1）/ `ck_learning_progress_counts`（`correct_count`、`incorrect_count` 均 ≥ 0）/ `ck_learning_progress_count_sum`（`correct_count + incorrect_count <= attempt_count`）/ `ck_learning_progress_status`（`not-started` / `learning` / `mastered`）。
+- `mastery_reasons` / `review_reasons` 是 JSONB 数组，**每条都是人话**：`"近期加权正确率 0.83（5 次样本，样本饱和 0.62）"`、`"复习风险 medium，优先级 0.61（掌握度 0.72、重要度 0.50）"`。面板直接渲染，不做二次解释。
+- `learning_duration_ms` 只累加展示，**不参与掌握度计算** —— `MasteryInput` 类型上就没有时长字段。
+- 两索引：`ix_learning_progress_owner_status`（按 owner 列学习态）、`ix_learning_progress_next_review`（扫到期）。
+
+### 12.2 `memory_cues`（16 列 / 1 索引 / 4 约束）
+
+```
+id / cue_id / owner / node_ref / spatial_anchor / visual_metaphor / story /
+mnemonic / items / revision / source / confirmed / provider / model /
+created_at / updated_at
+```
+
+- `uq_memory_cue_owner_node`：一个知识点一条线索。重新生成是**抬 revision 覆盖**，不是新增行。
+- `ck_memory_cue_revision`（`revision >= 1`，单调递增）；`ck_memory_cue_source`（`ai` / `user`）—— 用户改过就永久标 `user`，不再假装是 AI 生成的。
+- `confirmed` 由用户显式置位（server_default `false`），索引 `ix_memory_cue_owner_confirmed`。
+- `provider` / `model` **只在 `ai_participated=true` 时写入**；本地兜底时留空，不把兜底伪装成模型产物。
+- `items` 是 JSONB 数组（绑定的记忆物品清单）。
+
+### 12.3 `recall_questions`（17 列 / 1 索引 / 5 约束）
+
+```
+id / question_id / owner / node_ref / question_type / seq / difficulty /
+prompt / reference_answer / explanation / rubric / key_points / options /
+correct_option / source / prompt_version / created_at
+```
+
+- `uq_recall_question_id` 全局唯一；`uq_recall_question_scope` 约束 `(owner, node_ref, question_type, seq)` —— 同题型同序号只能有一题，重复生成是覆盖。
+- `ck_recall_question_type` 七值：`multiple-choice` / `short-answer` / `explain-principle` / `recount-flow` / `compare-tech` / `apply-scenario` / `design-architecture`。
+- `ck_recall_question_difficulty`：`difficulty` 1–5。
+- `rubric` 是 JSONB 数组，每项 `{key, label, weight, must_hit, hint}`；**权重在后端写死，不来自模型**。
+- `correct_option` 仅多选题有值（`String(8)`，可空）。
+- `prompt_version` 记生成时用的提示词版本（`m5.5.v1`），便于日后比对。
+
+### 12.4 `recall_attempts`（19 列 / 1 索引 / 6 约束）
+
+```
+id / slug / attempt_id / owner / node_ref / question_id / answer /
+grading_status / score / evaluation / error_code / error_message /
+mastery_before / mastery_after / status_before / status_after /
+review_snapshot / duration_ms / created_at
+```
+
+- **幂等键是 `uq_recall_attempt_owner_attempt`，即 `(owner, attempt_id)`**，不是全局 `attempt_id`。全局唯一会让两个用户各自生成同一 `attemptId` 时撞 `UniqueViolation` 500 —— 这是本轮实测发现并修掉的缺陷。
+- `ck_recall_attempt_grading_status`：`graded` / `failed` / `pending`。评分失败落 `failed` + `error_code`，**不产生掌握度变化**（`mastery_after == mastery_before`）。
+- `ck_recall_attempt_score`、`ck_recall_attempt_mastery_before`、`ck_recall_attempt_mastery_after`：三个 0–1 区间。
+- `evaluation` 是 JSONB：`{score, verdicts, weightedSum, weightTotal, mustHitMissed, capped, feedback, followUp, rubricVersion, algorithmVersion}`。
+- `review_snapshot` 是 JSONB：`{intervalDays, nextReviewAt, ease, priority, risk, reasons}` —— 记录「当时为什么排到那天」，日后调算法不影响历史解释。
+- 索引 `ix_recall_attempt_owner_node (owner, node_ref, created_at)`：按人按知识点取最近成绩，是 `_recent_scores()` 的支撑索引。
+
+### 12.5 索引与约束汇总（ORM 实测）
+
+```
+索引 5：ix_learning_progress_owner_status / ix_learning_progress_next_review /
+        ix_memory_cue_owner_confirmed / ix_recall_question_owner_node /
+        ix_recall_attempt_owner_node
+唯一 5：uq_learning_progress_owner_node / uq_memory_cue_owner_node /
+        uq_recall_question_id / uq_recall_question_scope / uq_recall_attempt_owner_attempt
+CHECK 13：ck_learning_progress_{mastery,confidence,counts,count_sum,status} /
+          ck_memory_cue_{revision,source} /
+          ck_recall_question_{type,difficulty} /
+          ck_recall_attempt_{score,mastery_before,mastery_after,grading_status}
+主键 4：pk_learning_progress / pk_memory_cues / pk_recall_questions / pk_recall_attempts
+```
+
+### 12.6 迁移链（第 8 支）
+
+```
+4e5b9c2fd496（9 基础）
+→ 89e3d6a33d62（+3 获取）
+→ 5e92ef3279b1（+6 图谱）
+→ 851bc18ac3d9（+2 计划 + learning_sources 13 列大改）
+→ 8f21c4d7ab90（+3 世界）
+→ b7d3e9f24a15（+2 世界规划）
+→ c4a91e2f7b08（+2 布局）
+→ d9f2a71c3e60（+4 学习）   ← 当前 head
+```
+
+dev（`nebulacity`）与 test（`nebulacity_test`）双库各跑 `upgrade head → downgrade c4a91e2f7b08 → upgrade head → downgrade base → upgrade head`，**EXIT 全 0**，两库均停在 `d9f2a71c3e60 (head)`，表数 **31**（+ `alembic_version` 实为 32）。
+
+### 12.7 为什么新建 `learning_progress` 而不复用 `learning_records`
+
+M3.2 的 `learning_records` 是 `user_id`（`users.id` 的 FK UUID）+ `knowledge_node_id`（FK）+ `mastery_score` + `review_count` + 两时间戳。M5.5 需要的是 owner 字符串 + 25 列 + 五条 CHECK。三个方案都不成立：
+
+1. **强行插 `learning_records`** → `user_id` 是 `users.id` FK，owner 字符串不是 UUID，直接 `ForeignKeyViolation`。
+2. **放宽 `learning_records.user_id` 为非 FK 字符串** → 破坏 M3.2 已定的「学习记录必属某个注册用户」语义，`uq_learning_record_user_node` 的含义随之改变。
+3. **给 `users` 批量造行** → 未登录流程（`X-Plan-Owner` 匿名 owner）每次写一行假用户，污染用户表。
+
+所以新建 `learning_progress`（owner `String(64)` 无 FK），`learning_records` 保持只读派生（`derive_learning_records()` 恒返回 `not-started`，docstring 已注明「本阶段没有任何写入端点」）。**代价是同一语义存在两张表**，这是已知取舍，理由同时写在 `backend/app/models/learning.py` 的模块 docstring 与 `MODULE_DEPENDENCIES.md` §5.4。

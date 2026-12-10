@@ -12,8 +12,24 @@ const DIFFICULTY_COLOR: Record<KnowledgeNode['difficulty'], string> = {
   advanced: '#8f6bff',
 };
 
-/** 知识点详情：只读展示，明确不写入学习进度（M2 工程约束 8） */
-export function KnowledgeDetail({ node, onClose }: { node: KnowledgeNode; onClose: () => void }) {
+/**
+ * 知识点详情（M2 起的只读视图 + M5.5 的入口）。
+ *
+ * **M5.5 改动**：末尾那句「学习进度系统尚未接入」已换成真实的入口按钮。
+ * 详情本身仍然是只读的 —— 学习写入（线索、答题、复习）在 `LearningPanel` 里，
+ * 由一个 `nodeRef` 打通。这样「看知识」与「练知识」是两条路径，不会在同一个
+ * 弹层里既读又写（§七 第 5 条：导航态与学习态分离）。
+ */
+export function KnowledgeDetail({
+  node,
+  onClose,
+  onStartLearning,
+}: {
+  node: KnowledgeNode;
+  onClose: () => void;
+  /** 打开学习闭环并定位到这个节点。未接入时不传。 */
+  onStartLearning?: (nodeRef: string) => void;
+}) {
   return (
     <div className="knowledge-detail-backdrop" onClick={onClose}>
       <section
@@ -40,7 +56,15 @@ export function KnowledgeDetail({ node, onClose }: { node: KnowledgeNode; onClos
             <li key={i}>{p}</li>
           ))}
         </ul>
-        <div className="knowledge-detail__note">静态知识展示 · 学习进度系统尚未接入</div>
+        <div className="knowledge-detail__foot">
+          {onStartLearning ? (
+            <button className="learn-btn" onClick={() => onStartLearning(node.id)}>
+              进入学习闭环
+            </button>
+          ) : (
+            <span className="knowledge-detail__note">学习闭环需要先打开一个已生成的布局（?layout=lay-…）。</span>
+          )}
+        </div>
       </section>
     </div>
   );

@@ -56,16 +56,30 @@ export function invalidateApiCache(pathPrefix?: string): void {
   }
 }
 
-/** 底层真实请求：每次调用一个 AbortController，独立于任何调用方 signal。 */
-async function fetchJson<T>(path: string, timeoutMs: number): Promise<T> {
+/** 写请求的方法白名单：只暴露业务真正用到的三种。 */
+export type WriteMethod = 'POST' | 'PATCH' | 'PUT';
+
+/**
+ * 底层真实请求：每次调用一个 AbortController，独立于任何调用方 signal。
+ * M5.5 §G：加上 method/body，供学习闭环的写端点复用同一套错误解析与超时。
+ */
+async function fetchJson<T>(
+  path: string,
+  timeoutMs: number,
+  method: 'GET' | WriteMethod = 'GET',
+  payload?: unknown,
+): Promise<T> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort('timeout'), timeoutMs);
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (payload !== undefined) headers['Content-Type'] = 'application/json';
 
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'GET',
+      method,
       signal: controller.signal,
-      headers: { Accept: 'application/json' },
+      headers,
+      body: payload === undefined ? undefined : JSON.stringify(payload),
     });
 
     if (!response.ok) {
@@ -131,6 +145,42 @@ export async function apiGet<T>(path: string, options: RequestOptions = {}): Pro
     if (cache.get(path)?.promise === promise) cache.delete(path);
     throw error;
   }
+}
+
+/**
+ * 写成功后需要失效的 GET 缓存前缀。学习闭环里这些读端点都受写影响：
+ * 交卷改掌握度与复习计划，生成线索/题目改详情，所以要一起清。
+ */
+const LEARNING_CACHE_PREFIXES = ['/api/v1/learning'];
+
+/**
+ * 统一写请求：POST / PATCH / PUT。
+ *
+ * 与 `apiGet` 的三处刻意不同：
+ * 1. **永不读缓存、也永不写缓存** —— 写请求的返回是「这次变更后的状态」，
+ *    缓存它会让后续 GET 读到过期快照。
+ * 2. **不并发去重** —— 两次 PATCH 语义上是两次变更，合并会吞掉一次用户操作。
+ * 3. **成功后清掉整个 path 前缀的 GET 缓存**，让下一次读走真请求。
+ *    这是唯一能让「提交答题 → 立刻看进度」不返回旧值的做法。
+ */
+export async function apiWrite<T>(
+  path: string,
+  method: WriteMethod,
+  body?: unknown,
+  options: RequestOptions = {},
+): Promise<T> {
+  if (options.signal?.aborted) {
+    throw new ApiError('请求已取消（abort）', null, null);
+  }
+
+  const result = await awaitWaitWithSignal(
+    path,
+    fetchJson<T>(path, options.timeoutMs ?? DEFAULT_TIMEOUT_MS, method, body),
+    options.signal,
+  );
+
+  invalidateApiCache(LEARNING_CACHE_PREFIXES.find((prefix) => path.startsWith(prefix)));
+  return result;
 }
 
 /**

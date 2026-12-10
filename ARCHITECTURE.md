@@ -43,6 +43,42 @@ _load_graph_version()         只读 graph_versions，绝不读 graph_drafts
 
 **AI/规则分离**：三阶段 AI 失败降级为规则，`ai_participated=False`；结构错误（重复归属、悬空引用、覆盖不足）直接失败，不重试。
 
+### 3.1b M5.3 空间布局（九步，`layout/service.py:104 generate()`）
+```
+planning_store.get()          只读 M5.2 草稿（跨 owner 404）
+→ _checksum_of_content()      规范 JSON 的 sha256（不是 model_dump_json sort_keys）
+→ _load_result(previous)      可选基线，用于增量 diff
+→ engine.generate()           九步：坐标契约→城区→建筑→碰撞解算→道路→二次碰撞
+                              →质量+温和优化→指纹与版本→校验组装
+→ store.ensure_run()          幂等：同 (owner,draft_id,config) 复用同一 slug
+→ 同 checksum 且 !regenerate  → 短路返回 reused=true / stored=false
+→ store.save_result()         版本 +1，乐观锁 expected_version
+→ engine.diff()               与基线比 added/removed/kept/moved/reshaped
+```
+**纯计算 + 持久化两层**：`engine` 是纯函数（不开事务、不写库、不写几何以外的东西），`service` 只管幂等/版本/乐观锁。**依赖图里没有 `AIService`** —— 布局阶段不允许出现模型，坐标必须可复现。
+
+对外身份用 store 的 slug（`lay-<hash(owner+draft_id+config)>`），**不是** `result.layout_id`（几何内容哈希）：两者混用会让 `GET /layouts/{id}` 查不到库。
+
+### 3.1c M5.5 学习闭环（提交答题一条链，`learning/service.py:696 submit_attempt()`）
+```
+find_attempt(attempt_id, owner)  命中 → _replay() 原样返回：不调模型、不改掌握度（幂等唯一保证点）
+→ get_question(question_id)      题与 node_ref 不匹配 → 422；多选题空答案 → 422
+→ _evaluate()                    多选走 rubric.auto_grade_choice（不调 AI）
+                                 其余走 AI 只取每维度 met/partial/missed + 证据摘录
+                                 模型失败/维度为空 → prompts.local_grading 词面兜底
+→ rubric.evaluate()              后端按模板权重算总分；mustHit 未命中封顶 0.4
+→ _recent_scores()               最近 8 次已评分成绩（倒序加权，越近权重越大）
+→ mastery.compute_mastery()      evidence × volume + prior × (1-volume)，再乘复习一致性
+→ scheduler.plan_review()        SM-2 变体：质量分 → ease → 间隔 → 优先级 → 风险 → 逐条 reasons
+→ store.save_progress()          一次整行写：计数/掌握度/复习计划同事务
+→ store.create_attempt()         写答题记录，evaluation + review_snapshot 一并留档
+```
+**掌握度里没有时长**：`MasteryInput` 类型上就没有 `duration` 字段，学习时长只在 `ProgressRecord.learning_duration_ms` 累加并展示 —— §七 第 1 条不靠自觉，靠类型系统挡住。
+
+**分数不是模型给的**：`GRADING_SYSTEM` 明写「你只判定维度，不给总分」；总分只能由 `rubric.evaluate()` 按 `RUBRIC_TEMPLATES` 里写死的权重算。模型不可用时 `local_grading()` 按关键点词面匹配给 met/partial/missed，同一份答案任何时候重算结果一致，可申诉。
+
+**幂等在模型调用之前**：`find_attempt` 是 `submit_attempt` 的第一个动作。重复提交直接重放首次结果（`replayed=True`），`attemptCount` 与 `learningDurationMs` 都不变 —— 网络重试不会把「答了 1 次」变成「答了 3 次」。
+
 ### 3.2 M5.1 蓝图生成（`world/service.py:151 generate()`）
 ```
 get_version() → world_id_for() → ensure_world() → load_objects() 建 previous_index
@@ -62,11 +98,31 @@ create_draft → 多阶段 AI 生成 → validate → commit_draft_atomic()
 ```
 api/world.ts ──→ data/blueprintAdapter.ts ──→ state/CityDataContext.tsx ──→ engine/SceneCanvas.tsx
                     ↑ 唯一允许把 Blueprint 转成渲染结构的地方
+
+api/layouts.ts ──→ scene/adapter.ts ──→ scene/assembly.ts ──→ RenderSceneData
+                                          ↑ 唯一允许把 SpatialLayoutResult 转成渲染数据的地方
+                                       → state/useAssembledScene.ts → App.tsx → engine/SceneCanvas.tsx（dataSource='assembled-layout'）
+                                                                              → engine/scene/AssembledCity.tsx → Mesh
 ```
 
-- `blueprint.ts` 只定义 `{x,z}` + `height` 标量，**无 Three.js 类型、无 Mesh 参数、GLB 资产用 `AssetReference` 引用**。
-- 前端 3D 引擎（`SceneCanvas` / `BuildingInstance` / `InteriorScene` / `CameraRig`）在 M5.1/M5.2 **一行未改**。
-- 静态 33 栋城市仍由 `data/cityData.ts` 生成，是回退/演示路径，未被蓝图世界替换。
+- `blueprint.ts` / `layout.ts` 只定义 `{x,z}` + `height` 标量，**无 Three.js 类型、无 Mesh 参数、GLB 资产用 `AssetReference` 引用**。
+- **M5.4 第一次动前端**，但动的是「引擎旁边加一层装配层」，不是重写引擎：`SceneCanvas` 只多一个 `dataSource` 开关（默认 `'static-city'`）；`BuildingInstance` 只多两个可选 props（`businessId` / `businessDistrictId`，不传时 `userData` 与 M2 一致）；`CameraRig` / `InteriorScene` / `DeepSpace` / `CityProps` / `RoadNetwork` / `PerfGovernor` 一行未改。
+- **四层职责分界**：`api/` 只做 HTTP；`scene/adapter.ts` 只做 DTO → 领域数据；`scene/assembly.ts` 只做领域数据 → `RenderSceneData`（不 import three）；`engine/scene/*` 只把 `RenderSceneData` 画出来（不发 HTTP、`useFrame` 不 setState）。
+- 静态 33 栋城市仍由 `data/cityData.ts` 生成，是**默认与回退**路径；装配失败自动 `setDataSource('static-city')`，不白屏。
+
+### 4.1 M5.4 装配流程（`scene/assembly.ts:assembleScene`，七步）
+```
+isCompatibleLayout / hasUsableCoordinateContract   主版本不符或坐标契约不是 y-up/xz 平面 → 明确拒绝
+→ 城区按 orderIndex 排序                            districtToSceneObject（raycastable:false，不挡建筑点击）
+→ 建筑按 buildingId 排序                            selectBuildingAsset（精确映射→打分→程序化兜底）
+                                                     + hero 判定（importance 最高，平手取离区中心最近）
+                                                     + 主题推导（themeOverride > asset 材质 > 类型默认）
+→ 道路按 routeId 排序                               selectRouteAsset（缺失则记 warning 跳过，不整城失败）
+→ 透传 layout.metadata.warnings + unresolvedCount   布局层的警告一条不吞
+→ createSceneObjectRegistry                        业务 ID：building:sb-x / district:sd-x / route:sr-x
+→ diffScene + SceneVersion                         六段指纹，未变对象原样复用
+```
+**为什么装配层不 import three**：装配是纯数据变换，能在 Node/jsdom 下直接跑测试（当前 40 项就是这样跑的），也让「数据对不对」与「画得好不好」可以分开验证。
 
 ## 5. 关键技术决策与原因
 
@@ -77,10 +133,33 @@ api/world.ts ──→ data/blueprintAdapter.ts ──→ state/CityDataContext.
 | 校验判据设在事实层 | 判「baseline 与 planned 的差集」而非「字符串格式」，避免格式全对却漏节点 |
 | owner 用 String 非 FK | 用户表只有 seed；M5 才做登录，设 FK 会让未登录流程 500 |
 | 规划失败不阻断 | 建议可缺、结构不可缺；外部 provider 失败不该绑架系统可用性 |
+| 布局层零 AI 依赖 | 坐标必须可复现；`deps_layout` 刻意不注入 `AIService`，从依赖图排除而不是靠自觉 |
+| 对外 `layoutId` 用 store slug | 几何哈希与存储键是两个身份；混用必然 404（实测 6 个用例同根） |
+| 道路不可达记 `skipped` 不画直线 | 直线会让「语义有关系」看起来「物理连通」，欺骗验收 |
+| 碰撞用 Uniform Grid 分桶 | 1000 栋实测把 499,500 对压到 51,614 对（省约 90%） |
+| 装配层不 import three | 纯数据变换可在 Node 下测（40 项不依赖浏览器）；「数据对」与「画得好」分开验证 |
+| 资产全是程序化占位 | 没有真实 GLB 时不假装有；加载器能力用 mock loader 测，URI 留 `null` 而不是编造路径 |
+| 缺资产不阻塞整城 | 单栋楼找不到模型 → 程序化兜底 + 记 warning；`assetReport.fallbackCount` 如实报告 |
+| 主题只改四个 glow 槽位 | `body`/`glass`/`metal`/`trim`/`ground` 全城共用，改一次全城变色；只动 emissive 不重建材质，避免 shader 重编译 |
+| 业务 ID 不用 three.js UUID | UUID 每次 mount 都变，不能当数据主键；`sceneObjectIdFor()` 由实体类型 + 领域 ID 派生，跨会话稳定 |
+| DPR 只由 `PerfGovernor` 管 | 曾经 drei 的 `AdaptiveDpr` 与它并存互相打架；M5.4 的 `ScenePerfBridge` 只读 `gl.info.render`，不碰 dpr |
+| 装配层默认关闭 | `dataSource` 默认 `'static-city'`；不改默认值才能保证 M2 行为零变化，也才能把新旧路径并排比对 |
+| 新建 `learning_progress` 不复用 `learning_records` | 后者 `user_id` 是 `users.id` FK UUID，与 owner 字符串体系不通；放宽会破坏 M3 约束语义，强行插会 FK 违反。代价是同一语义两张表，旧表保持只读派生 |
+| 掌握度算法在类型上排除时长 | `MasteryInput` 无 `duration` 字段 —— 「不把阅读时长当掌握度」靠类型挡住，不靠代码评审 |
+| 分数只由 `rubric.evaluate()` 算 | LLM 只判维度给证据；权重写死在 `RUBRIC_TEMPLATES`。否则模型一句话就能改掌握度，无法申诉 |
+| 幂等检查放在调模型之前 | `find_attempt` 是 `submit_attempt` 第一步；重复提交连一次模型调用都不产生，也不改掌握度 |
+| 房间层从 M5.2 草稿派生 | M5.3 的 `SpatialLayoutResult.buildings[]` 只有 11 字段、无 rooms；把房间塞进去会改已验收契约。改为只读 `room_groups` 派生，布局层零改动 |
+| 导航态与学习态两套 store | 镜头高频变化不能触发学习面板重渲染；`navigationStore` 只在 location/history/route/routeIndex 四个引用变化时广播 |
+| `learningVisual()` 唯一五态入口 | 三处面板各自判状态必然漂移；一个纯函数 + 一组测试锁住语义 |
+| `recall_attempts` 唯一键 `(owner, attempt_id)` | 全局唯一会让两个用户生成同名 `attemptId` 时撞 `UniqueViolation` 500 —— 违反用户隔离（实测发现并修） |
 
 ## 6. 详细版位置
 
-- 后端分层与接口：`docs/01-architecture.md` §14（M4.5）/ §15（M5.2）
+- 后端分层与接口：`docs/01-architecture.md` §14（M4.5）/ §15（M5.2）/ §16（M5.3）/ §17（M5.5）
+- 前端装配层：`M5.4-DELIVERY.md` §2（九模块职责表）/ §4（接线路径）
+- 前端学习层：`M5.5-DELIVERY.md` §3（八模块职责表）/ §5（接线路径与五态语义）
 - AI 工作流：`docs/06-ai-workflow.md` §13
-- API 端点明细：`docs/05-api.md` §8/§9/§10
+- API 端点明细：`docs/05-api.md` §8/§9/§10/§11/§12
 - 3D 视觉规范：`docs/03-3d-world-spec.md` §12
+- 布局交付报告：`M5.3-DELIVERY.md`
+- 学习闭环交付报告：`M5.5-DELIVERY.md`

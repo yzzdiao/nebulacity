@@ -1,7 +1,8 @@
 """v1 API 聚合路由。
 
 分组：世界数据（M3.2/M3.3，9 端点）+ AI Playground（M4.1）+ 知识计划（M4.2）+
-获取引擎（M4.3）+ 知识图谱（M4.4/M4.5）+ 世界生成（M5.1）+ 世界规划（M5.2）。
+获取引擎（M4.3）+ 知识图谱（M4.4/M4.5）+ 世界生成（M5.1）+ 世界规划（M5.2）+
+程序化布局（M5.3）+ 学习闭环（M5.5）。
 """
 from __future__ import annotations
 
@@ -17,6 +18,8 @@ from app.api.v1.endpoints import (
     knowledge,
     knowledge_graph,
     knowledge_plans,
+    layout,
+    learning,
     world_planning,
     worlds,
 )
@@ -40,3 +43,7 @@ router.include_router(knowledge_graph.router)
 router.include_router(worlds.router)
 # M5.2：世界规划（AI 语义建议 + Python 结构性归并，确认后落成 M5.1 蓝图）。
 router.include_router(world_planning.router)
+# M5.3：程序化布局（确定性几何 + 碰撞 + 路径 + 质量报告，不写知识层/不渲染）。
+router.include_router(layout.router)
+# M5.5：学习闭环（空间→记忆线索→提问→评分→掌握度→复习）。只读 M5.1/M5.2/M5.3。
+router.include_router(learning.router)

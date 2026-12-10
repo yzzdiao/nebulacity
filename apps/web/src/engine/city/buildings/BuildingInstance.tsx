@@ -24,13 +24,20 @@ export interface BuildingInstanceProps {
   /** selected = 当前精确选中；district = 所属城区被聚焦 */
   emphasis: Emphasis;
   onSelect: (id: string) => void;
+  /**
+   * 业务 ID（M5.4 §三D）。装配层渲染时传 `sb-xxx`；
+   * 旧静态城市不传，`userData.buildingId` 仍然是唯一锚点，行为不变。
+   */
+  businessId?: string;
+  /** 业务城区 ID（M5.4 的 `sd-xxx`），与 `spec.districtId` 不是同一套命名。 */
+  businessDistrictId?: string;
 }
 
 /**
  * 单个建筑实例：定位、旋转、点击拾取、选中/分区高亮。
  * 高亮采用「地面能量光圈 + 上升扫描环 + 轮廓描边」组合，不只是改颜色。
  */
-function BuildingInstanceImpl({ spec, emphasis, onSelect }: BuildingInstanceProps) {
+function BuildingInstanceImpl({ spec, emphasis, onSelect, businessId, businessDistrictId }: BuildingInstanceProps) {
   const Component = REGISTRY[spec.kind];
   const accent = accentOf(spec);
   const selected = emphasis === 'selected';
@@ -78,7 +85,15 @@ function BuildingInstanceImpl({ spec, emphasis, onSelect }: BuildingInstanceProp
       onClick={handleClick}
       onPointerOver={handleOver}
       onPointerOut={handleOut}
-      userData={{ buildingId: spec.id, kind: spec.kind }}
+      userData={{
+        buildingId: spec.id,
+        kind: spec.kind,
+        // 装配层用：业务 ID 贯穿点击（§三F）。旧静态城市不传 businessId，
+        // `resolvePick` 会跳过它，行为与 M2 完全一致。
+        ...(businessId
+          ? { businessId, entityType: 'building' as const, districtId: businessDistrictId ?? null }
+          : {}),
+      }}
     >
       <Component spec={spec} accent={accent} />
 

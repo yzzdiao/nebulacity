@@ -631,3 +631,58 @@ for (const [key, list] of groups) {
 前端侧由 `apps/web/src/data/blueprintAdapter.ts` 把蓝图转成 `RenderBuildingSpec` / `RenderDistrictMeta`，**放宽 `districtId` 类型而不改动 `types/city.ts`** —— 改那个四值联合会让现有 `DISTRICTS[...]` 全部下标访问失去类型保障。
 
 **M5.1 只交付 Adapter 纯函数，不接线 `SceneCanvas`。** 接线属 M5.2，理由写在 `blueprintAdapter.ts` 文件头：M5.1 的可验收性必须独立于 3D 渲染，同一蓝图输出的渲染数据必须逐字节相同，这样才能用测试而不是截图证明它对。
+
+---
+
+## 13. M5.4 实现现状（装配层落地，实测为准）
+
+> 本章由 M5.4 追加。判据是 `apps/web/src/scene/` 的 9 个模块与 40 项测试，不是 §1–§11 的目标描述。
+
+### 13.1 §7 性能条款的落地情况
+
+| §7 条款 | M5.4 状态 | 说明 |
+|---|---|---|
+| 视锥剔除（Frustum Culling） | **部分** | `scene/lod.ts` 的 `visibleWithin()` 做球判据粗筛；真实视锥剔除仍交给 three 的 `frustumCulled` |
+| LOD 四档 | **三档已实现** | `lod.ts` 只做 `high/medium/low`；规范里的第四档（贴图降级）没有资产可降，`uri` 全为 `null` |
+| InstancedMesh | **未实现** | 已产出 `layers.static/dynamic/interactive` 分层与 LOD 档位，但未合同类建筑；属性能阶段 |
+| Draw Call ≤ 45 | **未验证** | `ScenePerfBridge` 能采到 `gl.info.render.calls`，但**没有真实浏览器基线**，不编造数字 |
+| `frameloop="demand"` | **未采用** | 主题呼吸（`ThemeBreath`）要求持续帧；改 demand 会让光效停摆 |
+| 贴图复用 / Meshopt | **未实现** | 无真实 GLB 与纹理 |
+
+### 13.2 §6 交互条款的落地情况
+
+| §6 条款 | M5.4 状态 |
+|---|---|
+| 点击建筑识别业务 ID | **已实现**：`userData.businessId`（`building:sb-xxx`），不用 Mesh UUID |
+| 高亮 | **已实现**：复用 M2 的 `BuildingInstance` 选中环 + 扫描环 |
+| 镜头聚焦 | **已实现**：新增 `focusPoint(seq, center, from, {height=70, distance=240})`，与 `focusDistrict` 视觉不跳变 |
+| 详情面板 | **已实现**：`onSelectBusinessId` → `App` 查 `buildings.find(b => b.id === businessId)` → 既有 Inspector 链路 |
+| raycast 节流 80ms | **未实现**（沿用 M2 的 `onPointerMissed` 机制，没加节流） |
+| 三模式相机 / 键位表 | **未改**（`CameraRig` 一行未动） |
+
+### 13.3 §8 Blender 资产清单的落地情况
+
+**15 条资产全部是程序化占位，`uri` 为 `null`**。规范列的 15 个 GLB 一个都没做，理由是先把「资产管理架构 + 加载器能力 + 装配流程」做成可验证的骨架；有真实文件时只需在 `DEFAULT_ASSETS` 里把 `uri` 填上、把 `format` 从 `'procedural'` 改成实际格式，装配层不用改。
+
+### 13.4 五套材质主题（§10 视觉验收的对应）
+
+| 主题 | emissive | 强度 | baseColor | accent |
+|---|---|---|---|---|
+| `core-blue` | `#5aa8ff` | 3.6 | `#0a1e40` | `#4f9dff` |
+| `neon-purple` | `#a583ff` | 4.0 | `#1b1040` | `#8f6bff` |
+| `holographic-cyan` | `#48f2d8` | 4.2 | `#062a28` | `#34e0c8` |
+| `memory-gold` | `#ffc266` | 3.4 | `#2e1f08` | `#ffb84d` |
+| `deep-space` | `#2b6fff` | 2.6 | `#080d18` | `#7f93b8` |
+
+**只改 4 个 glow 槽位**（`glowCyan/glowViolet/glowBlue/glowAmber`），`body`/`bodyDark`/`bodyLight`/`glass`/`metal`/`trim`/`ground`/`platformEdge` 不动——那八个材质全城共用，改一次全城变色，且会触发 shader 重编译。
+
+### 13.5 与 §12（M5.1 现状）的衔接
+
+§12.2 列的「未实现」项里，M5.4 关掉了两项：
+
+| 项 | §12 状态 | M5.4 后 |
+|---|---|---|
+| §4.3 状态视觉编码（四态） | 未实现，归 M5.4 | **部分**：`materialTheme.ts` 有 `statusVisual(status)` 三态映射（saturation / emissiveScale / haloOpacity / showOrbit），但 `mastered` 与 `in_progress` 的差异还没接到真实学习数据 |
+| §7 分区加载 | 未实现，归 M5.3 | **骨架已备**：`RenderSceneData.layers` 三层分组 + `assemblePartial` 局部重装配；InstancedMesh 与按城区异步挂载未做 |
+
+§12.3 的「平行世界」结论在 M5.4 后依然成立，只是多了一条切换开关：`dataSource` 默认 `'static-city'`，给 `?layout=lay-xxx` 才走装配。两条路径共用 `DeepSpace` / `LightingRig` / `CameraRig` / `PerfGovernor` / 后处理。

@@ -520,3 +520,189 @@ backend: FastAPI app.openapi() → packages/contracts/openapi.json
 ### 10.4 用户隔离
 
 `deps_world_planning.get_planning_owner()` 用统一的 `resolve_identity(_provider(), authorization, x_plan_owner).owner`；Store 的每个查询都把 owner 放进 WHERE，越权在数据访问层即被挡住。
+
+---
+
+## 11. M5.3 空间布局端点（实现现状，实录为准）
+
+M5.2 结束时 56 个端点；M5.3 追加 9 个 → **合计 65**。
+
+前缀 `/api/v1/layouts`，全部要求归属 Header（`X-Plan-Owner` 或 `Authorization`），跨 owner 一律 404（不是 403）。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | `/layouts` | 从 M5.2 草稿生成；同指纹复用返 `stored=false` |
+| GET | `/layouts` | 当前 owner 列表（新→旧），`limit`/`offset` |
+| GET | `/layouts/{id}` | 详情：`summary` + `layout` + `validation` + `diff` |
+| GET | `/layouts/{id}/quality` | 八项质量指标（`collision_rate`/`district_balance`/`building_spacing`/`accessibility`/`road_length`/`isolated_buildings`/`space_occupancy`/`boundary_violations`） |
+| GET | `/layouts/{id}/verify` | checksum 复算 + 校验报告（`valid`/`checksumMatch`/`issues`/`counts`） |
+| GET | `/layouts/{id}/status` | 是否 stale（图谱版本前进）+ `nextActions` |
+| GET | `/layouts/{id}/versions` | 版本列表（`version`/`checksum`/`reason`/`inputFingerprint`） |
+| POST | `/layouts/{id}/regenerate` | 强制重生成，版本 +1 |
+| PATCH | `/layouts/{id}` | 换配置局部更新（稳定 ID 让未变对象保位） |
+
+### 生成请求
+
+```json
+{
+  "draftId": "wp-1a2b3c4d5e6f",
+  "worldId": "",
+  "config": { "seed": 1337, "districtPattern": "core_ring" },
+  "previousLayoutId": "",
+  "idempotencyKey": "",
+  "regenerate": false
+}
+```
+
+`draftId` 必须是 M5.2 的 `wp-` 前缀草稿；`config` 缺省用 `AlgorithmConfig()` 默认值。
+
+### 生成响应（`data` 部分，字段为真实结构摘要）
+
+```json
+{
+  "layout": {
+    "layoutId": "lay-9f2c1d7a4b31",
+    "worldId": "world-m53",
+    "graphId": "graph-m53",
+    "graphVersion": 1,
+    "layoutVersion": 1,
+    "algorithmVersion": "m5.3.v1",
+    "checksum": "a7a30049002448af3e550763019fb91e...",
+    "status": "ready",
+    "districtCount": 2, "buildingCount": 3,
+    "routeCount": 1, "collisionCount": 0
+  },
+  "detail": { "summary": {...}, "layout": {...}, "validation": {...}, "diff": {...} },
+  "reused": false,
+  "stored": true
+}
+```
+
+**`layoutId` 是 store 的 slug（`lay-` + hash(owner‖draftId‖config)），不是 `detail.layout.layoutId`（几何哈希）**。前端一律用 `detail.summary.layoutId` 做后续 GET。
+
+### verify 响应
+
+```json
+{ "layoutId": "lay-9f2c1d7a4b31", "valid": true, "checksumMatch": true,
+  "issues": [], "counts": { "districts": 2, "buildings": 3, "routes": 1, "versions": 1 } }
+```
+
+### status 响应
+
+```json
+{ "layoutId": "lay-9f2c1d7a4b31", "status": "ready", "layoutVersion": 1,
+  "latestVersion": 1, "stale": false, "graphVersion": 1,
+  "latestGraphVersion": 1, "nextActions": [] }
+```
+
+### 错误映射
+
+| 异常 | HTTP | `errorCode` |
+|---|---|---|
+| `LayoutNotFoundError` | 404 | `layout_not_found` |
+| `LayoutOwnershipError` | 403 | `layout_ownership_violation` |
+| `LayoutStateError` | 409 | `layout_invalid_state` |
+| `LayoutVersionConflictError` | 409 | `layout_version_conflict` |
+| `LayoutValidationError` | 422 | `layout_validation_failed`（带 `issues`） |
+| 上游 `PlanningError` | 404 / 422 等 | 原样翻译（**否则草稿不存在会变 500**） |
+| 其他 | 500 | `layout generation failed` |
+
+---
+
+## 12. M5.4 前端消费（后端零新增）
+
+M5.4 是纯前端阶段：**端点总数不变（仍 65）**，无新路由、无新表、无新迁移。前端只新增三个消费函数，`apps/web/src/api/layouts.ts`（47 行）：
+
+| 函数 | 调用 | 用途 |
+|---|---|---|
+| `getLayout(layoutId, options?)` | `GET /api/v1/layouts/{layoutId}` | 装配入口，取 `detail.layout` |
+| `listLayouts(options?)` | `GET /api/v1/layouts?limit&offset` | 布局列表 |
+| `getLayoutValidation(layoutId, options?)` | `GET /api/v1/layouts/{layoutId}/verify` | 校验报告（`validationIssues` 计数） |
+
+三个函数都走既有 `api/client.ts`（统一错误解析、超时、去重），`options` 透传 `signal`。
+
+### 12.1 前端消费的两个硬约束（M5.3 交接）
+
+1. **对外 `layoutId` 用 `detail.summary.layoutId`**（store slug），不是 `detail.layout.layoutId`（几何哈希）。`useAssembledScene` 里显式做了这一步：
+   ```ts
+   setLayout({ ...detail.layout, layoutId: detail.summary.layoutId });
+   ```
+   不换会在 `assembleScene` 的 `SceneVersion.layoutId` 里带进几何哈希，后续用这个值再 GET 必然 404。
+2. **`detail.layout` 只读**。装配层不修改 `SpatialLayoutResult`，所有派生态（`transform` / `renderParams` / `accent`）都写进新建的 `SceneObject`。
+
+### 12.2 契约前置检查（不符明确失败，不猜）
+
+```ts
+isCompatibleLayout(layout)                      // 只比主版本 'm5.3.x'，不要求次版本相同
+hasUsableCoordinateContract(layout.coordinate)  // axisUp === 'y' && groundPlane === 'xz'
+```
+
+任一不过 → `status='error'` + 明确 message → `App` 自动回退静态城市。**不尝试修补坐标轴**：XZ/Y-up 是 `BuildingInstance` 与 `CameraRig` 的硬假设，改了也画不对。
+
+---
+
+## 13. M5.5 学习闭环 12 端点（实现现状，实录为准）
+
+M5.5 新增 12 条端点，总数 65 → **82**。全部挂在 `/api/v1/learning`，全部要求 owner（`X-Plan-Owner` 头或 JWT sub），**不存在跨 owner 读写**。
+
+### 13.1 端点总表
+
+| 方法 | 路径 | 请求 | 响应 `data` |
+|---|---|---|---|
+| GET | `/learning/space` | `?layoutId=` 必填 | `SpaceMapResponse`：`layoutId` / `worldId` / `schemaVersion` / `units[]` / `progress{}` / `stats` |
+| GET | `/learning/dashboard` | `?layoutId=` 必填 | `DashboardResponse`：`stats` / `weakNodes[]` / `dueNodes[]` / `recentMastered[]` |
+| GET | `/learning/progress` | `?dueOnly&limit(1..500)&offset` | `ProgressListResponse`：`items[]` / `total` / `dueOnly` |
+| GET | `/learning/progress/{node_ref}` | 路径参数 | `ProgressDTO`；**未学过返回零值快照，不返 404** |
+| GET | `/learning/cues/{node_ref}` | 路径参数 | `CueDTO` 或 `null` |
+| POST | `/learning/cues/{node_ref}` | `GenerateCueRequest{regenerate,hint}`（可空） | `GenerateCueResponse{cue,generated,aiParticipated,fallbackReason}` |
+| PATCH | `/learning/cues/{node_ref}` | `UpdateCueRequest`（六字段全 optional） | `CueDTO` |
+| GET | `/learning/questions/{node_ref}` | `?includeAnswer=false` | `QuestionListResponse`；`includeAnswer=false` 时清空 `referenceAnswer` 与 `correctOption` |
+| POST | `/learning/questions/{node_ref}` | `?layoutId=` + `GenerateQuestionsRequest{questionTypes,perType(1..3),regenerate,difficulty(1..5)}` | `GenerateQuestionsResponse{nodeRef,items,generated,aiParticipated,fallbackReason}` |
+| POST | `/learning/attempts` | `?layoutId=` + `SubmitAttemptRequest{attemptId,nodeRef,questionId,answer,durationMs,confidence}` | `AttemptResultDTO`（含 `score`/`passed`/`verdicts[]`/`feedback`/`masteryBefore`/`masteryAfter`/`progress`/`review`/`replayed`） |
+| GET | `/learning/attempts` | `?nodeRef&limit(1..200)` | `AttemptListResponse` |
+| GET | `/learning/review-queue` | `?layoutId&limit(1..100)` | `ReviewQueueResponse{items,total,generatedAt}`，按 `priority` 降序 |
+
+### 13.2 错误码映射（`endpoints/learning.py::_translate`）
+
+学习层异常统一翻成 `{"detail": {"code": <http>, "message": ..., "errorCode": <CODE>}}`：
+
+| 异常 | HTTP | `errorCode` |
+|---|---|---|
+| `LearningNotFoundError` | 404 | `LEARNING_NOT_FOUND` |
+| `LearningOwnershipError` | 403 | `LEARNING_FORBIDDEN` |
+| `LearningStateError` | 409 | `LEARNING_INVALID_STATE` |
+| `LearningValidationError` | 422 | `LEARNING_INVALID_INPUT`（附 `issues[]`） |
+| `LearningGradingError` | 502 | `LEARNING_GRADING_FAILED`（retryable） |
+| `LearningPersistenceError` | 500 | `LEARNING_PERSISTENCE_FAILED`（retryable） |
+| `LearningSourceError` | 424 | `LEARNING_SOURCE_UNAVAILABLE` |
+
+`_translate` 还兼收 `LayoutError` 与 `PlanningError` 两族（学习层要读 M5.3 布局与 M5.2 草稿），所以 `layoutId` 不存在时返回的是 `layout_not_found` 而不是 `learning_*` —— 错误源头如实上报，不二次包装。
+
+### 13.3 三个契约要点
+
+1. **`GET /progress/{node_ref}` 不返 404**。没学过是一个合法状态（`not-started` + 全零），不是「资源不存在」。前端因此不需要为「首次进入知识点」写特例。
+2. **`PATCH /cues/{node_ref}` 是 PATCH 语义**：`body.model_dump(exclude_unset=True)`，只改传了的字段，`revision` 单调 +1、`source` 变 `user`。前端 `CuePanel.save()` 只提交真正改过的字段，避免无改动也抬 revision。
+3. **`POST /attempts` 的幂等键是请求体里的 `attemptId`**，不是 URL。命中已有记录时原样重放（`replayed=true`），`attemptCount` 与 `learningDurationMs` 都不变，**不调模型、不改掌握度**。
+
+### 13.4 前端消费（`apps/web/src/api/learning.ts`）
+
+```ts
+getLearningSpace(layoutId, options?)          // GET  /learning/space
+getLearningDashboard(layoutId, options?)      // GET  /learning/dashboard
+listProgress({dueOnly,limit,offset}, options?)// GET  /learning/progress
+getProgress(nodeRef, options?)                // GET  /learning/progress/{node}
+getCue(nodeRef, options?)                     // GET  /learning/cues/{node}
+generateCue(nodeRef, body, options?)          // POST /learning/cues/{node}
+updateCue(nodeRef, body, options?)            // PATCH /learning/cues/{node}
+listQuestions(nodeRef, {includeAnswer}, ...)  // GET  /learning/questions/{node}
+generateQuestions(nodeRef, body, layoutId?)   // POST /learning/questions/{node}
+submitAttempt(body, layoutId?, options?)      // POST /learning/attempts
+listAttempts({nodeRef,limit}, options?)       // GET  /learning/attempts
+getReviewQueue({layoutId,limit}, options?)    // GET  /learning/review-queue
+```
+
+写操作走 `api/client.ts` 的 `apiWrite`（M5.5 新增），读操作走既有 `apiGet`；写成功后按路径前缀失效缓存，避免面板读到交卷前的旧掌握度。
+
+### 13.5 为什么学习端点不复用 `/world` 聚合
+
+`/world` 是「一次拿齐建筑+知识+关系」的首屏优化。学习端点要的是**按需、按节点、可写**：面板打开哪个节点才取哪个节点的线索与题目，交卷要写三张表。塞进 `/world` 会让首屏背上学习状态查询，也让写操作落在一个名为「世界快照」的只读语义里。

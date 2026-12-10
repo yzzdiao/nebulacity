@@ -11,6 +11,12 @@ import { RoadNetwork, SkyBridges } from '@/engine/city/RoadNetwork';
 import { BuildingInstance } from '@/engine/city/buildings/BuildingInstance';
 import { CityLamps, FloatingShards, OrbitRing } from '@/engine/city/CityProps';
 import { PerfGovernor, QUALITY_PROFILES, type PerfSample, type QualityProfile } from '@/engine/perf/PerfGovernor';
+import { AssembledCity } from '@/engine/scene/AssembledCity';
+import { sceneObjectToBuildingSpec } from '@/engine/scene/buildingSpec';
+import { ScenePerfBridge } from '@/engine/scene/ScenePerfBridge';
+import type { ScenePerformanceReport } from '@/scene/perfStats';
+import type { RenderSceneData } from '@/scene/assembly';
+import type { SceneDataSource } from '@/scene/adapter';
 import { InteriorScene } from '@/engine/interior/InteriorScene';
 import { CameraRig, type ControlsLike } from '@/engine/camera/CameraRig';
 import { CITY_OVERVIEW_TARGET } from '@/engine/camera/focus';
@@ -36,6 +42,17 @@ export interface SceneCanvasProps {
   /** 来自 Server State（API/PG）的权威数据；加载期间为空数组 → 空场景不空转 */
   buildings: BuildingSpec[];
   knowledgeMap: Map<string, KnowledgeNode>;
+  /**
+   * 场景数据源（M5.4 §三F）。默认 `'static-city'` = 现有 33 栋静态城市，
+   * 行为与本轮改动前完全一致；`'assembled-layout'` 才走装配层。
+   */
+  dataSource?: SceneDataSource;
+  /** 装配层产物；`dataSource==='assembled-layout'` 且非空时才渲染。 */
+  assembledScene?: RenderSceneData | null;
+  /** 装配模式下点击建筑的业务 ID 回传（`sb-xxx`）；空白点击传 null。 */
+  onSelectBusinessId?: (businessId: string | null) => void;
+  /** 装配模式下的质量报告回调（观察者，不影响 PerfGovernor 决策）。 */
+  onSceneReport?: (report: ScenePerformanceReport) => void;
 }
 
 /**
@@ -45,6 +62,9 @@ export interface SceneCanvasProps {
  *  - onPointerMissed 按 viewMode 分派：城市空白=取消选择，室内空白=不消费（保留 focus）。
  *  - 画质四档贯穿 LightingRig / EffectComposer / 装饰层，不再只改 DPR。
  *  - onSample 为纯采样上报（每秒一次），档位决策收敛在 App 的 usePerfTierDecision。
+ *
+ * M5.4：新增 `dataSource` 开关。默认仍走旧静态城市（不删旧 33 建筑）；
+ * 装配模式只替换「城市内容」这一段，DeepSpace/LightingRig/后处理/相机/PerfGovernor 全部复用。
  */
 export function SceneCanvas({
   focus,
@@ -57,6 +77,10 @@ export function SceneCanvas({
   profile,
   buildings,
   knowledgeMap,
+  dataSource = 'static-city',
+  assembledScene = null,
+  onSelectBusinessId,
+  onSceneReport,
 }: SceneCanvasProps) {
   const controlsRef = useRef<ControlsLike | null>(null);
 
@@ -94,6 +118,39 @@ export function SceneCanvas({
     [interiorSpec, knowledgeMap],
   );
 
+  /** 装配模式：数据到位才切换，否则静默回退静态城市（不黑屏）。 */
+  const useAssembled = dataSource === 'assembled-layout' && assembledScene !== null;
+
+  const selectedBusinessId =
+    focus.kind === 'building' ? (focus.spec.id ?? null) : null;
+  const focusedDistrictId = focus.kind === 'district' ? String(focus.id) : null;
+
+  const handleAssembledSelect = useCallback(
+    (businessId: string) => {
+      onSelectBusinessId?.(businessId);
+      // 优先走 M2 的 spec（同一栋楼两套数据源时能直接复用详情面板）。
+      const fromWorld = buildings.find((b) => b.id === businessId);
+      if (fromWorld) {
+        onSelect(fromWorld);
+        return;
+      }
+      // 装配专属的楼：用 Layout 字段现场构造 spec，让 Inspector 有东西可显示。
+      // 详情请求会打 M2 的 building 端点，可能 404 —— 那里已有明确的错误态，不静默。
+      const obj = assembledScene?.objects.find(
+        (o) => o.entityType === 'building' && o.entityId === businessId,
+      );
+      onSelect(obj ? sceneObjectToBuildingSpec(obj) : null);
+    },
+    [assembledScene, buildings, onSelect, onSelectBusinessId],
+  );
+
+  /** 装配模式的空白点击：仍按 viewMode 分派，与静态城市一致（I2）。 */
+  const handlePointerMissedAssembled = useCallback(() => {
+    if (viewMode !== 'city') return;
+    onSelectBusinessId?.(null);
+    onSelect(null);
+  }, [viewMode, onSelect, onSelectBusinessId]);
+
   return (
     <Canvas
       shadows
@@ -106,7 +163,7 @@ export function SceneCanvas({
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.0,
       }}
-      onPointerMissed={handlePointerMissed}
+      onPointerMissed={useAssembled ? handlePointerMissedAssembled : handlePointerMissed}
     >
       <color attach="background" args={['#04060b']} />
       <fogExp2 attach="fog" args={['#060a14', 0.00085]} />
@@ -116,22 +173,46 @@ export function SceneCanvas({
           <>
             <DeepSpace />
             <LightingRig shadows={profile.shadows} shadowMapSize={profile.shadowMapSize} />
-            <CityPlatform />
-            <RoadNetwork />
-            <SkyBridges />
-            {profile.decorations && <OrbitRing buildings={buildings} />}
 
-            {buildings.map((spec) => (
-              <BuildingInstance
-                key={spec.id}
-                spec={spec}
-                emphasis={emphasisFor(spec)}
-                onSelect={handleSelect}
+            {useAssembled ? (
+              /* 装配模式：地面/城区/道路/建筑全部来自 Render Scene Data。
+                 `showPlatform` 由装配结果决定 —— 若资产清单声明了 env.platform 就不重复画。 */
+              <AssembledCity
+                data={assembledScene}
+                selectedId={selectedBusinessId}
+                focusedDistrictId={focusedDistrictId}
+                onSelect={handleAssembledSelect}
+                showPlatform={!assembledScene.assetReport.usedAssetIds.includes('proc.env.platform')}
               />
-            ))}
+            ) : (
+              <>
+                <CityPlatform />
+                <RoadNetwork />
+                <SkyBridges />
+                {profile.decorations && <OrbitRing buildings={buildings} />}
+
+                {buildings.map((spec) => (
+                  <BuildingInstance
+                    key={spec.id}
+                    spec={spec}
+                    emphasis={emphasisFor(spec)}
+                    onSelect={handleSelect}
+                  />
+                ))}
+              </>
+            )}
 
             <CityLamps />
             {profile.decorations && <FloatingShards />}
+
+            {useAssembled && (
+              <ScenePerfBridge
+                tier={profile.tier}
+                loadedAssets={assembledScene.assetReport.usedAssetIds.length}
+                visibleObjects={assembledScene.objects.filter((o) => o.visible).length}
+                onReport={onSceneReport}
+              />
+            )}
 
             {profile.postprocessing && (
               <EffectComposer multisampling={0}>

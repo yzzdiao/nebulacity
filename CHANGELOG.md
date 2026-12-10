@@ -5,6 +5,35 @@
 
 ---
 
+## 2026-12-10 — M5.5 空间学习交互引擎交付
+
+- 新增后端 `backend/app/learning/` 12 文件 4,075 行：`schemas`（常量与 dataclass）/ `rubric`（七套评分维度）/ `mastery`（掌握度算法）/ `scheduler`（SM-2 变体）/ `space`（三层空间单元派生）/ `prompts`（提示词 + 本地兜底）/ `store`（协议 + 内存实现）/ `repository` / `pg_store` / `service`（1,129 行编排）/ `dto` / `exceptions`。
+- 新增 4 张表（27 → 31）：`learning_progress` / `memory_cues` / `recall_questions` / `recall_attempts`；迁移 `d9f2a71c3e60_add_learning_loop_4_tables.py`，`down_revision="c4a91e2f7b08"`。
+- 新增 12 条端点（65 → 82 路由）：`/learning/{space,dashboard,progress,progress/{node},cues/{node},questions/{node},attempts,review-queue}`；`main.py` CORS 补 `PATCH`（线索编辑用）。
+- 新增前端 `navigation/`（3 文件 372 行）+ `ui/learning/`（7 文件 1,137 行）+ `state/useLearning.ts` + `api/learning.ts` + `types/learning.ts`；`api/client.ts` 新增 `apiWrite`（POST/PATCH/PUT，写成功后按前缀失效缓存）。
+- `KnowledgeDetail.tsx` 末尾「学习进度系统尚未接入」静态提示替换为「进入学习闭环」入口；`App.tsx` 挂载 `LearningPanel`（默认关闭，无 `layoutId` 不出现按钮）；`styles.css` +约 790 行，五态视觉语义集中在 `.learn-state--*`。
+- 实测：后端全量 **315 passed / 0 failed / 0 error / 0 skip / 17.991s**；前端 **56 passed**（3 文件）；`tsc --noEmit` 0 error；`vite build` EXIT 0（758 modules，1,261 kB / gzip 388 kB）；端到端脚本 15/15 走通 §六 11 条验收；Alembic 双库往返 EXIT 0。
+- 修的真 bug（3）：`recall_attempts` 唯一键原为全局 `attempt_id`，两个用户同名即撞 `UniqueViolation` 500（改 `(owner, attempt_id)`）；`learningVisual()` 把 `nextReviewAt === null` 当「待复习」，刚答完题的节点全部闪脉冲；`navigationStore.emit()` 判据 `next.route !== undefined` 恒真，纯镜头变化也广播。
+- 已知取舍：`learning_records`（M3.2）的 `user_id` 是 `users.id` FK UUID，与 owner 字符串体系不通，故新建 `learning_progress`（owner String(64) 无 FK），旧表保持只读派生不动；同一语义两张表，理由写在 `models/learning.py` 模块 docstring。
+
+## 2026-12-09 — M5.4 3D 资产与场景装配引擎交付
+
+- 新增前端装配层 `apps/web/src/scene/` 9 模块 1,876 行 + `engine/scene/` 3 组件 437 行 + `types/layout.ts`(235) + `api/layouts.ts`(47) + `state/useAssembledScene.ts`(123) + 测试 2 文件 982 行。
+- 九模块：A 资产注册表 / B 资产选择器 / C 场景装配 / D 对象注册表 / E 主题与光照 / F R3F 适配 / G 异步加载 / H 性能与 LOD / I 版本与增量。
+- 新增 `M5.4-DELIVERY.md`、`tasks/handoffs/M5.4.md`；前端首次具备测试基础设施（vitest + jsdom + RTL）。
+- 实测：`tsc --noEmit` 0 error；`vitest run` **40 passed**（28 + 12）；`vite build` EXIT 0（745 modules，1,233 kB / gzip 379 kB）；后端全量 **283 passed** 不回归。无新表、无新路由（仍 27 表 / 65 路由 / head `c4a91e2f7b08`）。
+- 修的真 bug（3）：`themeSignature()` 无参调用只哈希全局表 → 换主题时 Scene Version 认不出视觉变化；`useAssembledScene` 用几何哈希 `layout.layoutId` 当对外 ID（应为 store slug）；测试夹具 3 处签名/参数错。
+- 兼容保证：`dataSource` 默认 `'static-city'`，旧 33 栋静态城市路径逐字保留；资产全为程序化占位（`uri: null`），加载器能力用 mock loader 验证。
+
+## 2026-12-09 — M5.3 程序化布局引擎交付
+
+- 新增 `layout/` 16 文件 3,192 行 + `models/layout.py`（2 表）+ API 9 端点 + migration `c4a91e2f7b08`。
+- 新增 `M5.3-DELIVERY.md`、`tasks/handoffs/M5.3.md`；两份测试 `test_layout.py`(21) + `test_layout_persistence.py`(11)。
+- 实测：专项 32 passed、全量 **283 passed**、双库迁移往返 10 次 EXIT 0、`tsc` 0 error；路由 56→65、表 25→27。
+- 性能基准（真实）：`n=100` placement 5.1ms + collision 13.2ms；`n=500` 20.6 + 243.4ms；`n=1000` 52.7 + 772.9ms。
+- 修的真 bug（6）：`_summary` 用几何哈希当对外 ID（`LayoutNotFoundError` 6 用例同根）、`layout_version` 取引擎值不升版、`@dataclass(slots=True)` 无 `__dict__`、`pydantic 2.13` 的 `model_dump_json` 不接 `sort_keys`、ORM/migration 缺 `idempotency_key` 列、`_translate` 只认 `LayoutError` 致草稿不存在返 500。
+- 仅 `slot_ring` 纳入主链；道路为 2D 网格 A\*；`layout` 单列 JSONB。
+
 ## 2026-12-08 — M-Efficiency.2 PART 0：DeepSeek Agent Efficiency Protocol 落规范
 
 - **仅改** `DEVELOPMENT_RULES.md`；不改业务功能、数据库、M1–M5.2 代码。

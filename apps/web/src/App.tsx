@@ -8,8 +8,11 @@ import { Inspector } from '@/ui/Inspector';
 import { Legend } from '@/ui/Legend';
 import { KnowledgeDetail } from '@/ui/KnowledgeDetail';
 import { InteriorOverlay } from '@/ui/InteriorOverlay';
+import { LearningPanel } from '@/ui/learning/LearningPanel';
+import { dispatchNavigation } from '@/navigation/navigationStore';
 import { setRuntimeDistricts } from '@/data/runtimeDistricts';
 import { useCityData } from '@/state/CityDataContext';
+import { useAssembledScene } from '@/state/useAssembledScene';
 import {
   CITY_OVERVIEW_POSITION,
   focusBuilding,
@@ -32,6 +35,33 @@ import type {
   KnowledgeNode,
   SceneFocus,
 } from '@/types/city';
+import { MATERIAL_THEMES, type MaterialThemeId } from '@/scene/materialTheme';
+import type { SceneDataSource } from '@/scene/adapter';
+import type { ScenePerformanceReport } from '@/scene/perfStats';
+import { formatPerfReport } from '@/scene/perfStats';
+
+/**
+ * 装配模式的开关来源（M5.4）。
+ *
+ * 优先级：URL `?layout=lay-xxx` > `VITE_LAYOUT_ID` > 关闭。
+ * **默认关闭**：没有 layout 就走旧静态城市，M2 行为零变化（§七 不重写场景）。
+ * 用 URL 而不是 UI 按钮，是因为这是开发/验收期的数据源切换，不是业务功能。
+ */
+function readLayoutId(): string | null {
+  if (typeof window === 'undefined') return null;
+  const fromUrl = new URLSearchParams(window.location.search).get('layout');
+  if (fromUrl) return fromUrl;
+  const fromEnv = import.meta.env.VITE_LAYOUT_ID;
+  return typeof fromEnv === 'string' && fromEnv.length > 0 ? fromEnv : null;
+}
+
+/** 主题覆盖：URL `?theme=neon-purple`，非法值忽略（不猜）。 */
+function readTheme(): MaterialThemeId | undefined {
+  if (typeof window === 'undefined') return undefined;
+  const raw = new URLSearchParams(window.location.search).get('theme');
+  if (!raw) return undefined;
+  return (MATERIAL_THEMES as Record<string, unknown>)[raw] ? (raw as MaterialThemeId) : undefined;
+}
 
 /** 镜头聚焦时使用的固定观察方位（与当前相机位置解耦，保证多次点击结果一致） */
 const FOCUS_FROM = new THREE.Vector3(...CITY_OVERVIEW_POSITION);
@@ -62,6 +92,13 @@ export default function App() {
   const [cameraCommand, setCameraCommand] = useState<CameraCommand | null>(null);
   const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
+  /**
+   * 学习面板开关（M5.5 Module G）。
+   *
+   * **默认关闭**：不打开就不发任何 `/learning/*` 请求，静态城市模式零影响。
+   * 只有存在 `layoutId` 时按钮才出现 —— 没有布局就没有学习闭环可接。
+   */
+  const [learningOpen, setLearningOpen] = useState(false);
   const [forceTier, setForceTier] = useState<QualityTier | null>(() => {
     if (typeof window === 'undefined') return null;
     const param = new URLSearchParams(window.location.search).get('tier');
@@ -69,6 +106,40 @@ export default function App() {
   });
 
   const { tier, profile, handleSample } = usePerfTierDecision(forceTier, emitPerf);
+
+  // ---- M5.4 装配模式（默认关闭，URL/env 提供 layoutId 才开）
+  const layoutId = useMemo(readLayoutId, []);
+  const themeOverride = useMemo(readTheme, []);
+  const [dataSource, setDataSource] = useState<SceneDataSource>(
+    layoutId ? 'assembled-layout' : 'static-city',
+  );
+  const [scenePerf, setScenePerf] = useState<ScenePerformanceReport | null>(null);
+  const [themeState, setThemeState] = useState<MaterialThemeId | undefined>(themeOverride);
+  const assembled = useAssembledScene({
+    layoutId: dataSource === 'assembled-layout' ? layoutId : null,
+    theme: themeState,
+  });
+  const handleSceneReport = useCallback((report: ScenePerformanceReport) => {
+    setScenePerf(report);
+  }, []);
+
+  /**
+   * 装配失败自动回退静态城市。
+   *
+   * **为什么不静默**：回退后 `dataSource` 变回 `'static-city'`，页面顶部会显示
+   * 一条原因提示 —— 让人知道「现在看到的是旧城市，不是布局」，避免把假象当验收。
+   */
+  useEffect(() => {
+    if (dataSource === 'assembled-layout' && assembled.status === 'error') {
+      setDataSource('static-city');
+    }
+  }, [assembled.status, dataSource]);
+
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) =>
+      prev === undefined ? 'neon-purple' : prev === 'neon-purple' ? 'memory-gold' : undefined,
+    );
+  }, []);
 
   // DB 城区元数据到达后写入运行时注册表：几何/镜头/UI 标签统一取同一真源。
   useEffect(() => {
@@ -172,6 +243,17 @@ export default function App() {
   const handleCloseNode = useCallback(() => setActiveNodeId(null), []);
   const handleTierChange = useCallback((next: QualityTier | null) => setForceTier(next), []);
 
+  /**
+   * 从知识点详情进入学习闭环。
+   *
+   * 两件事：把导航定位到这个 `nodeRef`（Module A），再打开学习面板。
+   * 详情弹层保持打开 —— 用户可能一边看定义一边答题，关掉反而打断。
+   */
+  const handleStartLearning = useCallback((nodeRef: string) => {
+    dispatchNavigation({ type: 'focus-node', nodeRef });
+    setLearningOpen(true);
+  }, []);
+
   const detailNode = activeNodeId
     ? detail.knowledgeNodes.find((n) => n.id === activeNodeId) ?? null
     : null;
@@ -200,10 +282,47 @@ export default function App() {
         profile={profile}
         buildings={buildings}
         knowledgeMap={knowledgeMap}
+        dataSource={dataSource}
+        assembledScene={assembled.context?.data ?? null}
+        onSceneReport={handleSceneReport}
       />
 
       <BrandHeader />
       {isMock && <div className="mock-badge">MOCK DATA</div>}
+
+      {/* M5.4：装配模式的显式标识。没有这行，看的人分不清当前渲染的是哪套数据。 */}
+      {dataSource === 'assembled-layout' && (
+        <div className="scene-source" data-state={assembled.status}>
+          {assembled.status === 'loading' && <p>正在装配布局 {layoutId} …</p>}
+          {assembled.status === 'ready' && assembled.context && (
+            <p>
+              LAYOUT {assembled.context.data.sceneVersion.layoutId.slice(0, 12)} ·{' '}
+              {assembled.context.data.objects.length} 对象 ·{' '}
+              {assembled.context.data.diff.reuseRate !== 1
+                ? `diff +${assembled.context.data.diff.added.length}/-${assembled.context.data.diff.removed.length}`
+                : 'stable'}
+              {assembled.validationIssues > 0 && ` · 校验问题 ${assembled.validationIssues}`}
+            </p>
+          )}
+          {scenePerf && (
+            <p className="scene-source__perf">
+              {(() => {
+                const f = formatPerfReport(scenePerf);
+                return `DRAW ${f.drawCalls} · TRI ${f.triangles} · FPS ${f.fps} · ${f.tier}`;
+              })()}
+            </p>
+          )}
+          <button onClick={assembled.reload}>重新装配</button>
+          <button onClick={toggleTheme}>切换主题</button>
+        </div>
+      )}
+
+      {/* M5.5 学习闭环入口：只有存在 layoutId 才出现，静态城市模式不显示死按钮。 */}
+      {layoutId && !learningOpen && (
+        <button className="learn-entry" onClick={() => setLearningOpen(true)}>
+          学习闭环
+        </button>
+      )}
 
       {status !== 'ready' && (
         <div className="server-state" data-state={status} role="status">
@@ -263,8 +382,7 @@ export default function App() {
 
           {!inspectorSpec && focus.kind === 'city' && (
             <div className="hud-hint">DRAG 旋转 · SCROLL 缩放 · RIGHT-DRAG 平移 · CLICK 建筑查看详情</div>
-          )}
-          {focus.kind === 'district' && (
+          )}          {focus.kind === 'district' && (
             <div className="hud-hint hud-hint--district">已聚焦城区 · 点击建筑深入 · RESTORE VIEW 返回全景</div>
           )}
         </>
@@ -286,7 +404,18 @@ export default function App() {
         </>
       )}
 
-      {activeNode && <KnowledgeDetail node={activeNode} onClose={handleCloseNode} />}
+      {activeNode && (
+        <KnowledgeDetail
+          node={activeNode}
+          onClose={handleCloseNode}
+          onStartLearning={layoutId ? handleStartLearning : undefined}
+        />
+      )}
+
+      {/* M5.5 学习闭环：默认不渲染，点「进入学习闭环」才挂载并发请求。 */}
+      {learningOpen && (
+        <LearningPanel layoutId={layoutId} onClose={() => setLearningOpen(false)} />
+      )}
     </div>
   );
 }
