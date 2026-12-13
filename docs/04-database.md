@@ -774,3 +774,108 @@ M3.2 的 `learning_records` 是 `user_id`（`users.id` 的 FK UUID）+ `knowledg
 3. **给 `users` 批量造行** → 未登录流程（`X-Plan-Owner` 匿名 owner）每次写一行假用户，污染用户表。
 
 所以新建 `learning_progress`（owner `String(64)` 无 FK），`learning_records` 保持只读派生（`derive_learning_records()` 恒返回 `not-started`，docstring 已注明「本阶段没有任何写入端点」）。**代价是同一语义存在两张表**，这是已知取舍，理由同时写在 `backend/app/models/learning.py` 的模块 docstring 与 `MODULE_DEPENDENCIES.md` §5.4。
+
+---
+
+## 13. M5.6 世界演化三表（实现现状，实录为准）
+
+M5.5 记录「谁学到了什么」；M5.6 记录「世界因此变了什么」。三表分工：
+
+| 表 | 职责 | 谁的视角 |
+|---|---|---|
+| `evolution_runs` | 一次演化 = 一行：base/target 版本、幂等键、变更集与计划快照、状态机 | 执行器与运维 |
+| `evolution_operations` | 逐操作流水：六类 operation × before/after 语义 diff | 审计与回滚 |
+| `evolution_history` | 版本账本：每次 evolve / rollback 追加一行，**回滚不删历史** | 时间线与 compare |
+
+`worlds` 表同时加一列 `current_evolution_version`（当前演化到第几版）。**它和 `current_blueprint_version` 是两个独立计数器**：前者记「重新生成整座城」，后者记「知识/学习变化驱动的增量演化」，各自前进，不可互相代用。
+
+### 13.1 `evolution_runs`（16 列 / 2 索引 / 2 唯一 / 3 CHECK）
+
+```
+id / slug / owner / world_id / base_version / target_version / status /
+idempotency_key / change_set / plan / checksum / error_code / error_message /
+applied_at / created_at / updated_at
+```
+
+- `owner` 是 `String(64)`，`world_id` 是 `String(128)`，**两者都不是 FK**。理由与 `learning_progress` 一致：owner 在 header 模式是自由字符串、生产是 JWT sub；`world_id` 存 `worlds.slug`（稳定哈希业务标识），世界重建时 UUID 会变而 slug 不变，演化历史必须比世界对象活得久。
+- `uq_evolution_run_owner_slug`：`(owner, slug)` 唯一，`slug` 形如 `evo-<hash12>`。
+- `uq_evolution_run_idempotency`：`(owner, idempotency_key)` 唯一。**幂等键把 `base_version` 算进哈希**（`idempotency_key_for(owner, world_id, base_version, change_checksum)` → `idem-<hash>`）：同一变更在旧版本上重放不得复用新版本的结果，否则「过期请求被当成已完成」会静默跳过真正的演化。
+- `ck_evolution_run_base_version`（≥ 0）/ `ck_evolution_run_target_version`（`target_version >= base_version`）/ `ck_evolution_run_status` 七值：`detected` / `planned` / `validated` / `running` / `applied` / `rolled_back` / `failed`。
+- `change_set` / `plan` 是 JSONB 完整快照。**不把操作摊成列**：操作形状会随图谱 schema 演进而变（新增 entity_type、新增 operation），固化成列会让每次扩展都变成 migration；且这两列只在「展示 diff / 回滚 / 审计」时整体读，没有独立查询需求。
+- `checksum` 是 `ChangeSet` 的语义校验和（`_canonical()` 递归规范化后 sha256），用于幂等与「同一次变更被重复检测」的识别。
+- 两索引：`ix_evolution_run_owner_world`（按世界列最近运行）、`ix_evolution_run_owner_status`（按状态扫未完成）。
+
+### 13.2 `evolution_operations`（15 列 / 2 索引 / 1 唯一 / 6 CHECK）
+
+```
+id / run_id / owner / world_id / seq / entity_type / entity_id / operation /
+source / before / after / version / status / error_message / created_at
+```
+
+- `uq_evolution_operation_run_seq`：`(run_id, seq)` 唯一。`seq` 从 1 连续（`ck_evolution_operation_seq` 保证 ≥ 1，`EvolutionPlan` 的 validator 保证连续性）。
+- `ck_evolution_operation_kind` 六值：`CREATE` / `UPDATE` / `DELETE` / `RELINK` / `REPOSITION` / `VISUAL_STATE_UPDATE`。
+- `ck_evolution_operation_source` 两值：`knowledge` / `learning`。**这是「两类变化分离」在存储层的物理落点**：学习来源的操作只允许 `VISUAL_STATE_UPDATE`，建筑增删只能来自知识来源。答错题永远删不掉一栋楼——不是靠调用方自觉，是靠约束与检测器双向保证。
+- `ck_evolution_operation_entity` 六值：`district` / `building` / `room` / `anchor` / `route` / `visual`。
+- `ck_evolution_operation_status` 五值：`pending` / `applied` / `skipped` / `failed` / `rolled_back`；`ck_evolution_operation_version`（≥ 0）。
+- `before` / `after` 是 JSONB 且**可空**：CREATE 没有 before、DELETE 没有 after。它们存的是语义 diff（只含会变语义的字段），不是整行快照——`_semantic_node()` / `_semantic_relation()` 显式剔除置信度、生成时间等运行期噪声，否则同一变更两次检测会算出不同 checksum。
+- 两索引：`ix_evolution_operation_owner_world`（区间查询 `version > from AND version <= to`，`compare` 的支撑）、`ix_evolution_operation_run_entity`（按 run 查某实体历史）。
+- 无分区无归档：长期高频演化会线性膨胀，当前靠这两个索引覆盖，属于已知边界。
+
+### 13.3 `evolution_history`（12 列 / 1 索引 / 1 唯一 / 4 CHECK）
+
+```
+id / owner / world_id / previous_version / current_version / run_slug /
+action / executed_operations / snapshot_digest / execution_status / reason /
+created_at
+```
+
+- `uq_evolution_history_version`：**`(owner, world_id, current_version)` 唯一**，保证一个世界一个版本号只一行。
+- `ck_evolution_history_previous_version`（≥ 0）/ `ck_evolution_history_current_version`（≥ 1）：版本从 0 起，第一条历史必须落在 1。
+- `ck_evolution_history_action` 两值：`evolve` / `rollback`；`ck_evolution_history_status` 三值：`success` / `failed` / `rolled_back`。
+- **回滚是追加不是删除**：`rollback(target)` 把 `current_evolution_version` 推到 `current + 1`，写一条 `action = "rollback"` 的新历史，原来的 `evolve` 记录原样保留。所以「回滚到 v2」这个动作本身变成 v4，历史可完整重放。
+- `executed_operations` 是本版本实际执行的操作快照（JSONB），`snapshot_digest` 对应 `ChangeSet.checksum`——回滚时不必重算 diff，也不必依赖可能已被覆盖的上游快照。
+- 索引 `ix_evolution_history_owner_world (owner, world_id, created_at)`：按世界拉时间线。
+- `run_slug` 而不是 `run_id`：历史要能在 run 行被清理后仍然自解释。
+
+### 13.4 索引与约束汇总（ORM 实测）
+
+```
+索引 5：ix_evolution_run_owner_world / ix_evolution_run_owner_status /
+        ix_evolution_operation_owner_world / ix_evolution_operation_run_entity /
+        ix_evolution_history_owner_world
+唯一 4：uq_evolution_run_owner_slug / uq_evolution_run_idempotency /
+        uq_evolution_operation_run_seq / uq_evolution_history_version
+CHECK 13：ck_evolution_run_{base_version,target_version,status} /
+          ck_evolution_operation_{entity,kind,source,status,seq,version} /
+          ck_evolution_history_{previous_version,current_version,action,status}
+主键 3：pk_evolution_runs / pk_evolution_operations / pk_evolution_history
+worlds 加列：current_evolution_version + ck_world_evolution_version
+```
+
+> **约束必须双写**：`backend/app/models/world.py` 的 `__table_args__` 起初漏了 `ck_world_evolution_version`（迁移里建了、ORM 里没声明），这会让下一次 `alembic autogenerate` 反向生成一条 `drop_constraint`。已补齐并实测 `world` 三条 CHECK 齐备（`ck_world_evolution_version` / `ck_world_blueprint_version` / `ck_world_status`）。**注解：迁移里写了的约束，ORM 也必须声明，否则 autogenerate 会把它当成「多余约束」删掉。**
+
+### 13.5 迁移链（第 9 支）
+
+```
+4e5b9c2fd496（9 基础）
+→ 89e3d6a33d62（+3 获取）
+→ 5e92ef3279b1（+6 图谱）
+→ 851bc18ac3d9（+2 计划 + learning_sources 13 列大改）
+→ 8f21c4d7ab90（+3 世界）
+→ b7d3e9f24a15（+2 世界规划）
+→ c4a91e2f7b08（+2 布局）
+→ d9f2a71c3e60（+4 学习）
+→ e7a3b91d2f04（+3 演化 + worlds.current_evolution_version）   ← 当前 head
+```
+
+`e7a3b91d2f04_add_world_evolution_3_tables.py`（196 行）的 `down_revision = "d9f2a71c3e60"`。实测 `upgrade head → downgrade -1 → upgrade head` 三步 **EXIT 全 0**，`alembic current` = `e7a3b91d2f04 (head)`，表数 **34**（+ `alembic_version` 实为 35）。
+
+### 13.6 为什么演化流水不塞进 JSONB 或复用既有版本表
+
+三个备选都不成立：
+
+1. **全塞 `evolution_runs.change_set` 一个 JSONB** → 回滚要「按区间取操作」，JSONB 里取不出索引化的 `version > from AND version <= to`；且操作数一多整列膨胀，每次读详情都要拖整个流水。
+2. **复用 `world_blueprints` 版本表** → 蓝图版本是「整城重新生成」的快照（整份 JSONB + checksum），每次演化都产一份完整蓝图会让存储按演化次数 × 城市规模膨胀；而且蓝图快照无法表达「只改了 3 栋楼的视觉态」。
+3. **复用 `world_objects` 的 first/last/removed_in_version 三态** → 那三列只覆盖 blueprint 版本区间，是对象级的「存在区间」，无法记录 RELINK / REPOSITION / VISUAL_STATE_UPDATE 的语义前后值，也无法区分来源是知识还是学习。
+
+所以新建三张表，各管一件事：run 管「这次做了什么」、operation 管「每个实体怎么变的」、history 管「世界到过哪些版本」。

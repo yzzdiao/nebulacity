@@ -19,6 +19,7 @@
  */
 import * as THREE from 'three';
 import type { MaterialPool } from '@/engine/materials';
+import type { VisualLearningState } from '@/types/evolution';
 
 /** §三E 的五套主题。`deepSpace` 是默认（冷、低饱和、远景用）。 */
 export type MaterialThemeId = 'core-blue' | 'neon-purple' | 'holographic-cyan' | 'memory-gold' | 'deep-space';
@@ -195,26 +196,45 @@ export function themeSignature(themes: Record<MaterialThemeId, ThemePalette> = M
 }
 
 /**
- * 建筑状态 → 视觉编码（§三E「建筑状态动态表现」）。
+ * 建筑状态 → 视觉编码（§三E「建筑状态动态表现」，M5.6 扩展为五态）。
  *
- * `masteryStatus` 是 M2 的既有概念，这里只做「状态→视觉参数」的纯映射，
- * 不改动任何材料实例 —— 具体怎么表现由渲染组件决定（本轮不接，M5.5 学习闭环接）。
+ * `status` 是后端演化引擎的五态投影（`VisualLearningState`），M5.5 三态是其子集。
+ * 这里只做「状态→视觉参数」的纯映射，不改动任何材质实例 ——
+ * 具体表现由 M5.6.6 Visual Adapter 消费。
+ *
+ * 五态语义（与 learning_detector.py 的 due>weak>mastered>learning>not-started 对齐）：
+ * - not-started 低饱和无光环 / learning 基础发光+旋转环 / mastered 高亮强环
+ * - weak 金色偏弱发光+脉冲光环（薄弱提醒，不删建筑）
+ * - due 高亮闪烁+最强光环（时间驱动的临时态）
  */
 export interface StatusVisual {
   saturation: number;
   emissiveScale: number;
   haloOpacity: number;
-  /** 是否显示旋转环（进阶/已掌握用）。 */
+  /** 是否显示旋转环（进阶/已掌握/待复习用）。 */
   showOrbit: boolean;
+  /** 是否脉冲闪烁（weak/due 的提醒态）。 */
+  pulse: boolean;
 }
 
-export function statusVisual(status: 'not-started' | 'learning' | 'mastered'): StatusVisual {
+export function statusVisual(status: VisualLearningState): StatusVisual {
   switch (status) {
+    case 'due':
+      return { saturation: 1.3, emissiveScale: 1.5, haloOpacity: 1, showOrbit: true, pulse: true };
+    case 'weak':
+      return { saturation: 0.9, emissiveScale: 0.85, haloOpacity: 0.75, showOrbit: false, pulse: true };
     case 'mastered':
-      return { saturation: 1.15, emissiveScale: 1.35, haloOpacity: 0.9, showOrbit: true };
+      return { saturation: 1.15, emissiveScale: 1.35, haloOpacity: 0.9, showOrbit: true, pulse: false };
     case 'learning':
-      return { saturation: 1, emissiveScale: 1, haloOpacity: 0.55, showOrbit: true };
+      return { saturation: 1, emissiveScale: 1, haloOpacity: 0.55, showOrbit: true, pulse: false };
     case 'not-started':
-      return { saturation: 0.65, emissiveScale: 0.6, haloOpacity: 0, showOrbit: false };
+      return { saturation: 0.65, emissiveScale: 0.6, haloOpacity: 0, showOrbit: false, pulse: false };
   }
+}
+
+/** 兼容 M5.5 三态调用点：`MasteryStatus` 是五态的子集，直接透传。 */
+export function masteryStatusVisual(
+  status: 'not-started' | 'learning' | 'mastered',
+): StatusVisual {
+  return statusVisual(status);
 }

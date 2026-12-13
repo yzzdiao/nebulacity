@@ -1,7 +1,7 @@
 # MODULE_DEPENDENCIES — 改动影响面矩阵
 
 > **职责唯一**：改 X 时告诉你「要读/要测谁」。每次任务用它确定直接依赖，禁止全库扫描。
-> 依据 2026-12-10 一次性审计（包文件数/行数）与已读源码，不逐文件读取。
+> 依据 2026-12-12 一次性审计（包文件数/行数）与已读源码，不逐文件读取。
 
 ---
 
@@ -36,20 +36,21 @@ api/v1/endpoints/*  → deps_* → service → store(Protocol) → pg_store → 
 
 | 包 | 直接依赖 | 被谁依赖 | 改动后最小验证 |
 |---|---|---|---|
-| `models/`（9 文件 / 1,808 行） | `core.database` | 所有 store/repository | `alembic upgrade/downgrade` + `test_persistence.py` |
-| `api/`（26 / 3,000） | 所有 service + deps | 前端 | `test_api.py` + 路由计数 |
-| `learning/`（12 / 4,075） | `layout.store`(只读)、`world_planning.store`(只读)、`ai`(只读)、`models.learning` | `api/v1/endpoints/learning.py`；前端 Module G 只读其 DTO | `test_learning.py` + `test_learning_persistence.py` |
-| `layout/`（16 / 3,192） | `layout.schemas`、`world.mapping`(关系表)、`world_planning.store`(只读草稿)、`knowledge_graph.store`(只读版本) | `api/v1/endpoints/layout.py`；M5.4 渲染层与 M5.5 学习层只读 `SpatialLayoutResult` | `test_layout.py` + `test_layout_persistence.py` |
-| `world_planning/`（15 / 5,682） | `world.mapping/layout/builder`、`knowledge_graph.store`(只读)、`ai` | `api/v1/endpoints/world_planning.py`；**`layout.service` 与 `learning.service` 只读其 store** | `test_world_planning.py` + `test_world.py` |
-| `world/`（10 / 3,765） | `knowledge_graph`(只读版本)、`models.world` | 前端 Adapter、`world_planning.assembler` | `test_world.py` |
-| `knowledge_graph/`（12 / 2,602） | `models.knowledge_graph`、`ai`、`knowledge_plans`、`acquisition` | `world` / `world_planning` 只读 | `test_knowledge_graph.py` + `test_persistence.py` |
-| `knowledge_plans/`（9 / 3,145） | `ai`、`models.knowledge_plans` | `knowledge_graph` | `test_knowledge_plans.py` |
-| `acquisition/`（25 / 3,480） | `ai`、`models.acquisition` | `knowledge_graph` 绑定校验 | `test_acquisition.py` |
-| `ai/`（13 / 1,653） | `core.config` | plans/graph/acq/planning/learning | `test_ai.py` |
-| `core/`（7 / 770） | 无 | 全局 | `test_errors.py` + `test_layers.py` |
-| `repositories/`（5 / 822） | `models` | 各 pg_store | 随所属模块 |
-| `schemas/`（10 / 314） | `pydantic` | 各 service | 随所属模块 |
-| `services/`（7 / 218） | `repositories` | M3.3 世界聚合 | `test_api.py` + `test_m331.py` |
+| `models/`（10 文件 / 1,630 行） | `core.database` | 所有 store/repository | `alembic upgrade/downgrade` + `test_persistence.py` |
+| `api/`（31 / 2,871） | 所有 service + deps | 前端 | `test_api.py` + 路由计数 |
+| `evolution/`（10 / 1,734） | `models.evolution`、`core.uow`、`evolution.schemas`；**不依赖任何其他领域包** | `api/v1/endpoints/evolution.py`；前端 `scene/evolutionAdapter.ts` 只读其 DTO | `test_evolution.py` + `test_evolution_e2e.py`（mock 与 PG 各一轮） |
+| `learning/`（12 / 3,377） | `layout.store`(只读)、`world_planning.store`(只读)、`ai`(只读)、`models.learning` | `api/v1/endpoints/learning.py`；前端 Module G 只读其 DTO；`evolution` 只读其进度记录 | `test_learning.py` + `test_learning_persistence.py` |
+| `layout/`（16 / 2,715） | `layout.schemas`、`world.mapping`(关系表)、`world_planning.store`(只读草稿)、`knowledge_graph.store`(只读版本) | `api/v1/endpoints/layout.py`；M5.4 渲染层与 M5.5 学习层只读 `SpatialLayoutResult` | `test_layout.py` + `test_layout_persistence.py` |
+| `world_planning/`（15 / 4,606） | `world.mapping/layout/builder`、`knowledge_graph.store`(只读)、`ai` | `api/v1/endpoints/world_planning.py`；**`layout.service` 与 `learning.service` 只读其 store** | `test_world_planning.py` + `test_world.py` |
+| `world/`（10 / 3,043） | `knowledge_graph`(只读版本)、`models.world` | 前端 Adapter、`world_planning.assembler`、`evolution`（CAS 更新 `current_evolution_version`） | `test_world.py` |
+| `knowledge_graph/`（12 / 2,118） | `models.knowledge_graph`、`ai`、`knowledge_plans`、`acquisition` | `world` / `world_planning` 只读 | `test_knowledge_graph.py` + `test_persistence.py` |
+| `knowledge_plans/`（9 / 2,482） | `ai`、`models.knowledge_plans` | `knowledge_graph` | `test_knowledge_plans.py` |
+| `acquisition/`（25 / 2,884） | `ai`、`models.acquisition` | `knowledge_graph` 绑定校验 | `test_acquisition.py` |
+| `ai/`（13 / 1,247） | `core.config` | plans/graph/acq/planning/learning | `test_ai.py` |
+| `core/`（7 / 562） | 无 | 全局（`uow` 被 `evolution` 单事务执行器直接使用） | `test_errors.py` + `test_layers.py` |
+| `repositories/`（5 / 645） | `models` | 各 pg_store | 随所属模块 |
+| `schemas/`（10 / 217） | `pydantic` | 各 service | 随所属模块 |
+| `services/`（7 / 167） | `repositories` | M3.3 世界聚合 | `test_api.py` + `test_m331.py` |
 
 ## 2. 前端包依赖
 
@@ -65,14 +66,15 @@ data/*    → engine/city/buildings（静态城市回退路径）
 
 | 包 | 文件 / 行数 | 改动后验证 |
 |---|---|---|
-| `types/` | 4 / 1,010 | `npx tsc --noEmit` |
-| `data/` | 6 / 815 | `npx tsc --noEmit` + `npx vite build` |
-| `engine/` | 23 / 2,816 | `npx tsc --noEmit` + `npx vitest run` + 视口抽查（不得随意改） |
-| `scene/` | 11 / 2,858（9 模块 1,876 + 测试 982） | `npx tsc --noEmit` + `npx vitest run` |
-| `navigation/` | 3 / 372 | `npx tsc --noEmit` + `npx vitest run`（learning.test.ts 第二组） |
-| `state/` | 3 / 937 | `npx tsc --noEmit` + `npx vitest run` |
-| `api/` | 11 / 700 | `npx tsc --noEmit` |
-| `ui/` | 14 / 1,511（含 `ui/learning/` 7 文件 1,137） | `npx tsc --noEmit` + `npx vitest run` |
+| `types/` | 5 / 1,248（含 `evolution.ts` 217） | `npx tsc --noEmit` |
+| `data/` | 6 / 747 | `npx tsc --noEmit` + `npx vite build` |
+| `engine/` | 23 / 2,524 | `npx tsc --noEmit` + `npx vitest run` + 视口抽查（不得随意改） |
+| `scene/` | 13 / 3,055（9 模块 + `evolutionAdapter` + 3 测试文件） | `npx tsc --noEmit` + `npx vitest run` |
+| `navigation/` | 3 / 292 | `npx tsc --noEmit` + `npx vitest run`（learning.test.ts 第二组） |
+| `state/` | 3 / 536 | `npx tsc --noEmit` + `npx vitest run` |
+| `api/` | 11 / 756（含 `evolution.ts` 124） | `npx tsc --noEmit` |
+| `ui/` | 15 / 1,568（含 `ui/learning/` 7 文件 + learning.test.ts） | `npx tsc --noEmit` + `npx vitest run` |
+| `ui/styles.css` | 1 / 1,651 | `npx vite build` + 视口抽查 |
 
 ## 3. 高频改动的最小读取集（直接查表，不扩大）
 
@@ -158,3 +160,64 @@ ui/learning/*.tsx
 - **`learningVisual()` 是五态唯一映射入口**：三个面板不得各自 `if (status === ...)`。§三 G。
 - **`recall_attempts` 的唯一键是 `(owner, attempt_id)`**，不是全局 `attempt_id` —— 两个用户各自生成同一 `attempt_id` 不得互相冲突。§三 H 用户隔离。
 - **`learning_records`（M3.2）保持只读派生不动**：它的 `user_id` 是 `users.id` 的 FK UUID，与 owner 字符串体系不通；M5.5 新建 `learning_progress`（owner String(64)，无 FK）。同一语义两张表是**已知取舍**，理由写在 `models/learning.py` 的模块 docstring 里。
+
+---
+
+## 6. M5.6 世界演化引擎（2026-12-12 交付）
+
+### 6.1 后端依赖方向
+
+```
+api/v1/endpoints/evolution.py
+  → api/v1/deps_evolution.py          （owner / writer 闸门 / store / service）
+    → evolution/service.py            （编排：检测→规划→校验→prepare 幂等→单 UoW 执行→历史→回滚）
+      → evolution/detectors.py        （M5.6.1 纯函数，不 IO）
+      → evolution/learning_detector.py（M5.6.2 纯函数，不 IO）
+      → evolution/planner.py          （M5.6.3 纯函数，不 IO）
+      → evolution/{store,repository,pg_store}.py（协议与两实现）
+      → core/uow.py                   （PG 路径单事务）
+      → models/{evolution,world}.py   （三张新表 + worlds.current_evolution_version）
+```
+
+**关键新增依赖**：`evolution/service.py` 是**唯一**同时持有 `store`（演化表）与 `session_factory`（执行 `worlds` 的 CAS 更新）的模块。`_use_pg` 由 `session_factory is not None` 判定 —— 传单 session 会被当成内存模式，这是 `deps_evolution.py` 必须传 `get_session_factory()` 而不能传 `session` 的原因。
+
+**单向依赖**：`evolution/*` 不 import `api/*`、不 import `learning/service.py`（学习进度由调用方传入，演化只读）。`detectors` / `learning_detector` / `planner` 三个纯函数模块**不 import 任何 store、不碰数据库、不碰 AI** —— 六个检测/规划分支能在无 IO 下端到端穷举。
+
+### 6.2 前端依赖方向
+
+```
+scene/evolutionAdapter.ts
+  → types/evolution.ts           （五态枚举 + 六操作枚举，camelCase）
+  → scene/assembly.ts            （assemblePartial，结构增量）
+  → scene/objectRegistry.ts      （业务 sceneObjectId，非 three uuid）
+  → scene/materialTheme.ts       （statusVisual 五态 → 材质参数）
+
+api/evolution.ts → api/client.ts（apiGet 读 / apiWrite 写，写后失效 /api/v1/evolution 前缀）
+```
+
+`createEvolutionVisualStore` 与 `navigation/navigationStore.ts` **同构**：都是 `useSyncExternalStore` 旁路，不进 React Context。两者互不 import。
+
+### 6.3 高频改动的最小读取集（M5.6 增补）
+
+| 要改的东西 | 只读这些 | 跳过这些 |
+|---|---|---|
+| 知识变化检测口径 | `evolution/detectors.py` + `test_evolution.py` 的 e01 组 | 学习检测 / 执行器 / 前端 |
+| 学习五态判定 | `evolution/learning_detector.py` + `test_evolution_e2e.py` 的 `test_s06b_classify_states_are_monotonic` | 知识检测 / 前端渲染 |
+| 操作排序与校验规则 | `evolution/planner.py` + `test_evolution.py` 的 e03 组 | 检测器 / 事务 |
+| 执行器事务与幂等 | `evolution/service.py` 的 `_execute_pg` / `execute` + `evolution/repository.py` + `test_evolution.py` 的 e04/e09 | 纯函数层 |
+| 版本与回滚语义 | `evolution/service.py` 的 `rollback` / `_rollback_pg` / `history` / `compare` + `test_evolution.py` 的 e05/e06 | 检测 / 规划 |
+| 演化端点 | `api/v1/endpoints/evolution.py` + `deps_evolution.py` + `api/evolution.ts` + `docs/05-api.md` | 领域算法 |
+| 五态视觉投影（前端） | `scene/evolutionAdapter.ts` 的 `applyVisualStates` + `types/evolution.ts` + `evolutionAdapter.test.ts` 的 F1/F4/F4b | 结构增量 / 后端 |
+| 结构增量应用（前端） | `scene/evolutionAdapter.ts` 的 `applyStructuralOperations` + `scene/assembly.ts` 的 `assemblePartial` + F2/F3 | 视觉投影 / 后端 |
+
+### 6.4 硬边界（M5.6 增补，不得越界）
+
+- **学习检测器在代码路径上不产结构操作**。`diff_learning_progress` 的每个分支都只返回 `VISUAL_STATE_UPDATE` + `entity_type="visual"`，没有 CREATE/DELETE/RELINK 的分支。想加新视觉态就往五态枚举里加，**不要给学习检测器加结构分支** —— 这是「答错题不删楼」的物理保证（§三 M5.6.2）。
+- **演化引擎不写 `learning_*` 表**。`visual_state()` 只读进度做投影，掌握度归 M5.5 的 `submit_attempt`。任何「演化侧顺手改掌握度」的写法都是越界。
+- **`node_ref` 映射不到真实建筑时跳过，不建楼**。`project_visual_states` 只投影 `trace_index` 里 `sb-` 前缀的条目；`applyVisualStates` 对未知 `buildingId` 记 `skipped` 而**不新增对象**。
+- **执行器必须三件套齐全**：`unit_of_work` + `pg_advisory_xact_lock` + CAS 条件更新。锁解决并发进入，CAS 解决「锁住后仍读旧版本」，UoW 解决半截写入。**不要把 `_execute_pg` 拆成多个短事务**（M5.5 的 `save_progress` + `create_attempt` 两次独立事务就是反面教材）。
+- **`prepare()` 与 `execute()` 共用 `(run_id, seq)`**：`prepare` 落 `version=0` 占位，`execute` 必须在 `add_operations` 前调 `repository.delete_operations_for_run()`。内存 store 的同键覆盖会掩盖漏写，只有 PG 会撞 `uq_evolution_operation_run_seq` —— 改这里必须跑 PG 专项。
+- **`EvolutionWriterDep` 不是装饰**：生产环境 `identity.authenticated=False` 直接 403 `EVOLUTION_AUTH_REQUIRED`。`detect/learning` 与 `visual-state` 虽然不落库也算写端点（它们处理用户学习数据）。
+- **`body.owner` 只作来源校验**：端点用认证身份的 owner，与 body 不一致返回 403 `EVOLUTION_FORBIDDEN`。绝不按 body 归属落库。
+- **回滚幂等键含 `current`**：`rollback:{owner}:{world_id}:{target}:{current}`。同一目标在不同 current 下再回滚是**新的合法回滚**（版本继续前进）。把它当成「重复请求」去改，会破坏 §三 M5.6.5「回滚作为新版本追加」。
+- **`evolutionAdapter.ts` 不 import `three`**：只碰类型与纯数据，`applyVisualStates` 返回新的 scene 对象而非改 Three 实例 —— 这条也保证适配器能在 jsdom 下测试。

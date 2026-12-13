@@ -13,6 +13,19 @@ export { getKnowledge, getKnowledgeRelations } from './knowledge';
 export { getDistrict, getWorld } from './world';
 export { getLayout, getLayoutValidation, listLayouts } from './layouts';
 export {
+  compareEvolutionVersions,
+  detectKnowledgeChanges,
+  detectLearningChanges,
+  executeEvolution,
+  getEvolutionHistory,
+  getEvolutionRun,
+  getEvolutionVersion,
+  listEvolutionRuns,
+  prepareEvolution,
+  projectVisualStates,
+  rollbackEvolution,
+} from './evolution';
+export {
   generateCue,
   generateQuestions,
   getCue,

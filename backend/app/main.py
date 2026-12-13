@@ -56,11 +56,12 @@ app = FastAPI(
 
 # 开发环境只放行本地前端；配置可经 .env 覆盖，避免前端直连数据库。
 # M4.1 起放行 POST：Playground 需要写请求体（此前只有只读 GET）。
+# M5.5 起放行 PATCH（线索修订）；M5.6 全部写端点用 POST，无需 DELETE/PUT。
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_allow_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
     allow_headers=["*"],
 )
 

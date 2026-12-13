@@ -14,6 +14,9 @@ M5 世界生成链：图谱版本(snapshot) → 规划(world_planning) → 蓝�
 
 两条线**单向**：M5 只读 M4 的已提交版本，绝不写知识层。
 
+> **M5.6 追加第三条链（演化链）**：`知识与学习状态变化 → 检测(evolution.detectors / learning_detector) → 规划(planner) → 校验 → 执行(单事务 CAS) → 版本与历史(evolution_history) → 前端 Visual Adapter`。
+> 这条链**只读**前两条链的产物（图谱快照、布局结果、学习进度），写的是自己的 `evolution_*` 三表与 `worlds.current_evolution_version`。核心分离：**知识变化驱动结构变化，学习状态变化只驱动视觉表现**。
+
 ## 2. 后端分层（Controller / Service / Repository）
 
 | 层 | 位置 | 规则 |
@@ -79,6 +82,35 @@ find_attempt(attempt_id, owner)  命中 → _replay() 原样返回：不调模�
 
 **幂等在模型调用之前**：`find_attempt` 是 `submit_attempt` 的第一个动作。重复提交直接重放首次结果（`replayed=True`），`attemptCount` 与 `learningDurationMs` 都不变 —— 网络重试不会把「答了 1 次」变成「答了 3 次」。
 
+### 3.1d M5.6 世界演化（一次完整演化，`evolution/service.py`）
+```
+detect_knowledge()   diff_graph_snapshots(纯函数) + diff_layouts_for_evolution → ChangeSet(含 checksum)
+detect_learning()    diff_learning_progress(纯函数) → ChangeSet(只含 VISUAL_STATE_UPDATE)
+→ plan_changes()     六类操作排序 DELETE→CREATE→RELINK→REPOSITION→UPDATE→VISUAL_STATE_UPDATE
+→ validate_plan()    五项 error + 两项 warning；有 error 则 prepare 直接 422
+→ prepare()          idempotency_key_for(owner,world,base_version,checksum) → ensure_run(detected)
+                     + add_operations(version=0 占位)
+→ execute()          ① status=="applied" → 直接 replay（幂等短路，不推进版本）
+                     ② 请求 base_version 必须等于 record.base_version
+                     ③ current_version 必须等于 base_version
+                     ④ 进单事务（PG）：
+                        pg_advisory_xact_lock(owner,world_id)
+                        → get_world(必存在)
+                        → UPDATE worlds SET current_evolution_version=target
+                             WHERE id=? AND current_evolution_version=base_version
+                             rowcount!=1 ⇒ 409 版本冲突
+                        → delete_operations_for_run(清 version=0 占位)
+                        → add_operations(version=target) + add_history(evolve,success)
+                        → update_run(applied)
+→ rollback(target)   0 <= target < current → 写 current+1 新版本 + history(rollback)
+                     原 evolve 历史保留（追加不删除）
+```
+**三类版本号不可混用**：`revision`（行级乐观锁）/ `current_blueprint_version`（结构第几版）/ `current_evolution_version`（世界第几次变化）。混用会让「回滚到蓝图 v2」与「回滚到演化 v3」产生歧义。
+
+**学习态永远不写回结构**：`diff_learning_progress` 的每个分支只产 `VISUAL_STATE_UPDATE` + `entity_type="visual"`，代码路径上不存在 CREATE/DELETE —— 「答错题不删楼」是物理保证，不是约定。
+
+**为什么锁 + CAS 都要**：锁解决「两个请求同时进入」，CAS 解决「拿到锁后仍读到旧版本」。只做锁，在跨进程连接池下仍可能覆盖；只做 CAS，并发冲突会变成高频 409 噪音。
+
 ### 3.2 M5.1 蓝图生成（`world/service.py:151 generate()`）
 ```
 get_version() → world_id_for() → ensure_world() → load_objects() 建 previous_index
@@ -124,6 +156,28 @@ isCompatibleLayout / hasUsableCoordinateContract   主版本不符或坐标契�
 ```
 **为什么装配层不 import three**：装配是纯数据变换，能在 Node/jsdom 下直接跑测试（当前 40 项就是这样跑的），也让「数据对不对」与「画得好不好」可以分开验证。
 
+### 4.2 M5.6 视觉演化通道（`scene/evolutionAdapter.ts`，两条独立入口）
+
+```
+视觉态（学习驱动）：
+POST /evolution/visual-state ──→ applyVisualStates(scene, response)
+                                   只改受影响建筑 renderParams（五态）
+                                   未变对象保持原引用；failed 降级 not-started
+                                   未知 buildingId 记 skipped，不建楼
+                                 ──→ createEvolutionVisualStore（useSyncExternalStore 旁路）
+                                 ──→ R3F 按 renderParams 走 statusVisual 五态
+
+结构态（知识驱动）：
+detect → prepare → execute ──→ applyStructuralOperations(scene, nextLayout, operations, registry)
+                                   只走 CREATE/UPDATE/DELETE/RELINK/REPOSITION
+                                   VISUAL_STATE_UPDATE 与 entityType==='visual' 一律忽略并计数
+                                 ──→ assemblePartial 局部替换受影响实体
+```
+
+**两条入口互不调用**：视觉态入口不产结构操作，结构入口不碰视觉字段。这是 M5.6.2「学习变化不写结构」在前端的对应实现。
+
+**不重建 Canvas、不动相机**：`applyVisualStates` 返回新的 scene 数据对象（不改 Three 实例），`SceneCanvas` / `CameraRig` 一行未改；`createEvolutionVisualStore` 同 `version` 不通知，避免无意义重渲染。
+
 ## 5. 关键技术决策与原因
 
 | 决策 | 原因 |
@@ -152,14 +206,24 @@ isCompatibleLayout / hasUsableCoordinateContract   主版本不符或坐标契�
 | 导航态与学习态两套 store | 镜头高频变化不能触发学习面板重渲染；`navigationStore` 只在 location/history/route/routeIndex 四个引用变化时广播 |
 | `learningVisual()` 唯一五态入口 | 三处面板各自判状态必然漂移；一个纯函数 + 一组测试锁住语义 |
 | `recall_attempts` 唯一键 `(owner, attempt_id)` | 全局唯一会让两个用户生成同名 `attemptId` 时撞 `UniqueViolation` 500 —— 违反用户隔离（实测发现并修） |
+| 演化引擎不写 `learning_*` 表 | 学习进度归 M5.5；演化只做投影。写回会让「世界演化」变成改掌握度的后门，破坏两条链路隔离 |
+| 演化用独立 `current_evolution_version` | 蓝图版本描述「结构定义第几版」，演化版本描述「世界第几次变化」；节奏不同（一次演化可能只改视觉不动结构），混用会让回滚语义歧义 |
+| 回滚是追加不是删除 | 历史表 `uq_evolution_history_version` 保证一版本一行；删历史会让审计链断裂，也无法回答「这栋楼什么时候出现又消失」 |
+| 回滚幂等键含 `current` | 同一目标在不同 `current` 下再回滚是新的合法回滚（版本继续前进）；只认 `target` 会把正常回滚误判为重复请求 |
+| 执行器锁 + CAS 双保险 | 锁管并发进入，CAS 管「锁住后仍读旧版本」；单靠锁在跨进程连接池下仍可能覆盖 |
+| `prepare` 与 `execute` 共用 `(run_id, seq)` | `prepare` 落 `version=0` 占位是幂等审计需要；`execute` 必须先删占位再插目标版本 —— 内存 store 同键覆盖掩盖了这点，只有 PG 撞 `uq_evolution_operation_run_seq`（实测发现并修） |
+| 学习检测器产 camelCase、校验器需兼容 | 出站模型是 camelCase（`visualState`），校验器原只读 snake（`visual_state`）→ 学习计划全部 `INVALID_VISUAL_STATE`（实测发现并修） |
+| `EvolutionWriterDep` 覆盖 detect/visual-state | 两者虽不落库但处理用户学习数据；匿名 header 自称 owner 就能探测他人掌握度。写端点判据是「是否处理私有数据」，不是「是否写库」 |
 
 ## 6. 详细版位置
 
-- 后端分层与接口：`docs/01-architecture.md` §14（M4.5）/ §15（M5.2）/ §16（M5.3）/ §17（M5.5）
+- 后端分层与接口：`docs/01-architecture.md` §14（M4.5）/ §15（M5.2）/ §16（M5.3）/ §17（M5.5）/ §18（M5.6）
 - 前端装配层：`M5.4-DELIVERY.md` §2（九模块职责表）/ §4（接线路径）
 - 前端学习层：`M5.5-DELIVERY.md` §3（八模块职责表）/ §5（接线路径与五态语义）
+- 演化引擎：`M5.6-DELIVERY.md` §2（六模块职责）/ §7（六个真缺陷）
 - AI 工作流：`docs/06-ai-workflow.md` §13
-- API 端点明细：`docs/05-api.md` §8/§9/§10/§11/§12
+- API 端点明细：`docs/05-api.md` §8/§9/§10/§11/§12/§13
 - 3D 视觉规范：`docs/03-3d-world-spec.md` §12
 - 布局交付报告：`M5.3-DELIVERY.md`
 - 学习闭环交付报告：`M5.5-DELIVERY.md`
+- 演化交付报告：`M5.6-DELIVERY.md`

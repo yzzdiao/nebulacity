@@ -148,10 +148,12 @@ export async function apiGet<T>(path: string, options: RequestOptions = {}): Pro
 }
 
 /**
- * 写成功后需要失效的 GET 缓存前缀。学习闭环里这些读端点都受写影响：
- * 交卷改掌握度与复习计划，生成线索/题目改详情，所以要一起清。
+ * 写成功后需要失效的 GET 缓存前缀。
+ * - `/api/v1/learning`：交卷改掌握度与复习计划，生成线索/题目改详情；
+ * - `/api/v1/evolution`：准备/执行/回滚演化会改 run、历史、版本，
+ *   不清会让「执行后立刻看历史/版本」读到旧快照（M5.6 §三 M5.6.4/5）。
  */
-const LEARNING_CACHE_PREFIXES = ['/api/v1/learning'];
+const WRITE_CACHE_PREFIXES = ['/api/v1/learning', '/api/v1/evolution'];
 
 /**
  * 统一写请求：POST / PATCH / PUT。
@@ -179,7 +181,7 @@ export async function apiWrite<T>(
     options.signal,
   );
 
-  invalidateApiCache(LEARNING_CACHE_PREFIXES.find((prefix) => path.startsWith(prefix)));
+  invalidateApiCache(WRITE_CACHE_PREFIXES.find((prefix) => path.startsWith(prefix)));
   return result;
 }
 

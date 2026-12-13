@@ -417,6 +417,10 @@ describe('material theme', () => {
     expect(statusVisual('mastered').emissiveScale).toBeGreaterThan(statusVisual('not-started').emissiveScale);
     expect(statusVisual('mastered').showOrbit).toBe(true);
     expect(statusVisual('not-started').showOrbit).toBe(false);
+    // M5.6 五态扩展：weak/due 为提醒态 pulse=true，三态保持 pulse=false
+    expect(statusVisual('weak').pulse).toBe(true);
+    expect(statusVisual('due').pulse).toBe(true);
+    expect(statusVisual('learning').pulse).toBe(false);
   });
 
   it('applies theme in place to the shared pool instead of allocating new materials', () => {

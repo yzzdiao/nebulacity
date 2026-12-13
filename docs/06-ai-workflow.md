@@ -368,11 +368,11 @@ M5 接入点见 `M4.5-DELIVERY.md` §七。
 
 ---
 
-## 13. M5.2 世界规划阶段（实现现状，实测为准）
+## 14. M5.2 世界规划阶段（实现现状，实测为准）
 
 设计稿的 LAYOUT / MATERIALIZE 在 M5.1 落地为确定性布局，M5.2 在其前面补了「语义规划」一层：把 M4 图谱转成可审核的 Draft，确认后才交 M5.1 布局。
 
-### 13.1 设计七阶段 → 代码映射（更新）
+### 14.1 设计七阶段 → 代码映射（更新）
 
 | 设计阶段 | 代码落点 | 状态 |
 |---|---|---|
@@ -382,7 +382,7 @@ M5 接入点见 `M4.5-DELIVERY.md` §七。
 | LAYOUT | `app/world/layout.py`（M5.1） | 确定性布局：`stable_id` / `uniform` / `quantize` |
 | MATERIALIZE | `app/world/builder.py::assemble_blueprint` | confirm 时才调用，产出 `WorldBlueprint` |
 
-### 13.2 AI 与规则的分工（M5.2 的核心）
+### 14.2 AI 与规则的分工（M5.2 的核心）
 
 | 谁 | 负责 |
 |---|---|
@@ -394,10 +394,52 @@ M5 接入点见 `M4.5-DELIVERY.md` §七。
 2. **失败降级不阻断**：`_ask()` 失败返回 `None`，后续用规则兜底；M5.2 的产物是规划，建议可缺、结构不可缺（与 M4.2 五阶段失败立刻抛相反）。
 3. **不把 Mock 当真实 AI**：metadata 的 `aiParticipated` 如实标记；测试里 Mock 只在 `useAi=true` 的用例注入，其余 24 项是纯规则路径。
 
-### 13.3 Prompt 版本与留痕
+### 14.3 Prompt 版本与留痕
 
 `PROMPT_VERSION="m5.2.v1"`，三段独立 system prompt（cluster / district / building，失败模式不同），token 上限 3200 / 1600 / 3200。每次外呼（成功或失败）都记 `PlanningStageTrace`：stage / ok / latency / retry / input/output tokens / prompt_chars / error_code / accepted / repaired。JSON Schema 由 `AIService._compose_system()` 自动贴入 system prompt，prompt 不手写字段说明。
 
-### 13.4 确认关卡
+### 14.4 确认关卡
 
 `POST /world-planning/drafts/{id}/confirm` 先校验 `ValidationReport.valid`，无效直接 422 `E_VALIDATION`；通过后一次完成「生成蓝图 + 写版本 + 标 confirmed + 回填」，已 confirmed 幂等短路。`ValidationReport` 七字段齐全（valid / errors / warnings / coverage / duplicateAssignments / missingNodes / invalidRelations），**不采信模型自报 confidence**。
+
+---
+
+## 15. M5.6 世界演化阶段（实现现状，实测为准）
+
+M5.6 在 M5.2 之后加了一层：**结构已经生成好之后，它还怎么变**。这一层的 AI 参与度是**零**，是刻意的设计决定而非未完成。
+
+### 15.1 演化链路里 AI 的真实位置
+
+| 环节 | 谁做 | AI 参与 |
+|---|---|---|
+| 知识变化检测（M5.6.1） | `detectors.diff_graph_snapshots` / `diff_layouts_for_evolution` | 无。纯字段级语义 diff |
+| 学习状态检测（M5.6.2） | `learning_detector.diff_learning_progress` | 无。纯阈值判定，五条 if |
+| 演化规划（M5.6.3） | `planner.plan_changes` + `validate_plan` | **无**。六类操作按固定优先级排序（`DELETE→CREATE→RELINK→REPOSITION→UPDATE→VISUAL_STATE_UPDATE`） |
+| 增量执行（M5.6.4） | `service.execute` / `_execute_pg` | 无。单事务 lock + CAS |
+| 版本与回滚（M5.6.5） | `service.history` / `rollback` | 无 |
+| 视觉适配（M5.6.6） | 前端 `evolutionAdapter.ts` | 无 |
+
+`M5.6.md` §三.3 写的是「AI 建议必经结构/业务/影响范围校验」——**校验器已经就位**（`validate_plan` 五项错误 + 两项警告），但**上游没有 AI 生成路径**。这是真实缺口，写在 `CURRENT_STATUS.md` §4「演化引擎的 AI 规划：未实现」。
+
+### 15.2 为什么这一层不要 AI
+
+三条理由，都是拿 M5.2 的经验换来的：
+
+1. **演化是高频且幂等的**。用户每次提交作答都可能触发视觉态变化。如果每次演化都要一次模型外呼，成本和延迟都不可接受，而收益（排序更聪明）远小于代价。
+2. **演化操作必须可重放、可校验和**。`ChangeSet.checksum` 靠 `_canonical()` 递归规范化后算 sha256，要求**同一输入必然算出同一结果**。模型输出有温度、有措辞差异，会让 checksum 不稳定，幂等键随之失效——同一个变更被反复当成新变更执行。
+3. **M5.6.md 自己划的边界**：§四 架构约束第 2 条「LLM 不直接改 DB」。演化执行器写 `evolution_operations` 与 `worlds.current_evolution_version`，属于直接改库，不能由模型驱动。
+
+### 15.3 若未来接 AI，校验链必须是这样的
+
+`validate_plan` 已按「AI 建议必经校验」的形状建好，接入时要守住三条：
+
+| 校验项 | 错误码 | 挡的是什么 |
+|---|---|---|
+| 版本必须前进 | `VERSION_NOT_ADVANCING` | AI 给出 `target <= base`，会让世界「原地演化」 |
+| 实体 ID 非空 | `EMPTY_ENTITY_ID` | AI 编造 `entity_id`，写进流水后无法追溯 |
+| RELINK 必须有两端 | `RELINK_MISSING_ENDPOINT` | 只给一端的重连会让道路悬空 |
+| 视觉态合法 | `INVALID_VISUAL_STATE` | AI 编出第六种状态名，前端 `statusVisual()` 落到 `default` 分支 |
+| 操作不互斥 | `CONTRADICTORY_OPERATIONS` | 同一实体同时 CREATE 与 DELETE |
+| 缺 `after` / 缺 `before` | 警告 `MISSING_AFTER` / `MISSING_BEFORE` | 不阻断（有些操作天然只有一侧），但要在报告里可见 |
+
+**关键一条**：AI 只能建议「操作列表」，**不能建议坐标、稳定 ID 前缀、checksum**。这三样由规则层派生，与 M5.2 §14.2 第 1 条同一条纪律。

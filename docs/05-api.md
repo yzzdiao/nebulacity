@@ -706,3 +706,86 @@ getReviewQueue({layoutId,limit}, options?)    // GET  /learning/review-queue
 ### 13.5 为什么学习端点不复用 `/world` 聚合
 
 `/world` 是「一次拿齐建筑+知识+关系」的首屏优化。学习端点要的是**按需、按节点、可写**：面板打开哪个节点才取哪个节点的线索与题目，交卷要写三张表。塞进 `/world` 会让首屏背上学习状态查询，也让写操作落在一个名为「世界快照」的只读语义里。
+
+---
+
+## 14. M5.6 世界演化 11 端点（实现现状，实录为准）
+
+M5.6 新增 11 条端点，实测总数 77 → **88**（`/api/v1` 前缀计数；`app.routes` 总 93 含 5 条内建 OpenAPI/文档路由）。全部挂在 `/api/v1/evolution`。
+
+> **口径修正**：M5.5 §13 写「65 → 82」是累加口径。2026-12-12 实测 `len([r for r in app.routes if r.path.startswith('/api/v1')])` 在 M5.6 前为 **77**，之后为 **88**。两个口径差 5，来自历史上按「新增数相加」统计时重复计入与漏计。此后一律以实测为准。
+
+### 14.1 端点总表
+
+| 方法 | 路径 | 请求 | 响应 `data` |
+|---|---|---|---|
+| GET | `/evolution/runs` | `?worldId&limit(1..100)` | `EvolutionRunListResponse{items,total}`，`updatedAt` 倒序 |
+| GET | `/evolution/runs/{run_slug}` | 路径参数 | `EvolutionRunDetail`：run 摘要 + `operations[]` + `requestedOperationCount` |
+| GET | `/evolution/history` | `?worldId&limit(1..200)` | `EvolutionHistoryResponse{worldId,items,total}`，版本倒序 |
+| GET | `/evolution/compare` | `?worldId&from&to` | `EvolutionCompareResponse{worldId,fromVersion,toVersion,items[],total}` |
+| GET | `/evolution/version` | `?worldId` | `EvolutionVersionResponse{worldId,version,owner}` |
+| POST | `/evolution/detect/knowledge` | `KnowledgeDetectionRequest` | `ChangeSet{changeId,source,changes[],checksum,detectorVersion,...}` |
+| POST | `/evolution/detect/learning` | `LearningDetectionRequest` | `ChangeSet`（`source="learning"`，全部 `VISUAL_STATE_UPDATE`） |
+| POST | `/evolution/prepare` | `PrepareEvolutionRequest{owner,changeSet,targetVersion?}` | `EvolutionRunDetail`（`status="detected"`） |
+| POST | `/evolution/execute` | `ExecuteEvolutionRequest{runSlug,baseVersion}` | `ExecuteEvolutionResponse{run,replayed,appliedOperations,targetVersion}` |
+| POST | `/evolution/rollback` | `RollbackRequest{worldId,targetVersion,reason?}` | `RollbackResponse{runSlug,targetVersion,fromVersion,appliedOperations,replayed}` |
+| POST | `/evolution/visual-state` | `VisualStateRequest{worldId,traceIndex,progress[]}` | `VisualStateResponse{owner,worldId,version,items[],schemaVersion}` |
+
+### 14.2 认证闸门（与其他模块的关键差异）
+
+两类依赖分开：
+
+| 端点类别 | 依赖 | 行为 |
+|---|---|---|
+| 5 个 GET | `EvolutionOwnerDep` | 只解析 owner（header 或 JWT），**不要求 `authenticated`** |
+| 6 个 POST | `EvolutionWriterDep` | 生产环境 `identity.authenticated == False` → **403 `EVOLUTION_AUTH_REQUIRED`**；开发环境允许 header 自称 |
+
+> **为什么 `detect/learning` 与 `visual-state` 也算写端点**：这两个端点不落库，但要读用户私有学习状态并回投影结果。若只认「是否写库」，匿名请求带 `X-Plan-Owner: 别人` 就能探测他人掌握度。判据是「是否处理私有数据」，不是「是否写库」。
+>
+> **`body.owner` 不是身份**：`prepare` 的请求体带 `owner`，但服务端用的是认证身份的 owner。两者不一致直接 403 `EVOLUTION_FORBIDDEN`。请求体的 `owner` 只作为「你以为你是谁」的来源校验，绝不据此落库。
+
+### 14.3 错误码映射（`endpoints/evolution.py::_translate`）
+
+| 异常 | HTTP | `errorCode` | retryable |
+|---|---|---|---|
+| `EvolutionNotFoundError` | 404 | `EVOLUTION_NOT_FOUND` | 否 |
+| `EvolutionVersionConflictError` | 409 | `EVOLUTION_VERSION_CONFLICT` | **是** |
+| `EvolutionStateError` | 409 | `EVOLUTION_INVALID_STATE` | 否 |
+| `EvolutionValidationError` | 422 | `EVOLUTION_INVALID_PLAN`（附 `issues[]`） | 否 |
+| `EvolutionSourceError` | 424 | `EVOLUTION_SOURCE_UNAVAILABLE` | 否 |
+| `EvolutionPersistenceError` | 500 | `EVOLUTION_PERSISTENCE_FAILED` | **是** |
+
+`_translate` **只认 `EvolutionError` 一族**，不兼收 `LayoutError` / `LearningError` / `PlanningError`。原因：演化端点的输入是调用方已经组装好的 `ChangeSet`，它不直接读布局库或草稿库；真出现上游错误说明调用方拿错了上游，应让错误如实冒泡成 500 而不是被演化层包装成 424。
+
+### 14.4 四个契约要点
+
+1. **`execute` 的 `baseVersion` 必须等于运行记录的 `baseVersion`**。不一致直接 409，不做「自动校正」。这是防过期覆盖的第一道闸；第二道是事务内 `current_evolution_version = base_version` 的 CAS。
+2. **`execute` 幂等短路在版本推进之前**。`status == "applied"` 时原样返回 `replayed=true`，`targetVersion` 与 `operations` 都不变 —— 网络重试不会把「第 3 次演化」变成「第 5 次演化」。
+3. **`rollback` 的 `targetVersion` 必须满足 `0 <= target < current`**。等于 current 是「回滚到当前」，无意义，422；大于 current 是「前进」，走 `execute` 不走 `rollback`。
+4. **`compare` 只比操作流水，不做净变化聚合**。同一实体在区间内 CREATE 后 DELETE 会出两条 item。要「最终态差异」需重放全部操作或拿两个版本的快照对比 —— 这是刻意的最小实现，不是漏做。
+
+### 14.5 前端消费（`apps/web/src/api/evolution.ts`）
+
+```ts
+listEvolutionRuns(worldId, options?)              // GET  /evolution/runs
+getEvolutionRun(runSlug, options?)                // GET  /evolution/runs/{slug}
+listEvolutionHistory(worldId, options?)           // GET  /evolution/history
+compareEvolutionVersions(worldId, from, to, opts?)// GET  /evolution/compare
+getEvolutionVersion(worldId, options?)            // GET  /evolution/version
+detectKnowledgeChanges(body, options?)            // POST /evolution/detect/knowledge
+detectLearningChanges(body, options?)             // POST /evolution/detect/learning
+prepareEvolution(body, options?)                  // POST /evolution/prepare
+executeEvolution(body, options?)                  // POST /evolution/execute
+rollbackEvolution(body, options?)                 // POST /evolution/rollback
+fetchVisualStates(body, options?)                 // POST /evolution/visual-state
+```
+
+11 个函数全部走 `apiWrite`（含 5 个 GET 用 `apiGet`）。`api/client.ts` 的失效前缀从 `LEARNING_CACHE_PREFIXES` 扩为 `WRITE_CACHE_PREFIXES = ['/api/v1/learning', '/api/v1/evolution']` —— 演化写成功后，学习面板与演化面板的缓存一起失效，因为视觉态与掌握度互相投影。
+
+### 14.6 为什么演化不并进 `/world` 或 `/layouts`
+
+三个理由，都是语义层面的：
+
+1. **时间尺度不同**。`/world` 是「一次拿齐当前世界」，`/layouts` 是「一次算出一版布局」。演化是**跨版本的事务**：它有 `baseVersion`、有 `targetVersion`、有失败与回滚。塞进只读语义会让「读世界」变成「可能推进版本」。
+2. **写端点的认证要求不同**。`/layouts` 与 `/world` 现有的 GET 只要求 owner；演化写端点要求 `authenticated=true`。合并会让整个聚合端点被迫升级认证，破坏既有调用方。
+3. **审计需求不同**。演化必须留下「谁在什么版本上做了什么操作」的不可变记录（`evolution_history` + `evolution_operations`）。`/world` 的响应里没有、也不该有操作流水。

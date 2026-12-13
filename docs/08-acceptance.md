@@ -157,6 +157,69 @@
 
 ---
 
+## K. M5.6 世界演化专项（新增，BLOCKER + REVIEW）
+
+M5.6 引入「世界会变」这件事，它给验收带来一个新的风险：**变化本身可能被滥用**。所以这一节的核心判据不是「能不能变」，而是「该变的变了、不该变的没变」。
+
+### K1. 两类变化必须分离（BLOCKER）
+
+| # | 标准 | 判定方法 |
+|---|---|---|
+| K1.1 | 学习状态变化**不产生**任何结构操作 | 构造「连续答错 5 次」的进度序列 → 跑 `detect_learning` → 断言 `changes[].operation` **全部**为 `VISUAL_STATE_UPDATE`，且 `entity_type` 恒为 `visual` |
+| K1.2 | 学习状态变化**不写** `learning_progress` | 跑完 `visual-state` 端点后，对比 `learning_progress` 表的行数与字段值未变 |
+| K1.3 | 答错题后建筑仍在 | 前端 `applyVisualStates` 收到 `weak` 后，`scene` 的对象数不变、`skipped=0` |
+| K1.4 | 知识变化**才**产生结构操作 | 新增一个图谱节点 → 跑 `detect_knowledge` → 断言出现 `CREATE`，且 `source="knowledge"` |
+| K1.5 | 数据库层也挡得住 | `ck_evolution_operation_source` 存在且拒绝非法值；学习来源的操作只能是 `VISUAL_STATE_UPDATE` |
+
+**K1.1–K1.5 任一失败 → 不验收**。这是 M5.6 的存在理由，破坏它等于没做。
+
+### K2. 执行原子性与并发防覆盖（BLOCKER）
+
+| # | 标准 | 判定方法 |
+|---|---|---|
+| K2.1 | 单事务全写 | PG 模式：故意让 `add_history` 抛异常 → 断言 `evolution_operations` 与 `worlds.current_evolution_version` **均未变**（无半成品） |
+| K2.2 | 版本 CAS 生效 | 两个 run 同 `base_version` 并发 execute → 一个成功、一个 `EVOLUTION_VERSION_CONFLICT`(409)，不能都成功 |
+| K2.3 | advisory lock 真的加了 | `EvolutionRepository.acquire_lock` 在事务内执行 `pg_advisory_xact_lock`；锁键用 `blake2b` 而非内置 `hash()` |
+| K2.4 | 过期请求被拒 | `base_version` 与 `current` 不符时 409，不静默应用 |
+| K2.5 | 幂等（同键同版本） | 相同 `idempotency_key` 二次 `execute` → `replayed=True`，不产生第二组 operations |
+| K2.6 | 幂等（换版本不重放） | 同变更在 `base_version+1` 上再提交 → 生成**新** `idempotency_key`（键含 base_version），不是重放 |
+
+### K3. 版本历史与回滚（BLOCKER）
+
+| # | 标准 | 判定方法 |
+|---|---|---|
+| K3.1 | 回滚是追加 | `rollback(0)` 后 `current_version = 旧的 + 1`，`evolution_history` 行数 +1，原 `evolve` 行仍在 |
+| K3.2 | 一版本一行 | `uq_evolution_history_version` 存在；重复写同版本被拒 |
+| K3.3 | compare 按区间取操作 | `/compare?from=1&to=3` 只返回 `version > 1 AND version <= 3` 的操作 |
+| K3.4 | 回滚幂等键含 current | 同目标同 current 重复回滚 → replayed；同目标不同 current → 新的合法回滚（`replayed=False`） |
+| K3.5 | **回滚不重放逆向操作** | 明确记录为已知边界：`rollback` 只推进版本号 + 写历史 + 报条数，世界状态不会真的退回（见 `CURRENT_STATUS.md` §4） |
+
+K3.5 是**已知未实现**而非缺陷，验收时按「记录在案」处理，不计 FAIL。
+
+### K4. 前端视觉演化（REVIEW）
+
+| # | 标准 | 判定方法 |
+|---|---|---|
+| K4.1 | 只用业务 ID | `applyVisualStates` / `applyStructuralOperations` 全路径无 `object.uuid` 出现 |
+| K4.2 | 不重建 Canvas | 应用视觉态后 `SceneCanvas` 的相机 `position` / `quaternion` 引用不变；React 组件不生重挂载 |
+| K4.3 | 未知 ID 不造楼 | 传入不存在的 `buildingId` → 计入 `skipped`，`scene` 对象数不变 |
+| K4.4 | 加载失败降级 | `renderState==='failed'` 的对象视觉态降为 `not-started`，计入 `fallbackCount` |
+| K4.5 | 资源释放 | `store.release()` 后 `listenerCount()===0`，快照清空 |
+| K4.6 | 五态可见差异 | `due` 与 `weak` 有 `pulse=true`，`mastered`/`learning`/`not-started` 为 `false`；参数值与 `materialTheme.ts:220-232` 一致 |
+| K4.7 | 学习交互不被打断 | 应用视觉态期间，已打开的答题面板状态（选中项、输入）不重置 |
+
+K4.2 / K4.7 当前是**单元级断言**，没有真起浏览器截图比对——按 `CURRENT_STATUS.md` §4「演化闭环的浏览器 E2E：未实现」记录。
+
+### K5. 效率与成本的诚实口径（REVIEW）
+
+| # | 标准 |
+|---|---|
+| K5.1 | 报告的每个数字都带测量命令与时间戳，拿不到就写 `unavailable` |
+| K5.2 | 不把「文件行数」当「节省比例」；无优化前后对照基线就不写百分比 |
+| K5.3 | Mock 结果与真实 Provider 结果严格分列，不混写 |
+
+---
+
 ## 验收结论模板
 
 ```
@@ -172,6 +235,11 @@ F 错误恢复      [ ] PASS  [ ] FAIL   __/8
 G 数据一致性    [ ] PASS  [ ] FAIL
 H 无障碍        [ ] PASS  [ ] FAIL
 I 工程质量      [ ] PASS  [ ] FAIL
+
+K M5.6 两类变化分离  [ ] PASS  [ ] FAIL   K1.1–K1.5 __/5
+K M5.6 执行原子性    [ ] PASS  [ ] FAIL   K2.1–K2.6 __/6
+K M5.6 版本与回滚    [ ] PASS  [ ] FAIL   K3.1–K3.4 __/4（K3.5 记未实现）
+K M5.6 前端视觉演化  [ ] PASS  [ ] FAIL   K4.1–K4.6 __/6（K4.2/K4.7 仅单元级）
 
 结论：  [ ] 通过   [ ] 有条件通过（列出待修项）   [ ] 不通过
 ```

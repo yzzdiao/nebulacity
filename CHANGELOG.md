@@ -5,6 +5,27 @@
 
 ---
 
+## 2026-12-13 — M5.6 文档全量同步
+
+- `docs/04-database.md` 新增 §13「M5.6 世界演化三表」：三表分工表、`evolution_runs` 16 列 / `evolution_operations` 15 列 / `evolution_history` 12 列逐列语义、5 索引 4 唯一 13 CHECK 汇总、第 9 支迁移链、**为何不塞 JSONB / 不复用 blueprint 版本表 / 不复用 world_objects 三态**的三方案否决论证。
+- `docs/03-3d-world-spec.md` 新增 §14「M5.6 视觉演化」：五态参数表（实测 `materialTheme.ts:220-232`）、`applyVisualStates` 与 `applyStructuralOperations` 分工、旁路 store 契约、与 M5.4 装配层的衔接表；§13.5 的「statusVisual 三态未接真实学习数据」改为「已接，M5.6 扩五态」。
+- `docs/02-ui-ux.md` 新增 §11「M5.6 学习态视觉演化」：五态用户可见表现、视觉态 vs 结构变化两个 UI 事件的对照表（**答错题不让楼消失**）、三条 UI 硬边界（未知 ID 不造楼 / 加载失败降级 not-started / 视觉态与主题正交）、五态状态矩阵；原 §11 反模式清单顺延为 §12。
+- 根目录 `DATA_MODEL.md` 整体重写：25 → **34 张表**九阶段分组；新增 §1.1 **四个版本计数器对照表**（`revision` / `current_blueprint_version` / `latest_graph_version_no` / `current_evolution_version`）；幂等约束表补 M5.3/M5.5/M5.6 七行（含**作答幂等键是 `(owner,attempt_id)` 不是 `(owner,question_id)`**、演化幂等键含 `base_version`、`ck_evolution_operation_source` 双向约束）；迁移链补到第 9 支 `e7a3b91d2f04`；回滚陷阱补「`downgrade -1` 会删 `current_evolution_version` 列，重 upgrade 得 0 而非原版本号」与 PG 清演化数据顺序。
+- `PROJECT_BRAIN.md` 口径修正：`DATA_MODEL.md` 25 → 34 张表、「实测 251 passed」→「实测 339 passed」、一句话状态从「M5.2 完成、M5.3 未开始」改为「M5.6 已交付、等待人工验收，不得自动启动 M5.7」。
+- `CURRENT_STATUS.md` 已含 M5.6 全量实测读数（339/24 PG/65 前端/88 路由/34 表/head `e7a3b91d2f04`）+ 21 项 PG 既有串扰归类 + 19 条已知限制。
+- README 前序已同步：目录链接、25 张表 → 34 张表、11 条演化端点表、测试 339/65、路由数/阶段规模/路线图。
+
+## 2026-12-12 — M5.6 世界演化引擎交付
+
+- 新增后端 `backend/app/evolution/` 10 文件 1,734 行：`schemas`（六版本常量 / 六枚举 / 稳定 ID / checksum 规范化）/ `detectors`（M5.6.1 图谱+布局 diff）/ `learning_detector`（M5.6.2 五态投影）/ `planner`（M5.6.3 六类操作排序 + 五项错误两项警告校验）/ `store`（协议 + 内存）/ `repository`（advisory lock + CAS 辅助）/ `pg_store` / `service`（438 行编排）/ `exceptions` / `__init__`。
+- 新增 3 张表（31 → 34）：`evolution_runs` / `evolution_operations` / `evolution_history`；`worlds` 加 `current_evolution_version` 列；迁移 `e7a3b91d2f04_add_world_evolution_3_tables.py`，`down_revision="d9f2a71c3e60"`。
+- 新增 11 条端点（82 → 88 路由）：`/evolution/{runs,runs/{slug},history,compare,version,detect/knowledge,detect/learning,prepare,execute,rollback,visual-state}`；读端点走 `EvolutionOwnerDep`，写端点走 `EvolutionWriterDep`（生产环境 `authenticated=False` 直接 403）。
+- 新增前端 4 文件 780 行：`types/evolution.ts` 217 / `api/evolution.ts` 124 / `scene/evolutionAdapter.ts` 239 / `evolutionAdapter.test.ts` 200；`api/client.ts` 的失效前缀从 `LEARNING_CACHE_PREFIXES` 扩为 `WRITE_CACHE_PREFIXES` 并加 `/api/v1/evolution`；`materialTheme.statusVisual` 三态扩五态（新增 `due` / `weak` 与 `pulse` 字段）。
+- 核心原则落地：**知识变化驱动结构变化，学习状态变化只驱动视觉表现**。`diff_learning_progress` 代码路径上只产 `VISUAL_STATE_UPDATE`、`entity_type` 恒为 `visual`，没有任何结构操作分支 —— 答错题不会删楼。
+- 实测：后端全量 **339 passed / 0 failed / 0 error / 0 skip / 17.700s**；演化专项 mock 与 PG 各 **24 passed**（18 单元 + 6 E2E）；前端 **65 passed**（4 文件）；`tsc --noEmit` 0 error；`vite build` EXIT 0（1,261.59 kB / gzip 388.60 kB）；Alembic `downgrade -1` → `upgrade head` 往返 EXIT 0。
+- 修的真 bug（6）：`service` 用 `o.__dict__.copy()` 而 `OperationRecord` 是 `@dataclass(slots=True)` 无 `__dict__`（回滚 100% 崩，改 `asdict`）；`planner.validate_plan` 读 snake_case `visual_state` 而检测器产 camelCase `visualState`（学习演化计划全部 `INVALID_VISUAL_STATE`，链路等于不通）；`prepare()` 的 `version=0` 占位 operations 与 `execute()` 撞 `uq_evolution_operation_run_seq`（内存 store 同键覆盖掩盖，只有 PG 暴露，加 `delete_operations_for_run`）；`pg_store.add_operations` 把 `created_at=''` 写进 DateTime 列；前端夹具用 `objects[0]` 当建筑（实际是 district）；端点 docstring 路由数写错。
+- 已知取舍：**回滚是追加不是删除**（`rollback(target)` 把版本推到 `current+1`、写 `action="rollback"` 历史，原 evolve 记录保留，不重放逆向操作）；幂等键含 `current`，同一目标在不同 current 下回滚是新的合法回滚；AI 在演化链路零参与（只有确定性 planner，`validate_plan` 校验器已备但无 AI 生成路径）；前端 `applyStructuralOperations` / `applyVisualStates` 尚无生产调用点，`SceneCanvas` 未消费五态。
+
 ## 2026-12-10 — M5.5 空间学习交互引擎交付
 
 - 新增后端 `backend/app/learning/` 12 文件 4,075 行：`schemas`（常量与 dataclass）/ `rubric`（七套评分维度）/ `mastery`（掌握度算法）/ `scheduler`（SM-2 变体）/ `space`（三层空间单元派生）/ `prompts`（提示词 + 本地兜底）/ `store`（协议 + 内存实现）/ `repository` / `pg_store` / `service`（1,129 行编排）/ `dto` / `exceptions`。

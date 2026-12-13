@@ -1,5 +1,6 @@
-"""ORM 模型包：31 实体定义（M3.2 的 9 + M4.3 的 3 + M4.4 的 6 + M4.5 的 2 +
-M5.1 的 3 + M5.2 的 2 + M5.3 的 2 + M5.5 的 4），导入本包即让 Alembic 发现全部表。
+"""ORM 模型包：34 实体定义（M3.2 的 9 + M4.3 的 3 + M4.4 的 6 + M4.5 的 2 +
+M5.1 的 3 + M5.2 的 2 + M5.3 的 2 + M5.5 的 4 + M5.6 的 3），导入本包即让
+Alembic 发现全部表。
 
 Model 与 Schema 严格分离：本包里的类是数据库映射，不是 API Response。
 """
@@ -20,6 +21,11 @@ from app.models.entities import (
     LearningRecordModel,
     LearningSourceModel,
     UserModel,
+)
+from app.models.evolution import (
+    EvolutionHistoryModel,
+    EvolutionOperationModel,
+    EvolutionRunModel,
 )
 from app.models.knowledge_graph import (
     GraphConflictModel,
@@ -49,6 +55,9 @@ __all__ = [
     "BuildingModel",
     "CityModel",
     "DistrictModel",
+    "EvolutionHistoryModel",
+    "EvolutionOperationModel",
+    "EvolutionRunModel",
     "GraphConflictModel",
     "GraphDraftModel",
     "GraphEvidenceBindingModel",

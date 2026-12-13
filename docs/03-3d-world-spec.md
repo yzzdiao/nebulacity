@@ -682,7 +682,77 @@ for (const [key, list] of groups) {
 
 | 项 | §12 状态 | M5.4 后 |
 |---|---|---|
-| §4.3 状态视觉编码（四态） | 未实现，归 M5.4 | **部分**：`materialTheme.ts` 有 `statusVisual(status)` 三态映射（saturation / emissiveScale / haloOpacity / showOrbit），但 `mastered` 与 `in_progress` 的差异还没接到真实学习数据 |
+| §4.3 状态视觉编码（四态） | 未实现，归 M5.4 | **已接**：M5.4 建 `statusVisual(status)` 三态底座，M5.6 扩成五态并接到 `LearningService` 真实进度（见 §14） |
 | §7 分区加载 | 未实现，归 M5.3 | **骨架已备**：`RenderSceneData.layers` 三层分组 + `assemblePartial` 局部重装配；InstancedMesh 与按城区异步挂载未做 |
 
 §12.3 的「平行世界」结论在 M5.4 后依然成立，只是多了一条切换开关：`dataSource` 默认 `'static-city'`，给 `?layout=lay-xxx` 才走装配。两条路径共用 `DeepSpace` / `LightingRig` / `CameraRig` / `PerfGovernor` / 后处理。
+
+---
+
+## 14. M5.6 实现现状（视觉演化，实测为准）
+
+M5.6 只解决一件事：**世界长什么样，要跟着你学到哪一步变**。它不重建、不改相机、不碰学习交互、不用 Three 的 UUID 当业务键。
+
+### 14.1 五态视觉编码（§4.3 的最终落地）
+
+M5.4 的 `statusVisual()` 只有三态。M5.6 按「是否到期 / 是否薄弱」拆成五态，判据全部来自真实学习进度（`LearningService` 的 `learning_progress`）而非前端猜：
+
+| 视觉态 | 判据（后端 `classify_learning_visual`） | saturation | emissiveScale | haloOpacity | showOrbit | pulse |
+|---|---|---|---|---|---|---|
+| `due` | `attempts > 0` 且 `next_review_at <= now` | 1.30 | 1.50 | 1.00 | true | true |
+| `weak` | `attempts > 0` 且 `mastery_score < 0.5` | 0.90 | 0.85 | 0.75 | false | true |
+| `mastered` | `status == "mastered"` 或 `mastery_score >= 0.8` | 1.15 | 1.35 | 0.90 | true | false |
+| `learning` | `status == "learning"` 或 `attempts > 0` | 1.00 | 1.00 | 0.55 | true | false |
+| `not-started` | 其余（含从未作答） | 0.65 | 0.60 | 0.00 | false | false |
+
+`pulse` 只给 `due` 与 `weak` 打开——**时间驱动的提醒态才闪，长期状态不闪**，否则整城频闪既干扰阅读也吃电量。
+
+**优先级 `due > weak > mastered > learning > not-started`**。三条设计理由：
+
+1. **到期压过掌握**：一栋「已掌握但该复习」的楼必须看起来在叫你复习，否则回头率全丢。所以 `due` 排第一，即使 `mastery_score = 1.0`。
+2. **薄弱压过已掌握**：`mastery_score < 0.5` 但 `status` 可能还停在 `learning`，用 `weak` 单独标出来，才能在城里一眼看到「学得最烂的几栋」。
+3. **未作答与刚起步必须区分**：两者在数据上都可能 `attempts = 0`，靠 `status` 分流，否则整座新城开局全亮，失去「待探索」的观感。
+
+**阅读时长不参与视觉判定**（`learning_duration_ms` 不进入 `classify_learning_visual`）。理由：翻页时长不等于掌握，用它染色会让「挂着页面没看」的楼误判为已掌握。
+
+### 14.2 增量应用：只改参数，不重建场景
+
+`apps/web/src/scene/evolutionAdapter.ts` 是唯一入口，两个函数分工：
+
+| 函数 | 做什么 | 不做什么 |
+|---|---|---|
+| `applyVisualStates(scene, response)` | 按 `buildingId` 找对象，只改 `userData.renderParams` 的五个键（`visualState` / `statusVisual` / `masteryScore` / `due` / `nodeRef`）；视觉态未变的对象**保持原引用**，不触发 React 重渲染 | 不建楼、不删楼、不改几何、不改材质实例 |
+| `applyStructuralOperations(scene, nextLayout, operations, registry)` | 结构变化（CREATE/DELETE/REPOSITION/RELINK）走 `assemblePartial` 局部重装配 | 忽略 `VISUAL_STATE_UPDATE`（计入 `visualOperationsIgnored`），因为视觉态由上一行走 |
+
+三条硬约束（文件头注释即为契约）：
+
+- **只用业务 ID**：`buildingId` / `nodeRef`，绝不使用 Three 的 `UUID`。Three 对象重建后 UUID 会变，用它当键会让「同一栋楼」在两次装配后对不上。
+- **未知 ID 记 `skipped`，绝不就地建楼**：前端不得凭视觉态数据凭空造出一栋楼——楼的来源只能是蓝图/布局。`applyVisualStates` 对找不到的 `buildingId` 只累计 `skipped`，`renderState === 'failed'` 的降级为 `not-started` 并计入 `fallbackCount`。
+- **资源释放与失败恢复**：`createEvolutionVisualStore()` 的 `release()` 清空快照并通知监听者；`applyStructuralOperations` 走 `assemblePartial` 时复用 M5.4 的 loader 缓存，卸载的城区对象由对象注册表 `release()` 回收。
+
+### 14.3 旁路 store：不重建 Canvas 的实现方式
+
+`createEvolutionVisualStore()` 不走 React 树，用 `useSyncExternalStore` 旁路订阅（与 M5.5 的 `navigationStore` 同一模式）：
+
+```ts
+const store = createEvolutionVisualStore();
+store.set(response);        // 同 version 不通知，防抖重复投影
+store.subscribe(listener);  // 返回 unsubscribe
+store.getSnapshot();        // { version, byBuilding, byNode }
+store.listenerCount();      // 测试用，确认无泄漏
+store.release();            // 清空 + 通知
+```
+
+**为什么不塞进 `CityDataProvider`**：视觉态更新频率远高于结构变化（每次提交作答都可能变），塞进主数据流会让整棵场景树按 `useMemo` 依赖重算。旁路 store 只在订阅者内部触发重渲染，Canvas 稳态挂载（`SceneCanvas.tsx` 的相机与后处理链）完全不动——这是「不重建整个 Canvas」在代码层的落点。
+
+### 14.4 与 §13（M5.4 装配层）的衔接
+
+| 能力 | M5.4 | M5.6 后 |
+|---|---|---|
+| `assemblePartial` | 已实现，但无生产调用 | **已接**：`applyStructuralOperations` 是它的第一个真实消费者 |
+| 对象注册表 | 用业务 ID 作键 | 复用，未改 |
+| 五主题 | 可切换 | 复用，未改；视觉态与主题正交（主题管色相，视觉态管亮度/辉光/光环） |
+| 相机 | `CameraRig` 稳态 | 复用，未改；演化更新不触发相机重置 |
+| LOD | 三档 | 复用，未改 |
+
+§12.2 剩下的「§7 分区加载」仍未做 InstancedMesh 与按城区异步挂载——M5.6 只把 `assemblePartial` 接进真实链路，没有扩大这个范围。

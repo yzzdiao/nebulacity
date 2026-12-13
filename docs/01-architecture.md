@@ -747,3 +747,153 @@ learningVisual(progress): 'not-started' | 'learning' | 'mastered' | 'weak' | 'du
 ### 17.7 旧路径兼容
 
 `KnowledgeDetail` 只新增一个可选 prop `onStartLearning`：不传时渲染「学习闭环需要先打开一个已生成的布局」提示，传了才渲染按钮。`App.tsx` 的 `learningOpen` 默认 `false`，`layoutId` 为空时不渲染任何学习入口 —— **静态城市路径（默认）与 M5.4 装配路径逐字未变**。后端 12 条端点全部新增，无既有端点签名改动。
+
+---
+
+## 18. M5.6 世界演化引擎架构（实现现状，实测为准）
+
+### 18.1 核心原则与其物理实现方式
+
+M5.6 的原则是两句话：**知识变化驱动世界结构变化，学习状态变化驱动世界表现变化**。这两句在代码里的落地方式是「一个检测器只产一类操作」，而不是靠注释与约定：
+
+| 变化来源 | 检测器 | 产出的 `operation` | 产出的 `entity_type` |
+|---|---|---|---|
+| 知识图谱 / 布局 | `evolution/detectors.py` | `CREATE` / `UPDATE` / `DELETE` / `RELINK` / `REPOSITION` | `district` / `building` / `room` / `anchor` / `route` |
+| 学习状态 | `evolution/learning_detector.py` | **只有** `VISUAL_STATE_UPDATE` | **只有** `visual` |
+
+`learning_detector.py::diff_learning_progress` 的每个返回分支都硬编码 `operation="VISUAL_STATE_UPDATE"` 与 `entity_type="visual"`，代码里没有「如果掌握度掉到 0 就删楼」这类分支可以走。想加新视觉态是往五态枚举里加值；想加结构操作得先改这个文件的 `operation=` 字面量 —— 那是显眼的、必须评审的动作。
+
+**答错题永远不会删楼**，靠的是这段代码没有删楼的路径，不是靠 code review 提醒。
+
+### 18.2 后端分层（六个模块 + 三个纯函数）
+
+```
+api/v1/endpoints/evolution.py     只做 HTTP：Body 校验、owner 一致性、异常翻译
+   ↓
+api/v1/deps_evolution.py          owner / writer 闸门 / store / service 装配
+   ↓
+evolution/service.py              编排（438 行）：检测 → 规划 → 校验 → prepare 幂等 → 单事务执行 → 历史 → 回滚
+   ↓
+evolution/detectors.py            纯函数 201 行：图谱与布局的结构 diff
+evolution/learning_detector.py    纯函数 138 行：学习进度 → 五态视觉投影
+evolution/planner.py              纯函数  97 行：六类操作排序 + 五项 error / 两项 warning 校验
+   ↓
+evolution/{store,repository,pg_store}.py   持久化：协议 + 内存实现 + PG 实现
+core/uow.py                                 PG 路径的单事务边界
+models/{evolution,world}.py                 三张新表 + worlds.current_evolution_version
+```
+
+**三个纯函数模块零 IO**：`detectors` / `learning_detector` / `planner` 只依赖标准库与 `schemas.py` 的常量。六个检测/规划分支能在无数据库、无 AI 的情况下穷举单测 —— 当前 `test_evolution.py` 的 e01–e03 就是这么跑的。
+
+**`service.py` 是唯一同时持有 store 与 session_factory 的模块**：执行器要在**一个事务**里做四件事（锁 → CAS 更新 worlds → 写 operations → 写 history），而 `store` 的每个方法各自开短事务（M5.3/M5.5 的既有约定）。所以 PG 路径必须绕过 store，直接拿 `session_factory` 起 UoW 用 `repository`。
+
+> **实测坑**：`_use_pg` 的判据是 `session_factory is not None`，不是 `isinstance(store, PgEvolutionStore)`。`deps_evolution.py` 因此必须传 `get_session_factory()`（一个 sessionmaker 工厂），**不能传当场那个 `session`**。传 session 会被判定成内存模式，`_execute_memory` 会写出「非事务」的执行结果 —— 单测能过，并发下会覆盖。
+
+### 18.3 六模块与文件映射
+
+| 模块 | 文件 | 关键约束 |
+|---|---|---|
+| M5.6.1 Knowledge Change Detector | `evolution/detectors.py`(201) | 稳定键用 `source_ref`/`slug`/`canonical_name`，不用数组下标；只比语义字段（`canonical_name`/`category`/`difficulty`/`definition`），运行期噪声（置信度、生成时间）显式剔除，否则 checksum 抖动会产生重复 run |
+| M5.6.2 Learning State Change Detector | `evolution/learning_detector.py`(138) | 五态优先级 `due > weak > mastered > learning > not-started`；`due` 要求 `attempts > 0` 且真实过期；**只产 `VISUAL_STATE_UPDATE`**；阅读时长不参与 |
+| M5.6.3 World Evolution Planner | `evolution/planner.py`(97) | 排序固定 `DELETE→CREATE→RELINK→REPOSITION→UPDATE→VISUAL_STATE_UPDATE`（先删后建避免 ID 冲突、视觉最后以免中间态闪错色）；五项 error 两级 warning；**校验器同时接受 `visualState` 与 `visual_state`** |
+| M5.6.4 Incremental Evolution Executor | `evolution/service.py::_execute_pg`(438) | 单 UoW + `pg_advisory_xact_lock` + CAS `WHERE current_evolution_version = base_version`；`rowcount != 1` 抛 409；**三件套缺一不可** |
+| M5.6.5 Evolution Version & History | `evolution/service.py::rollback`/`history`/`compare` + `models/evolution.py` | 回滚是 `current + 1` 新版本 + `action="rollback"` 历史，**原 evolve 记录不删**；`uq_evolution_history_version` 保证一版本一行 |
+| M5.6.6 Visual Evolution Adapter | `apps/web/src/scene/evolutionAdapter.ts`(239) | 两条独立入口（视觉态 / 结构态）互不调用；不 import three；未知 `buildingId` 记 `skipped` 不建楼；`createEvolutionVisualStore` 同版本不通知 |
+
+### 18.4 一次完整演化的九步链路
+
+```
+detect_knowledge()    → diff_graph_snapshots + diff_layouts_for_evolution → ChangeSet(含 checksum)
+detect_learning()     → diff_learning_progress → ChangeSet(全 VISUAL_STATE_UPDATE)
+→ plan_changes()      六类操作排序，每条带 seq（从 1 连续）
+→ validate_plan()     五项 error 两项 warning；有 error 则 422，不进 prepare
+→ prepare()           idempotency_key_for(owner,world,base_version,checksum) → ensure_run("detected")
+                      + add_operations(version=0 占位，供审计与回放)
+→ execute()           ① status=="applied" → replay 短路（不推进版本、不调任何外部）
+                      ② 请求 base_version 必须等于 record.base_version
+                      ③ current_version 必须等于 base_version（否则 409）
+                      ④ 单事务内：
+                           pg_advisory_xact_lock(owner, world_id)
+                           get_world(必须存在，否则 424)
+                           UPDATE worlds SET current_evolution_version=target
+                             WHERE id=? AND current_evolution_version=base_version
+                           rowcount != 1 → 409 版本冲突
+                           delete_operations_for_run（清 version=0 占位）
+                           add_operations(version=target) + add_history(evolve, success)
+                           update_run(status="applied", applied_at)
+→ rollback(target)    0 <= target < current → 写 current+1 + history(rollback)；原记录保留
+```
+
+**为什么锁和 CAS 都要**：`pg_advisory_xact_lock` 解决「两个请求同时进入事务」，CAS 解决「拿到锁之后仍然读到旧版本」（例如锁释放后前一个事务已提交但本事务的快照仍指向旧值）。只做锁，在连接池跨进程场景下仍可能覆盖；只做 CAS，并发冲突会变成高频 409 噪音。两者一起用才是「既不覆盖、也不频繁失败」。
+
+**为什么 `prepare` 与 `execute` 共用 `(run_id, seq)`**：`prepare` 落 `version=0` 的占位操作是审计需要（能回答「计划了什么」），`execute` 落 `version=target` 的真实操作。两者都用同一个 `seq` —— 所以 PG 会撞 `uq_evolution_operation_run_seq`。内存 store 的「同键覆盖」语义掩盖了这个冲突，**只有 PG 专项能暴露**。修法是 `execute` 在 `add_operations` 前先调 `repository.delete_operations_for_run()`。
+
+### 18.5 三类版本号（不可混用）
+
+| 字段 | 表 | 含义 | 谁推进 |
+|---|---|---|---|
+| `revision` | `world_blueprints` / `world_planning_drafts` 等 | 行级乐观锁，防同版本覆盖 | 每次写该行 |
+| `current_blueprint_version` | `worlds` | 结构定义第几版（蓝图换代） | M5.1 生成蓝图 |
+| `current_evolution_version` | `worlds`（M5.6 新增） | 世界第几次变化（演化次数） | M5.6 执行器 CAS |
+
+**为什么必须分开**：一次演化可能只改视觉状态、不动结构（`current_blueprint_version` 不变但 `current_evolution_version` 前进）；一次蓝图重生成可能不产生任何用户可见的演化。混用一个版本号会让「回滚到蓝图 v2」与「回滚到演化 v3」产生语义歧义 —— 到底回滚的是结构定义还是世界状态。
+
+### 18.6 前端数据流（两条独立通道）
+
+```
+视觉态（学习驱动）：
+POST /evolution/visual-state ──→ applyVisualStates(scene, response)
+                                  只改受影响建筑 renderParams（五态）
+                                  未变对象保持原引用（引用相等即不重渲染）
+                                  failed 降级 not-started；未知 buildingId 记 skipped
+                                ──→ createEvolutionVisualStore（useSyncExternalStore 旁路）
+                                ──→ R3F 按 renderParams 走 statusVisual 五态
+
+结构态（知识驱动）：
+detect → prepare → execute ──→ applyStructuralOperations(scene, nextLayout, operations, registry)
+                                  只走 CREATE/UPDATE/DELETE/RELINK/REPOSITION
+                                  VISUAL_STATE_UPDATE 与 entityType==='visual' 一律忽略并计数
+                                ──→ assemblePartial 局部替换受影响实体
+```
+
+**两条通道互不调用**：视觉入口不产结构操作，结构入口不碰视觉字段。这是 §18.1 那条原则在前端的对应物 —— 后端靠「检测器不产结构操作」，前端靠「适配器分开两个函数」。
+
+**不重建 Canvas、不动相机**：`applyVisualStates` 返回新的 scene 数据对象（纯数据，不改 Three 实例），`SceneCanvas` / `CameraRig` / `InteriorScene` 一行未改；`createEvolutionVisualStore` 在版本号相同时不通知订阅者，避免无意义重渲染。
+
+**`createEvolutionVisualStore` 与 `navigationStore` 同构**：都是 `useSyncExternalStore` 旁路，不进 React Context。两者互不 import —— 镜头变化不触发视觉态订阅，视觉态变化不触发镜头命令。
+
+### 18.7 五个真缺陷（实测发现，全部已修）
+
+按「不修就会在生产上以错误方式静默运行」排序：
+
+1. **`service.py::rollback` 用 `o.__dict__.copy()`**。`OperationRecord` 是 `@dataclass(slots=True)`，**没有 `__dict__`** → `AttributeError`，回滚 100% 崩。内存与 PG 都崩，但只有跑到 rollback 才暴露。修：`dataclasses.asdict(o)`。
+2. **`planner.validate_plan` 只读 snake_case `visual_state`**。学习检测器产的是 camelCase `visualState`（出站用）→ 学习演化计划**永远 `INVALID_VISUAL_STATE`**，即「学习状态驱不动视觉」这条主链路在代码层面不通。修：`payload.get("visualState") or payload.get("visual_state")`。
+3. **`prepare` 与 `execute` 撞 `uq_evolution_operation_run_seq`**。`prepare` 落 `version=0` 占位，`execute` 再插同 `(run_id, seq)` → PG `UniqueViolation`。**内存 store 同键覆盖掩盖了这个 bug，mock 模式 18 项全绿也发现不了** —— 只有 PG 专项能暴露。修：`repository.delete_operations_for_run()` + executor 先调用。
+4. **`pg_store.add_operations` 把 `created_at=''` 写进 DateTime 列**。`OperationRecord.created_at` 默认空串，PG 拒绝空串 → 整条 operations 插入失败。修：空值时 `pop` 掉交给 `server_default`。
+5. **前端测试夹具用 `objects[0]` 当建筑**。实测 `objects[0]` 是 district（城区先排序），断言「建筑变色」实际断言的是城区 —— **位置断言把测试固定到了实现顺序上**。修：按 `entityType === 'building'` 语义过滤。
+
+另有两个 P0 级环境/契约问题：数据库停在 `d9f2a71c3e60` 导致 `worlds` 缺 `current_evolution_version` 列（`alembic upgrade head` 即修）；`test_evolution.py` 的 PG 夹具 insert world 时漏 `graph_id`/`config_signature`（NOT NULL）。
+
+### 18.8 九条硬边界（写进 `MODULE_DEPENDENCIES.md` §6.4）
+
+- 学习检测器不产结构操作（加视觉态可以，加结构分支必须先评审）。
+- 演化引擎不写 `learning_*` 表。
+- `node_ref` 映射不到真实建筑时跳过，不建楼。
+- 执行器必须 `unit_of_work` + `advisory_lock` + CAS 三件套齐全，不拆短事务。
+- `prepare` 与 `execute` 共用 `(run_id, seq)`，改这里必须跑 PG 专项。
+- `EvolutionWriterDep` 覆盖 `detect/learning` 与 `visual-state`（判据是「是否处理私有数据」，不是「是否写库」）。
+- `body.owner` 只作来源校验，绝不据此落库。
+- 回滚幂等键含 `current`，同一目标在不同 current 下是新的合法回滚。
+- `evolutionAdapter.ts` 不 import three（纯数据变换，jsdom 可测）。
+
+### 18.9 未实现与已知限制
+
+| 项 | 状态 | 说明 |
+|---|---|---|
+| 演化规划的 AI 建议 | **未实现** | M5.6.3 要求「AI 建议必经校验」，`validate_plan` 的五项 error / 两项 warning 已就位，但 planner 是纯确定性排序器，**链路零 AI 调用**。校验器是给未来 AI 路径预埋的闸门 |
+| 快照自动拉取 | **未实现** | `detect/knowledge` 的 `beforeGraph`/`afterGraph` 必须由调用方传入；`GraphStore.get_version()` 形状匹配但未接线 |
+| 回滚的逆向重放 | **未实现** | `rollback(target)` 只推进版本号 + 写历史 + 报区间条数，**不实际重放逆向操作**。「世界回到 v0」需后续实现 |
+| 前端适配器生产调用 | **未接入** | `applyStructuralOperations` / `applyVisualStates` / `createEvolutionVisualStore` 只有测试调用；`useAssembledScene.ts` 仍每次全量重装配 |
+| 五态到材质 | **未接入** | `statusVisual()` 五态写进 `renderParams`，但 `SceneCanvas` / `BuildingInstance` 未消费，`AssembledCity` 未传 `masteryStatus` |
+| `compare` 净变化聚合 | **未实现** | 只比操作流水，CREATE 后 DELETE 出两条 item |
+| 浏览器端演化 E2E | **未实现** | `test_evolution_e2e.py` 是 service 层全链路 + 适配器纯函数；五态是否真显示成金色/青色只有返回值断言，无截图比对 |

@@ -2,7 +2,7 @@
 
 分组：世界数据（M3.2/M3.3，9 端点）+ AI Playground（M4.1）+ 知识计划（M4.2）+
 获取引擎（M4.3）+ 知识图谱（M4.4/M4.5）+ 世界生成（M5.1）+ 世界规划（M5.2）+
-程序化布局（M5.3）+ 学习闭环（M5.5）。
+程序化布局（M5.3）+ 学习闭环（M5.5）+ 世界演化（M5.6）。
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from app.api.v1.endpoints import (
     buildings,
     cities,
     districts,
+    evolution,
     health,
     knowledge,
     knowledge_graph,
@@ -47,3 +48,5 @@ router.include_router(world_planning.router)
 router.include_router(layout.router)
 # M5.5：学习闭环（空间→记忆线索→提问→评分→掌握度→复习）。只读 M5.1/M5.2/M5.3。
 router.include_router(learning.router)
+# M5.6：世界演化（知识/学习变化→检测→规划→校验→增量执行→历史→回滚）。
+router.include_router(evolution.router)

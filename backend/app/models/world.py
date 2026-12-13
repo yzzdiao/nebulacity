@@ -69,6 +69,9 @@ class WorldModel(Base):
         CheckConstraint(
             "current_blueprint_version >= 0", name="ck_world_blueprint_version"
         ),
+        CheckConstraint(
+            "current_evolution_version >= 0", name="ck_world_evolution_version"
+        ),
         Index("ix_world_owner_graph", "owner", "graph_id"),
     )
 
@@ -90,6 +93,11 @@ class WorldModel(Base):
         Integer, nullable=False, default=0, server_default="0"
     )
     latest_graph_version_no: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    # M5.6：世界演化版本。与 blueprint 版本分离 —— 蓝图版本记「重新生成」，
+    # 演化版本记「知识/学习变化驱动的增量演化」，两者可以各自独立前进。
+    current_evolution_version: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
     )
     created_at: Mapped[datetime] = mapped_column(
