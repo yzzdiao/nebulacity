@@ -1,0 +1,16 @@
+{
+  "reference_id": "SR_GLOBAL_OVERVIEW_V2024_001",
+  "filename": "LINK_ONLY",
+  "original_url": "http://web.archive.org/web/20260523230127id_/https://www.leagueoflegends.com/en-us/news/dev/dev-season-2024-map-changes/",
+  "source_name": "Riot /dev: Season 2024 Map Changes",
+  "source_type": "official_dev_blog",
+  "game_version": "S2024 (2023-11-23)",
+  "map_variant": "BASE_MAP",
+  "region": "GLOBAL",
+  "category": "official",
+  "purpose": "结构布局/历史变更参考(geometry/Dragon/towers)",
+  "capture_date": "2026-12-16",
+  "confidence": "A",
+  "license_or_usage_notes": "Riot官方公开资料；仅结构参考不复制资产；non-commercial",
+  "remarks": "直连被重写lol.qq.com；Wayback 200 LEN=167193；直连URL=https://www.leagueoflegends.com/en-us/news/dev/dev-season-2024-map-changes/"
+}

@@ -1,0 +1,16 @@
+{
+  "reference_id": "SR_GLOBAL_MECHANICS_V2026_001",
+  "filename": "LINK_ONLY",
+  "original_url": "https://web.archive.org/web/20261106172540id_/https://www.leagueoflegends.com/en-us/news/dev/dev-2026-season-one-gameplay-preview/",
+  "source_name": "Riot /dev: 2026 Season One Gameplay Preview",
+  "source_type": "official_dev_blog",
+  "game_version": "S2026 Season One (2025-12-01)",
+  "map_variant": "BASE_MAP",
+  "region": "GLOBAL",
+  "category": "official",
+  "purpose": "机制/中立目标,非几何",
+  "capture_date": "2026-12-16",
+  "confidence": "A",
+  "license_or_usage_notes": "Riot官方公开资料；仅结构/机制参考",
+  "remarks": "Wayback 200 LEN=181624；HAS_GEOMETRY=False；不可作几何依据"
+}

@@ -1,0 +1,16 @@
+{
+  "reference_id": "SR_GLOBAL_PATCHNOTES_UNKNOWN_001",
+  "filename": "LINK_ONLY",
+  "original_url": "https://www.leagueoflegends.com/en-us/news/tags/patch-notes/",
+  "source_name": "Riot Patch Notes 入口",
+  "source_type": "official_portal",
+  "game_version": "UNKNOWN_VERSION",
+  "map_variant": "N/A",
+  "region": "GLOBAL",
+  "category": "version",
+  "purpose": "仅入口记录,不引用正文",
+  "capture_date": "2026-12-16",
+  "confidence": "A",
+  "license_or_usage_notes": "官方入口；正文不可直取，不作依据",
+  "remarks": "本机返回腾讯跳转中间件"
+}

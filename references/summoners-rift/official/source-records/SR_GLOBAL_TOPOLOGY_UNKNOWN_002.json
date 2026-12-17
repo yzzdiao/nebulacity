@@ -1,0 +1,16 @@
+{
+  "reference_id": "SR_GLOBAL_TOPOLOGY_UNKNOWN_002",
+  "filename": "LINK_ONLY",
+  "original_url": "https://lol.fandom.com/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Summoner%27s%20Rift",
+  "source_name": "lol.fandom Summoner's Rift",
+  "source_type": "community_encyclopedia",
+  "game_version": "UNKNOWN_VERSION",
+  "map_variant": "BASE_MAP",
+  "region": "GLOBAL",
+  "category": "map-overview",
+  "purpose": "蓝左下/紫右上,三路,斜向河道(有限)",
+  "capture_date": "2026-12-16",
+  "confidence": "C",
+  "license_or_usage_notes": "社区资料；禁止作关键结构唯一依据",
+  "remarks": "extract LEN=1581；方位为推断非官方像素坐标"
+}

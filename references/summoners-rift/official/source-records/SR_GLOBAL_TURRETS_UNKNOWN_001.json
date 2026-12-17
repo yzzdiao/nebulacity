@@ -1,0 +1,16 @@
+{
+  "reference_id": "SR_GLOBAL_TURRETS_UNKNOWN_001",
+  "filename": "LINK_ONLY",
+  "original_url": "https://lol.fandom.com/api.php?action=parse&format=json&prop=wikitext&page=Tower%20(Structure)",
+  "source_name": "lol.fandom Tower (Structure)",
+  "source_type": "community_encyclopedia",
+  "game_version": "UNKNOWN_VERSION",
+  "map_variant": "BASE_MAP",
+  "region": "GLOBAL",
+  "category": "structure",
+  "purpose": "四类塔层级(有限)",
+  "capture_date": "2026-12-16",
+  "confidence": "C",
+  "license_or_usage_notes": "社区资料；禁止作关键结构唯一依据",
+  "remarks": "wikitext LEN=59270"
+}

@@ -1,0 +1,16 @@
+{
+  "reference_id": "SR_GLOBAL_VERSION_CURRENT_002",
+  "filename": "LINK_ONLY",
+  "original_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/champion.json",
+  "source_name": "DDragon CDN 版本新鲜度",
+  "source_type": "official_static_data",
+  "game_version": "16.24.1",
+  "map_variant": "N/A",
+  "region": "GLOBAL",
+  "category": "version",
+  "purpose": "版本新鲜度佐证",
+  "capture_date": "2026-12-16",
+  "confidence": "A",
+  "license_or_usage_notes": "Riot官方静态数据；仅版本佐证",
+  "remarks": "STATUS=200；Last-Modified 2026-12-15T21:29:41Z；ETag d50b4067a4c894225899fd16a7eb13a6"
+}

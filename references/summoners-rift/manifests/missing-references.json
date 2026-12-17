@@ -1,0 +1,147 @@
+{
+  "schema_version": "m5.8.1-missing-references-v1",
+  "base_date": "2026-12-16",
+  "note": "MISSING=完全无证据；INFERRED=有文字推断无直证；UNKNOWN_VERSION=版本不明。三者不可互相替代。",
+  "items": [
+    {
+      "id": "MISSING_OFFICIAL_IMAGES",
+      "severity": "blocker",
+      "path": "official/official-images/",
+      "reason": "未取到 Riot 官方地图实机截图直链；直连被重写到 lol.qq.com",
+      "linked_source_ids": [
+        "SR_GLOBAL_PATCHNOTES_UNKNOWN_001"
+      ],
+      "suggested_action": "取得官方公开直链后按 14 字段建 A 级 record；在此之前仅 link-only"
+    },
+    {
+      "id": "MISSING_OFFICIAL_VIDEOS",
+      "severity": "warn",
+      "path": "official/official-videos/",
+      "reason": "未取到官方地图视频直链",
+      "linked_source_ids": [],
+      "suggested_action": "只记录 URL/标题，不转存未授权视频"
+    },
+    {
+      "id": "MISSING_TOPDOWN",
+      "severity": "blocker",
+      "path": "map-overview/top-down/",
+      "reason": "无当前版本完整俯视图本体",
+      "linked_source_ids": [
+        "SR_GLOBAL_TOPOLOGY_V2023_001"
+      ],
+      "suggested_action": "用 A 级实机图补齐；不得用社区整图导出"
+    },
+    {
+      "id": "MISSING_ISOMETRIC",
+      "severity": "warn",
+      "path": "map-overview/isometric/",
+      "reason": "无当前版本斜视图本体",
+      "linked_source_ids": [],
+      "suggested_action": "同上"
+    },
+    {
+      "id": "MISSING_FULLMAP",
+      "severity": "warn",
+      "path": "map-overview/full-map/",
+      "reason": "无全地图合成图本体",
+      "linked_source_ids": [],
+      "suggested_action": "同上"
+    },
+    {
+      "id": "MISSING_REGION_IMAGES",
+      "severity": "blocker",
+      "path": "regions/",
+      "reason": "11 个区域全部缺少俯视/斜视/近景/远景实机图，仅有文字结构证据",
+      "linked_source_ids": [
+        "SR_GLOBAL_TOPOLOGY_V2023_001"
+      ],
+      "suggested_action": "按区域逐项补 A/B 级来源；C 级不得单独承重"
+    },
+    {
+      "id": "UNKNOWN_TOWER_COORDS",
+      "severity": "blocker",
+      "path": "structures/turrets/",
+      "reason": "精确塔位坐标无任何官方量化来源",
+      "linked_source_ids": [
+        "SR_GLOBAL_TURRETS_UNKNOWN_001"
+      ],
+      "suggested_action": "M5.8.2 按折线比例插值，全程标 ESTIMATED"
+    },
+    {
+      "id": "UNKNOWN_RIVER_WIDTH",
+      "severity": "blocker",
+      "path": "regions/river/",
+      "reason": "河道宽度/水面高度无量化依据",
+      "linked_source_ids": [],
+      "suggested_action": "按蓝图 ESTIMATED 值建模，内部一致性验收"
+    },
+    {
+      "id": "UNKNOWN_WALL_HEIGHT",
+      "severity": "warn",
+      "path": "structures/walls/",
+      "reason": "墙体高差无量化依据",
+      "linked_source_ids": [],
+      "suggested_action": "同上"
+    },
+    {
+      "id": "UNKNOWN_BUSH_LAYOUT",
+      "severity": "warn",
+      "path": "environment/bushes/",
+      "reason": "草丛精确分布无来源",
+      "linked_source_ids": [],
+      "suggested_action": "按路侧/河岸/野区规则程序化布置，标 ESTIMATED"
+    },
+    {
+      "id": "MISSING_MATERIALS",
+      "severity": "blocker",
+      "path": "materials/",
+      "reason": "6 类材质均无当前实机贴图或参数",
+      "linked_source_ids": [],
+      "suggested_action": "采用原创程序化材质，不复制 Riot 贴图"
+    },
+    {
+      "id": "MISSING_LIGHTING",
+      "severity": "blocker",
+      "path": "lighting/",
+      "reason": "4 类光照均无当前实机参考",
+      "linked_source_ids": [],
+      "suggested_action": "固定机位/曝光/时段后才做对照；当前不写数值"
+    },
+    {
+      "id": "MISSING_WINTER_IMAGES",
+      "severity": "warn",
+      "path": "seasonal/winter-map/",
+      "reason": "冬季实机图与资产清单缺失，当前是否生效为 INFERRED",
+      "linked_source_ids": [
+        "SR_GLOBAL_SEASONAL_V26_23_001"
+      ],
+      "suggested_action": "endDate 保持 UNKNOWN_VERSION；不并入 BASE_MAP"
+    },
+    {
+      "id": "UNRETRIEVED_NEW_WIKI",
+      "severity": "info",
+      "path": "official/source-records/",
+      "reason": "wiki.leagueoflegends.com 403/超时，正文不可取证",
+      "linked_source_ids": [
+        "SR_GLOBAL_OVERVIEW_UNKNOWN_003"
+      ],
+      "suggested_action": "保留 URL 指针，内容 MISSING"
+    },
+    {
+      "id": "UNLICENSED_COMMUNITY_3D",
+      "severity": "blocker",
+      "path": "official/official-images/",
+      "reason": "索引 #12 历史截图/社区 3D 未取证，整图导出 CC BY-NC-ND 且作者自述材质属 Riot",
+      "linked_source_ids": [],
+      "suggested_action": "禁止下载/提取/打包；只保留授权研究结论"
+    },
+    {
+      "id": "UNFOUND_ART_PORTFOLIO",
+      "severity": "info",
+      "path": "official/official-images/",
+      "reason": "索引 #11 Riot 官方美术作品未取到可访问直链",
+      "linked_source_ids": [],
+      "suggested_action": "不编造 URL；取得后再建 record"
+    }
+  ]
+}

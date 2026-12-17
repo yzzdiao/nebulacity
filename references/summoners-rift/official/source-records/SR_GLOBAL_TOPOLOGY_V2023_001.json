@@ -1,0 +1,16 @@
+{
+  "reference_id": "SR_GLOBAL_TOPOLOGY_V2023_001",
+  "filename": "LINK_ONLY",
+  "original_url": "https://en.wikipedia.org/wiki/Summoner%27s_Rift",
+  "source_name": "Wikipedia Summoner's Rift",
+  "source_type": "reliable_encyclopedia",
+  "game_version": "UNKNOWN_VERSION",
+  "map_variant": "BASE_MAP",
+  "region": "GLOBAL",
+  "category": "map-overview",
+  "purpose": "结构清单(三路/11塔/3inhibitor/野区/河道/龙/男爵/Herald)",
+  "capture_date": "2026-12-16",
+  "confidence": "B",
+  "license_or_usage_notes": "CC BY-SA；仅结构清单,不像素描摹",
+  "remarks": "页面最后修订2023-05-23；游戏版本无法确认→UNKNOWN_VERSION"
+}

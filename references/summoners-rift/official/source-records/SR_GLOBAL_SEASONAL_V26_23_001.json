@@ -1,0 +1,16 @@
+{
+  "reference_id": "SR_GLOBAL_SEASONAL_V26_23_001",
+  "filename": "LINK_ONLY",
+  "original_url": "https://lol.fandom.com/api.php?action=parse&format=json&prop=wikitext&page=Patch%2026.23",
+  "source_name": "Patch 26.23 notes(Fandom镜像官方补丁原文)",
+  "source_type": "official_patch_notes_mirror",
+  "game_version": "Patch 26.23",
+  "map_variant": "WINTER_MAP",
+  "region": "GLOBAL",
+  "category": "seasonal",
+  "purpose": "季节判定(冬季覆盖层,非几何)",
+  "capture_date": "2026-12-16",
+  "confidence": "B",
+  "license_or_usage_notes": "Fandom社区wiki镜像；仅作版本/季节文字判定",
+  "remarks": "wikitext LEN=30385含Winter Map章节；覆盖层不并入BASE_MAP"
+}

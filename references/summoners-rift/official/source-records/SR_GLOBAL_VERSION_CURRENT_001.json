@@ -1,0 +1,16 @@
+{
+  "reference_id": "SR_GLOBAL_VERSION_CURRENT_001",
+  "filename": "LINK_ONLY",
+  "original_url": "https://ddragon.leagueoflegends.com/api/versions.json",
+  "source_name": "DDragon versions.json / realms",
+  "source_type": "official_static_data",
+  "game_version": "16.24.1",
+  "map_variant": "N/A",
+  "region": "GLOBAL",
+  "category": "version",
+  "purpose": "版本锁定(versions_count=505,latest=16.24.1)",
+  "capture_date": "2026-12-16",
+  "confidence": "A",
+  "license_or_usage_notes": "Riot官方静态数据API；仅版本锚点",
+  "remarks": "realms/na.json v/dd=16.24.1；16.24.1↔Patch26.24为推断映射"
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "m5.8.1-asset-inventory-v1",
+  "base_date": "2026-12-16",
+  "images": [],
+  "note": "references 内零图片本体（link-only 合法状态）。验收场景资产不属于 references：assets/blender/acceptance/nc_m581_acceptance.glb (18912B, magic glTF) / nc_m581_acceptance_render.png (199141B) / assets/audit/nc_audit_terrain.glb (3372B) / nc_audit_viewport.png (180840B)。",
+  "chunks_planned": [
+    "chunk-terrain-base",
+    "chunk-river",
+    "chunk-blue-base",
+    "chunk-red-base",
+    "chunk-top-lane",
+    "chunk-mid-lane",
+    "chunk-bot-lane",
+    "chunk-blue-jungle",
+    "chunk-red-jungle",
+    "chunk-dragon-pit",
+    "chunk-baron-pit",
+    "chunk-walls",
+    "chunk-skyline",
+    "data-instances"
+  ]
+}

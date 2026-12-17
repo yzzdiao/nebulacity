@@ -1,0 +1,162 @@
+{
+  "schema_version": "m5.8.1-spatial-blueprint-v1",
+  "generated_at": "2026-12-16T23:18:00+08:00",
+  "version_anchor": {
+    "ddragon": "16.24.1",
+    "patch": "26.24",
+    "map_variant": "BASE_MAP",
+    "note": "16.24.1 与 Patch 26.24 为推断映射；冬季地图属 SEASONAL_VARIANTS，不并入本蓝图"
+  },
+  "coordinate_system": {
+    "blueprint_plane": [0, 1024],
+    "world_plane": [-512, 512],
+    "world_to_blueprint": "add 512",
+    "blueprint_to_world": "subtract 512",
+    "axes": "X east / Z north / Y up",
+    "blender_axes": "Z-up, 1 BU = 1 m; blender=(x_world, -z_world, y_world)",
+    "gltf_export": "export_yup=True",
+    "anchor": "bottom-center",
+    "height_range": [-24, 40],
+    "height_source": "groundHeight(x,z) at runtime; never hardcode Y in GLB",
+    "evidence": "ESTIMATED"
+  },
+  "bases": [
+    {
+      "id": "blue-base",
+      "side": "blue",
+      "blueprint": [128, 128],
+      "world": [-384, -384],
+      "radius": 90,
+      "evidence": "INFERRED_POSITION_ESTIMATED_COORD"
+    },
+    {
+      "id": "red-base",
+      "side": "red",
+      "blueprint": [896, 896],
+      "world": [384, 384],
+      "radius": 90,
+      "evidence": "INFERRED_POSITION_ESTIMATED_COORD"
+    }
+  ],
+  "lanes": [
+    {
+      "id": "top-lane",
+      "width": 44,
+      "blueprint_path": [[128, 128], [128, 700], [220, 880], [896, 896]],
+      "world_path": [[-384, -384], [-384, 188], [-292, 368], [384, 384]],
+      "towers_per_side": 3,
+      "evidence": "PATH_ESTIMATED_TOWER_COUNT_B"
+    },
+    {
+      "id": "mid-lane",
+      "width": 48,
+      "blueprint_path": [[128, 128], [320, 320], [512, 512], [704, 704], [896, 896]],
+      "world_path": [[-384, -384], [-192, -192], [0, 0], [192, 192], [384, 384]],
+      "towers_per_side": 3,
+      "bridge": { "blueprint": [512, 512], "world": [0, 0], "deck_y": 8 },
+      "evidence": "PATH_ESTIMATED_TOPOLOGY_AB"
+    },
+    {
+      "id": "bot-lane",
+      "width": 44,
+      "blueprint_path": [[128, 128], [700, 128], [880, 220], [896, 896]],
+      "world_path": [[-384, -384], [188, -384], [368, -292], [384, 384]],
+      "towers_per_side": 3,
+      "evidence": "PATH_ESTIMATED_TOWER_COUNT_B"
+    }
+  ],
+  "river": {
+    "id": "river",
+    "blueprint_path": [[150, 900], [320, 700], [512, 512], [700, 320], [900, 150]],
+    "world_path": [[-362, 388], [-192, 188], [0, 0], [188, -192], [388, -362]],
+    "width": { "upper": [30, 50], "lower": [50, 90] },
+    "water_y": -20,
+    "bed_y": -24,
+    "segments": ["upper-river", "lower-river"],
+    "evidence": "DIRECTION_AB_DIMENSIONS_ESTIMATED"
+  },
+  "jungles": [
+    { "id": "blue-top-jungle", "blueprint": [200, 600], "world": [-312, 88], "side": "blue", "half": "top" },
+    { "id": "blue-bot-jungle", "blueprint": [600, 200], "world": [88, -312], "side": "blue", "half": "bot" },
+    { "id": "red-top-jungle", "blueprint": [400, 850], "world": [-112, 338], "side": "red", "half": "top" },
+    { "id": "red-bot-jungle", "blueprint": [850, 400], "world": [338, -112], "side": "red", "half": "bot" }
+  ],
+  "objectives": [
+    {
+      "id": "dragon-pit",
+      "blueprint": [640, 380],
+      "world": [128, -132],
+      "radius": 48,
+      "floor_y": -12,
+      "adjacent": ["lower-river", "blue-bot-jungle", "red-bot-jungle"],
+      "evidence": "PRESENCE_B_COORD_ESTIMATED"
+    },
+    {
+      "id": "baron-pit",
+      "blueprint": [380, 640],
+      "world": [-132, 128],
+      "radius": 48,
+      "floor_y": -12,
+      "adjacent": ["upper-river", "blue-top-jungle", "red-top-jungle"],
+      "evidence": "PRESENCE_B_COORD_ESTIMATED"
+    }
+  ],
+  "structures": {
+    "turrets_per_side": 11,
+    "turrets_per_lane": 3,
+    "inhibitors_per_side": 3,
+    "nexus_per_side": 1,
+    "tower_kinds": ["outer", "inner", "inhibitor", "base"],
+    "placement": "interpolate along lane paths at fixed ratios; Y from groundHeight",
+    "evidence": "COUNTS_B_POSITIONS_ESTIMATED"
+  },
+  "adjacency": [
+    ["blue-base", "top-lane"],
+    ["blue-base", "mid-lane"],
+    ["blue-base", "bot-lane"],
+    ["blue-base", "blue-top-jungle"],
+    ["blue-base", "blue-bot-jungle"],
+    ["red-base", "top-lane"],
+    ["red-base", "mid-lane"],
+    ["red-base", "bot-lane"],
+    ["red-base", "red-top-jungle"],
+    ["red-base", "red-bot-jungle"],
+    ["mid-lane", "river"],
+    ["river", "dragon-pit"],
+    ["river", "baron-pit"],
+    ["upper-river", "blue-top-jungle"],
+    ["upper-river", "red-top-jungle"],
+    ["lower-river", "blue-bot-jungle"],
+    ["lower-river", "red-bot-jungle"],
+    ["top-lane", "blue-top-jungle"],
+    ["top-lane", "red-top-jungle"],
+    ["bot-lane", "blue-bot-jungle"],
+    ["bot-lane", "red-bot-jungle"]
+  ],
+  "chunk_plan": [
+    "chunk-terrain-base",
+    "chunk-river",
+    "chunk-blue-base",
+    "chunk-red-base",
+    "chunk-top-lane",
+    "chunk-mid-lane",
+    "chunk-bot-lane",
+    "chunk-blue-jungle",
+    "chunk-red-jungle",
+    "chunk-dragon-pit",
+    "chunk-baron-pit",
+    "chunk-walls",
+    "chunk-skyline",
+    "data-instances"
+  ],
+  "determinism": {
+    "fixed_seed": true,
+    "business_id_from": "stable semantic key, never Three.js UUID",
+    "knowledge_mapping": "external mapping data; business IDs never embedded in GLB"
+  },
+  "limits": {
+    "all_coordinates": "ESTIMATED — no official quantitative source",
+    "no_pixel_match_claim": true,
+    "validation_scope": "internal topology consistency and reproducibility only"
+  }
+}

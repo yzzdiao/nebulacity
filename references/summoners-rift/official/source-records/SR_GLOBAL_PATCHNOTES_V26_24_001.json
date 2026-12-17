@@ -1,0 +1,16 @@
+{
+  "reference_id": "SR_GLOBAL_PATCHNOTES_V26_24_001",
+  "filename": "LINK_ONLY",
+  "original_url": "https://lol.fandom.com/api.php?action=parse&format=json&prop=wikitext&page=Patch%2026.24",
+  "source_name": "Patch 26.24 notes(Fandom镜像)",
+  "source_type": "official_patch_notes_mirror",
+  "game_version": "Patch 26.24",
+  "map_variant": "BASE_MAP",
+  "region": "GLOBAL",
+  "category": "version",
+  "purpose": "当前补丁号锚点/非季节冬图",
+  "capture_date": "2026-12-16",
+  "confidence": "B",
+  "license_or_usage_notes": "Fandom社区wiki镜像；仅版本判定",
+  "remarks": "wikitext LEN=23275；无Winter Map/Rift提及"
+}
