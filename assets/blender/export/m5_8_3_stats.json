@@ -1,0 +1,5923 @@
+{
+ "stage": "M5.8.3",
+ "generatedAtUtcEpoch": 1797516488,
+ "buildSeconds": 4.98,
+ "configPath": "apps/web/src/scene/rift/environment.config.json",
+ "configVersion": "m5.8.3-env-v1",
+ "confidence": "ESTIMATED",
+ "blender": {
+  "blend": "assets/blender/SUMMONERS_RIFT_ENVIRONMENT.blend",
+  "blendBytes": 1285629,
+  "glb": "assets/blender/export/summoners_rift_environment.glb",
+  "glbBytes": 6459880,
+  "glbMagic": "glTF",
+  "meshObjects": 406,
+  "totalObjects": 422,
+  "faces": 60070,
+  "triangles": 97896,
+  "vertices": 71071,
+  "materialLibraryCount": 25,
+  "materialsUsedCount": 25,
+  "materialsUsed": [
+   "MAT_ENV_BARK",
+   "MAT_ENV_BRUSH",
+   "MAT_ENV_BRUSH_DARK",
+   "MAT_ENV_CLIFF",
+   "MAT_ENV_CLIFF_DARK",
+   "MAT_ENV_DIRT",
+   "MAT_ENV_FACTION_BLUE",
+   "MAT_ENV_FACTION_RED",
+   "MAT_ENV_FOREST_FLOOR",
+   "MAT_ENV_GLOW_BLUE",
+   "MAT_ENV_GLOW_PIT",
+   "MAT_ENV_GLOW_RED",
+   "MAT_ENV_GRASS",
+   "MAT_ENV_LEAF_DARK",
+   "MAT_ENV_LEAF_LIGHT",
+   "MAT_ENV_LEAF_MID",
+   "MAT_ENV_LEAF_PINE",
+   "MAT_ENV_LEAF_PINE_LIGHT",
+   "MAT_ENV_PIT_FLOOR",
+   "MAT_ENV_RIVERBANK",
+   "MAT_ENV_ROCK",
+   "MAT_ENV_ROCK_B",
+   "MAT_ENV_STONE",
+   "MAT_ENV_STRUCTURE",
+   "MAT_ENV_WATER"
+  ],
+  "textures": 0,
+  "cameras": 14,
+  "lights": 2,
+  "byCollection": {
+   "00_ROOT": {
+    "objects": 0,
+    "meshObjects": 0,
+    "faces": 0,
+    "tris": 0
+   },
+   "01_TERRAIN": {
+    "objects": 1,
+    "meshObjects": 1,
+    "faces": 16384,
+    "tris": 32768
+   },
+   "02_LANES": {
+    "objects": 3,
+    "meshObjects": 3,
+    "faces": 180,
+    "tris": 360
+   },
+   "03_RIVER": {
+    "objects": 2,
+    "meshObjects": 2,
+    "faces": 144,
+    "tris": 288
+   },
+   "04_FOREST": {
+    "objects": 138,
+    "meshObjects": 138,
+    "faces": 17804,
+    "tris": 22976
+   },
+   "05_BRUSH": {
+    "objects": 30,
+    "meshObjects": 30,
+    "faces": 10136,
+    "tris": 14904
+   },
+   "06_ROCKS": {
+    "objects": 70,
+    "meshObjects": 70,
+    "faces": 2400,
+    "tris": 2400
+   },
+   "07_CLIFFS": {
+    "objects": 30,
+    "meshObjects": 30,
+    "faces": 3990,
+    "tris": 5880
+   },
+   "08_WALLS": {
+    "objects": 62,
+    "meshObjects": 62,
+    "faces": 4064,
+    "tris": 7808
+   },
+   "09_TURRETS": {
+    "objects": 22,
+    "meshObjects": 22,
+    "faces": 2992,
+    "tris": 7216
+   },
+   "10_BLUE_BASE": {
+    "objects": 6,
+    "meshObjects": 6,
+    "faces": 330,
+    "tris": 732
+   },
+   "11_RED_BASE": {
+    "objects": 6,
+    "meshObjects": 6,
+    "faces": 330,
+    "tris": 732
+   },
+   "12_DRAGON_PIT": {
+    "objects": 14,
+    "meshObjects": 14,
+    "faces": 530,
+    "tris": 644
+   },
+   "13_BARON_PIT": {
+    "objects": 14,
+    "meshObjects": 14,
+    "faces": 530,
+    "tris": 644
+   },
+   "14_LANDMARKS": {
+    "objects": 8,
+    "meshObjects": 8,
+    "faces": 256,
+    "tris": 544
+   },
+   "15_MATERIALS": {
+    "objects": 2,
+    "meshObjects": 0,
+    "faces": 0,
+    "tris": 0
+   },
+   "16_CAMERAS": {
+    "objects": 14,
+    "meshObjects": 0,
+    "faces": 0,
+    "tris": 0
+   }
+  },
+  "boundsBlenderXYZEuler": {
+   "min": [
+    -512.0,
+    -512.0,
+    -24.68
+   ],
+   "max": [
+    512.0,
+    512.0,
+    36.0
+   ]
+  },
+  "unprefixedMeshObjects": []
+ },
+ "lighting": {
+  "sun_energy": 3.2,
+  "sun_color": [
+   1.0,
+   0.94,
+   0.82
+  ],
+  "fill_energy": 0.8,
+  "fill_color": [
+   0.62,
+   0.74,
+   1.0
+  ],
+  "world_color": [
+   0.045,
+   0.06,
+   0.085
+  ],
+  "view_transform": "AgX",
+  "look": "AgX - Medium High Contrast",
+  "exposure": 0.0
+ },
+ "content": {
+  "trees": {
+   "total": 138,
+   "by_variant": {
+    "TALL": 40,
+    "CONIFER": 43,
+    "BROADLEAF": 55
+   },
+   "by_region": {
+    "BLUETOP_JG": 22,
+    "BLUEBOT_JG": 20,
+    "REDTOP_JG": 20,
+    "REDBOT_JG": 21,
+    "TOP_LANE": 12,
+    "BOT_LANE": 12,
+    "RIVER": 12,
+    "BLUE_BASE": 9,
+    "RED_BASE": 10
+   },
+   "placementAttempts": 8898
+  },
+  "brushes": {
+   "regions": 30,
+   "blades": 2384,
+   "by_variant": {
+    "RIVER": 6,
+    "SLOPE": 4,
+    "DENSE": 2,
+    "LANE_EDGE": 6,
+    "JUNGLE": 4,
+    "SMALL": 4,
+    "LARGE": 2,
+    "STANDARD": 2
+   }
+  },
+  "rocks": {
+   "total": 70,
+   "by_region": {
+    "BLUETOP_JG": 8,
+    "BLUEBOT_JG": 8,
+    "REDTOP_JG": 8,
+    "REDBOT_JG": 8,
+    "RIVER": 20,
+    "TOP_LANE": 6,
+    "BOT_LANE": 6,
+    "MID_LANE": 6
+   }
+  },
+  "cliffs": 30,
+  "walls": 12,
+  "roadstones": 12,
+  "towers": 22,
+  "baseWalls": 26,
+  "gates": 12,
+  "obelisks": 8,
+  "pitRocks": 24
+ },
+ "warnings": [
+  "forest region BLUE_BASE placed 9/10 (spacing=37.2, attempts=7000)"
+ ],
+ "placements": [
+  {
+   "name": "SR_TERRAIN_BASE_001",
+   "collection": "01_TERRAIN",
+   "kind": "terrain",
+   "region": "MAP",
+   "variant": "multi-material",
+   "position": [
+    0,
+    0
+   ],
+   "baseY": 0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOP_LANE_PATH_001",
+   "collection": "02_LANES",
+   "kind": "lane",
+   "region": "TOP",
+   "variant": "DIRT",
+   "position": [
+    0,
+    0
+   ],
+   "baseY": 0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_MID_LANE_PATH_001",
+   "collection": "02_LANES",
+   "kind": "lane",
+   "region": "MID",
+   "variant": "DIRT",
+   "position": [
+    0,
+    0
+   ],
+   "baseY": 0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BOT_LANE_PATH_001",
+   "collection": "02_LANES",
+   "kind": "lane",
+   "region": "BOT",
+   "variant": "DIRT",
+   "position": [
+    0,
+    0
+   ],
+   "baseY": 0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_RIVER_BED_001 / SR_RIVER_WATER_001",
+   "collection": "03_RIVER",
+   "kind": "river",
+   "region": "RIVER",
+   "variant": "RIVERBANK+WATER",
+   "position": [
+    0,
+    0
+   ],
+   "baseY": -20,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BLUE_BASE_PLATFORM_001",
+   "collection": "10_BLUE_BASE",
+   "kind": "base",
+   "region": "BLUE",
+   "variant": "platform",
+   "position": [
+    -384.0,
+    -384.0
+   ],
+   "baseY": 5.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BLUE_BASE_FLOOR_001",
+   "collection": "10_BLUE_BASE",
+   "kind": "base",
+   "region": "BLUE",
+   "variant": "floor",
+   "position": [
+    -384.0,
+    -384.0
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BLUE_BASE_NEXUS_001",
+   "collection": "10_BLUE_BASE",
+   "kind": "landmark",
+   "region": "BLUE",
+   "variant": "nexus",
+   "position": [
+    -384.0,
+    -384.0
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BLUE_BASE_INHIBITOR_001",
+   "collection": "10_BLUE_BASE",
+   "kind": "landmark",
+   "region": "BLUE",
+   "variant": "inhibitor",
+   "position": [
+    -332.0,
+    -384.0
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BLUE_BASE_INHIBITOR_002",
+   "collection": "10_BLUE_BASE",
+   "kind": "landmark",
+   "region": "BLUE",
+   "variant": "inhibitor",
+   "position": [
+    -409.98,
+    -338.96
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BLUE_BASE_INHIBITOR_003",
+   "collection": "10_BLUE_BASE",
+   "kind": "landmark",
+   "region": "BLUE",
+   "variant": "inhibitor",
+   "position": [
+    -409.99,
+    -429.04
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BLUE_LANDMARK_OBELISK_001",
+   "collection": "14_LANDMARKS",
+   "kind": "landmark",
+   "region": "BLUE",
+   "variant": "obelisk",
+   "position": [
+    -426.42,
+    -333.44
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BLUE_LANDMARK_OBELISK_002",
+   "collection": "14_LANDMARKS",
+   "kind": "landmark",
+   "region": "BLUE",
+   "variant": "obelisk",
+   "position": [
+    -450.0,
+    -384.0
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BLUE_LANDMARK_OBELISK_003",
+   "collection": "14_LANDMARKS",
+   "kind": "landmark",
+   "region": "BLUE",
+   "variant": "obelisk",
+   "position": [
+    -411.89,
+    -443.82
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BLUE_LANDMARK_OBELISK_004",
+   "collection": "14_LANDMARKS",
+   "kind": "landmark",
+   "region": "BLUE",
+   "variant": "obelisk",
+   "position": [
+    -346.14,
+    -438.06
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_RED_BASE_PLATFORM_001",
+   "collection": "11_RED_BASE",
+   "kind": "base",
+   "region": "RED",
+   "variant": "platform",
+   "position": [
+    384.0,
+    384.0
+   ],
+   "baseY": 5.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_RED_BASE_FLOOR_001",
+   "collection": "11_RED_BASE",
+   "kind": "base",
+   "region": "RED",
+   "variant": "floor",
+   "position": [
+    384.0,
+    384.0
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_RED_BASE_NEXUS_001",
+   "collection": "11_RED_BASE",
+   "kind": "landmark",
+   "region": "RED",
+   "variant": "nexus",
+   "position": [
+    384.0,
+    384.0
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_RED_BASE_INHIBITOR_001",
+   "collection": "11_RED_BASE",
+   "kind": "landmark",
+   "region": "RED",
+   "variant": "inhibitor",
+   "position": [
+    436.0,
+    384.0
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_RED_BASE_INHIBITOR_002",
+   "collection": "11_RED_BASE",
+   "kind": "landmark",
+   "region": "RED",
+   "variant": "inhibitor",
+   "position": [
+    358.02,
+    429.04
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_RED_BASE_INHIBITOR_003",
+   "collection": "11_RED_BASE",
+   "kind": "landmark",
+   "region": "RED",
+   "variant": "inhibitor",
+   "position": [
+    358.01,
+    338.96
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_RED_LANDMARK_OBELISK_001",
+   "collection": "14_LANDMARKS",
+   "kind": "landmark",
+   "region": "RED",
+   "variant": "obelisk",
+   "position": [
+    447.75,
+    401.08
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_RED_LANDMARK_OBELISK_002",
+   "collection": "14_LANDMARKS",
+   "kind": "landmark",
+   "region": "RED",
+   "variant": "obelisk",
+   "position": [
+    411.89,
+    443.82
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_RED_LANDMARK_OBELISK_003",
+   "collection": "14_LANDMARKS",
+   "kind": "landmark",
+   "region": "RED",
+   "variant": "obelisk",
+   "position": [
+    356.11,
+    443.82
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_RED_LANDMARK_OBELISK_004",
+   "collection": "14_LANDMARKS",
+   "kind": "landmark",
+   "region": "RED",
+   "variant": "obelisk",
+   "position": [
+    434.56,
+    341.58
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_BLUE_TOP_OUTER_001",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "BLUE",
+   "variant": "TOP_OUTER",
+   "position": [
+    -360.08,
+    234.8
+   ],
+   "baseY": -0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_BLUE_TOP_INNER_002",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "BLUE",
+   "variant": "TOP_INNER",
+   "position": [
+    -384.0,
+    165.12
+   ],
+   "baseY": 0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_BLUE_TOP_INHIBITOR_003",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "BLUE",
+   "variant": "TOP_INHIBITOR",
+   "position": [
+    -384.0,
+    -6.48
+   ],
+   "baseY": 0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_BLUE_MID_OUTER_004",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "BLUE",
+   "variant": "MID_OUTER",
+   "position": [
+    -61.44,
+    -61.44
+   ],
+   "baseY": 0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_BLUE_MID_INNER_005",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "BLUE",
+   "variant": "MID_INNER",
+   "position": [
+    -138.24,
+    -138.24
+   ],
+   "baseY": 0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_BLUE_MID_INHIBITOR_006",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "BLUE",
+   "variant": "MID_INHIBITOR",
+   "position": [
+    -215.04,
+    -215.04
+   ],
+   "baseY": 0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_BLUE_BOT_OUTER_007",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "BLUE",
+   "variant": "BOT_OUTER",
+   "position": [
+    234.8,
+    -360.08
+   ],
+   "baseY": -0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_BLUE_BOT_INNER_008",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "BLUE",
+   "variant": "BOT_INNER",
+   "position": [
+    165.12,
+    -384.0
+   ],
+   "baseY": 0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_BLUE_BOT_INHIBITOR_009",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "BLUE",
+   "variant": "BOT_INHIBITOR",
+   "position": [
+    -6.48,
+    -384.0
+   ],
+   "baseY": -0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_RED_TOP_OUTER_001",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "RED",
+   "variant": "TOP_OUTER",
+   "position": [
+    -315.92,
+    321.2
+   ],
+   "baseY": 0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_RED_TOP_INNER_002",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "RED",
+   "variant": "TOP_INNER",
+   "position": [
+    -264.96,
+    368.64
+   ],
+   "baseY": 0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_RED_TOP_INHIBITOR_003",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "RED",
+   "variant": "TOP_INHIBITOR",
+   "position": [
+    -62.16,
+    373.44
+   ],
+   "baseY": 0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_RED_MID_OUTER_004",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "RED",
+   "variant": "MID_OUTER",
+   "position": [
+    61.44,
+    61.44
+   ],
+   "baseY": 0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_RED_MID_INNER_005",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "RED",
+   "variant": "MID_INNER",
+   "position": [
+    138.24,
+    138.24
+   ],
+   "baseY": 0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_RED_MID_INHIBITOR_006",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "RED",
+   "variant": "MID_INHIBITOR",
+   "position": [
+    215.04,
+    215.04
+   ],
+   "baseY": 0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_RED_BOT_OUTER_007",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "RED",
+   "variant": "BOT_OUTER",
+   "position": [
+    321.2,
+    -315.92
+   ],
+   "baseY": 0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_RED_BOT_INNER_008",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "RED",
+   "variant": "BOT_INNER",
+   "position": [
+    368.64,
+    -264.96
+   ],
+   "baseY": 0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_RED_BOT_INHIBITOR_009",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "RED",
+   "variant": "BOT_INHIBITOR",
+   "position": [
+    373.44,
+    -62.16
+   ],
+   "baseY": 0.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_BLUE_BASE_BASE_010",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "BLUE",
+   "variant": "BASE_BASE",
+   "position": [
+    -352.64,
+    -362.54
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_BLUE_BASE_BASE_011",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "BLUE",
+   "variant": "BASE_BASE",
+   "position": [
+    -412.02,
+    -358.33
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_RED_BASE_BASE_010",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "RED",
+   "variant": "BASE_BASE",
+   "position": [
+    415.36,
+    405.46
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOWER_RED_BASE_BASE_011",
+   "collection": "09_TURRETS",
+   "kind": "turret",
+   "region": "RED",
+   "variant": "BASE_BASE",
+   "position": [
+    355.98,
+    409.67
+   ],
+   "baseY": 8.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BOUNDARY_CLIFF_WALL_001",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOUNDARY",
+   "variant": "LARGE",
+   "position": [
+    -478,
+    -172
+   ],
+   "baseY": 9.34,
+   "scale": 1.15,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_BOUNDARY_CLIFF_WALL_002",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOUNDARY",
+   "variant": "LARGE",
+   "position": [
+    -478,
+    0
+   ],
+   "baseY": 8.44,
+   "scale": 1.05,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_BOUNDARY_CLIFF_WALL_003",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOUNDARY",
+   "variant": "LARGE",
+   "position": [
+    -478,
+    172
+   ],
+   "baseY": 10.36,
+   "scale": 1.12,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_BOUNDARY_CLIFF_WALL_004",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOUNDARY",
+   "variant": "LARGE",
+   "position": [
+    478,
+    -172
+   ],
+   "baseY": 11.16,
+   "scale": 1.1,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_BOUNDARY_CLIFF_WALL_005",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOUNDARY",
+   "variant": "LARGE",
+   "position": [
+    478,
+    0
+   ],
+   "baseY": 6.79,
+   "scale": 1.18,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_BOUNDARY_CLIFF_WALL_006",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOUNDARY",
+   "variant": "LARGE",
+   "position": [
+    478,
+    172
+   ],
+   "baseY": 9.6,
+   "scale": 1.04,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_BOUNDARY_CLIFF_WALL_007",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOUNDARY",
+   "variant": "LARGE",
+   "position": [
+    -172,
+    -478
+   ],
+   "baseY": 6.96,
+   "scale": 1.12,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BOUNDARY_CLIFF_WALL_008",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOUNDARY",
+   "variant": "LARGE",
+   "position": [
+    0,
+    -478
+   ],
+   "baseY": 9.81,
+   "scale": 1.05,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BOUNDARY_CLIFF_WALL_009",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOUNDARY",
+   "variant": "LARGE",
+   "position": [
+    172,
+    -478
+   ],
+   "baseY": 10.99,
+   "scale": 1.16,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BOUNDARY_CLIFF_WALL_010",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOUNDARY",
+   "variant": "LARGE",
+   "position": [
+    -172,
+    478
+   ],
+   "baseY": 9.44,
+   "scale": 1.1,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BOUNDARY_CLIFF_WALL_011",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOUNDARY",
+   "variant": "LARGE",
+   "position": [
+    0,
+    478
+   ],
+   "baseY": 10.09,
+   "scale": 1.18,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BOUNDARY_CLIFF_WALL_012",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOUNDARY",
+   "variant": "LARGE",
+   "position": [
+    172,
+    478
+   ],
+   "baseY": 8.25,
+   "scale": 1.06,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_TOP_CLIFF_WALL_001",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "TOP",
+   "variant": "MEDIUM",
+   "position": [
+    -452,
+    -150
+   ],
+   "baseY": -0.52,
+   "scale": 0.95,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_TOP_CLIFF_WALL_002",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "TOP",
+   "variant": "MEDIUM",
+   "position": [
+    -452,
+    -50
+   ],
+   "baseY": -1.12,
+   "scale": 1.0,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_TOP_CLIFF_WALL_003",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "TOP",
+   "variant": "MEDIUM",
+   "position": [
+    -452,
+    50
+   ],
+   "baseY": 0.39,
+   "scale": 0.9,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_TOP_CLIFF_WALL_004",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "TOP",
+   "variant": "MEDIUM",
+   "position": [
+    -452,
+    140
+   ],
+   "baseY": 1.42,
+   "scale": 1.02,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_BOT_CLIFF_WALL_001",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOT",
+   "variant": "MEDIUM",
+   "position": [
+    -150,
+    -452
+   ],
+   "baseY": -3.27,
+   "scale": 0.95,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BOT_CLIFF_WALL_002",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOT",
+   "variant": "MEDIUM",
+   "position": [
+    -50,
+    -452
+   ],
+   "baseY": -0.62,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BOT_CLIFF_WALL_003",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOT",
+   "variant": "MEDIUM",
+   "position": [
+    50,
+    -452
+   ],
+   "baseY": -0.58,
+   "scale": 0.9,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BOT_CLIFF_WALL_004",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "BOT",
+   "variant": "MEDIUM",
+   "position": [
+    140,
+    -452
+   ],
+   "baseY": 0.85,
+   "scale": 1.02,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_MID_CLIFF_WALL_001",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "MID",
+   "variant": "MEDIUM",
+   "position": [
+    -204.3,
+    -133.6
+   ],
+   "baseY": 0.2,
+   "scale": 0.9,
+   "rotationDeg": 315.0
+  },
+  {
+   "name": "SR_MID_CLIFF_WALL_002",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "MID",
+   "variant": "MEDIUM",
+   "position": [
+    -133.6,
+    -204.3
+   ],
+   "baseY": 0.9,
+   "scale": 0.85,
+   "rotationDeg": 315.0
+  },
+  {
+   "name": "SR_MID_CLIFF_WALL_003",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "MID",
+   "variant": "MEDIUM",
+   "position": [
+    95.2,
+    165.9
+   ],
+   "baseY": -0.96,
+   "scale": 0.9,
+   "rotationDeg": 315.0
+  },
+  {
+   "name": "SR_MID_CLIFF_WALL_004",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "MID",
+   "variant": "MEDIUM",
+   "position": [
+    165.9,
+    95.2
+   ],
+   "baseY": -0.03,
+   "scale": 0.85,
+   "rotationDeg": 315.0
+  },
+  {
+   "name": "SR_RIVER_CLIFF_WALL_001",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "RIVER",
+   "variant": "MEDIUM",
+   "position": [
+    -242.9,
+    321.9
+   ],
+   "baseY": -9.23,
+   "scale": 1.0,
+   "rotationDeg": 45.0
+  },
+  {
+   "name": "SR_RIVER_CLIFF_WALL_002",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "RIVER",
+   "variant": "MEDIUM",
+   "position": [
+    -187.8,
+    257.2
+   ],
+   "baseY": -8.86,
+   "scale": 0.95,
+   "rotationDeg": 45.0
+  },
+  {
+   "name": "SR_RIVER_CLIFF_WALL_003",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "RIVER",
+   "variant": "MEDIUM",
+   "position": [
+    -271.6,
+    185.9
+   ],
+   "baseY": -3.04,
+   "scale": 1.05,
+   "rotationDeg": 45.0
+  },
+  {
+   "name": "SR_RIVER_CLIFF_WALL_004",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "RIVER",
+   "variant": "MEDIUM",
+   "position": [
+    241.0,
+    -174.1
+   ],
+   "baseY": -8.24,
+   "scale": 0.95,
+   "rotationDeg": 45.0
+  },
+  {
+   "name": "SR_RIVER_CLIFF_WALL_005",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "RIVER",
+   "variant": "MEDIUM",
+   "position": [
+    178.8,
+    -247.2
+   ],
+   "baseY": -10.57,
+   "scale": 1.05,
+   "rotationDeg": 45.0
+  },
+  {
+   "name": "SR_RIVER_CLIFF_WALL_006",
+   "collection": "07_CLIFFS",
+   "kind": "cliff",
+   "region": "RIVER",
+   "variant": "MEDIUM",
+   "position": [
+    297.7,
+    -222.2
+   ],
+   "baseY": -7.57,
+   "scale": 1.0,
+   "rotationDeg": 45.0
+  },
+  {
+   "name": "SR_JUNGLE_WALL_001",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "JUNGLE",
+   "variant": "JUNGLE",
+   "position": [
+    -272.0,
+    48.0
+   ],
+   "baseY": -2.43,
+   "scale": 1.0,
+   "rotationDeg": 30.0
+  },
+  {
+   "name": "SR_JUNGLE_WALL_002",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "JUNGLE",
+   "variant": "JUNGLE",
+   "position": [
+    -212.0,
+    128.0
+   ],
+   "baseY": -10.77,
+   "scale": 1.0,
+   "rotationDeg": 70.0
+  },
+  {
+   "name": "SR_JUNGLE_WALL_003",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "JUNGLE",
+   "variant": "JUNGLE",
+   "position": [
+    48.0,
+    -272.0
+   ],
+   "baseY": -1.58,
+   "scale": 1.0,
+   "rotationDeg": 30.0
+  },
+  {
+   "name": "SR_JUNGLE_WALL_004",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "JUNGLE",
+   "variant": "JUNGLE",
+   "position": [
+    128.0,
+    -212.0
+   ],
+   "baseY": -12.9,
+   "scale": 1.0,
+   "rotationDeg": 70.0
+  },
+  {
+   "name": "SR_JUNGLE_WALL_005",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "JUNGLE",
+   "variant": "JUNGLE",
+   "position": [
+    248.0,
+    -72.0
+   ],
+   "baseY": -2.4,
+   "scale": 1.0,
+   "rotationDeg": 335.0
+  },
+  {
+   "name": "SR_JUNGLE_WALL_006",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "JUNGLE",
+   "variant": "JUNGLE",
+   "position": [
+    -72.0,
+    248.0
+   ],
+   "baseY": 0.31,
+   "scale": 1.0,
+   "rotationDeg": 335.0
+  },
+  {
+   "name": "SR_JUNGLE_WALL_007",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "JUNGLE",
+   "variant": "JUNGLE",
+   "position": [
+    -152.0,
+    -52.0
+   ],
+   "baseY": -2.83,
+   "scale": 1.0,
+   "rotationDeg": 315.0
+  },
+  {
+   "name": "SR_JUNGLE_WALL_008",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "JUNGLE",
+   "variant": "JUNGLE",
+   "position": [
+    148.0,
+    48.0
+   ],
+   "baseY": 0.09,
+   "scale": 1.0,
+   "rotationDeg": 315.0
+  },
+  {
+   "name": "SR_RIVER_WALL_001",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RIVER",
+   "variant": "RIVER",
+   "position": [
+    -226.0,
+    308.3
+   ],
+   "baseY": -13.14,
+   "scale": 1.0,
+   "rotationDeg": 45.0
+  },
+  {
+   "name": "SR_RIVER_WALL_002",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RIVER",
+   "variant": "RIVER",
+   "position": [
+    -171.0,
+    243.6
+   ],
+   "baseY": -13.12,
+   "scale": 1.0,
+   "rotationDeg": 45.0
+  },
+  {
+   "name": "SR_RIVER_WALL_003",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RIVER",
+   "variant": "RIVER",
+   "position": [
+    215.5,
+    -145.8
+   ],
+   "baseY": -12.85,
+   "scale": 1.0,
+   "rotationDeg": 45.0
+  },
+  {
+   "name": "SR_RIVER_WALL_004",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RIVER",
+   "variant": "RIVER",
+   "position": [
+    141.2,
+    -218.6
+   ],
+   "baseY": -14.48,
+   "scale": 1.0,
+   "rotationDeg": 45.0
+  },
+  {
+   "name": "SR_TOP_ROADSTONE_001",
+   "collection": "08_WALLS",
+   "kind": "roadstone",
+   "region": "TOP",
+   "variant": "ROADSTONE",
+   "position": [
+    -410.5,
+    -212.4
+   ],
+   "baseY": -1.33,
+   "scale": 1.0,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_TOP_ROADSTONE_002",
+   "collection": "08_WALLS",
+   "kind": "roadstone",
+   "region": "TOP",
+   "variant": "ROADSTONE",
+   "position": [
+    -357.5,
+    -109.4
+   ],
+   "baseY": -1.86,
+   "scale": 1.0,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_TOP_ROADSTONE_003",
+   "collection": "08_WALLS",
+   "kind": "roadstone",
+   "region": "TOP",
+   "variant": "ROADSTONE",
+   "position": [
+    -410.5,
+    -6.5
+   ],
+   "baseY": 0.35,
+   "scale": 1.0,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_TOP_ROADSTONE_004",
+   "collection": "08_WALLS",
+   "kind": "roadstone",
+   "region": "TOP",
+   "variant": "ROADSTONE",
+   "position": [
+    -357.5,
+    96.5
+   ],
+   "baseY": 0.88,
+   "scale": 1.0,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_TOP_ROADSTONE_005",
+   "collection": "08_WALLS",
+   "kind": "roadstone",
+   "region": "TOP",
+   "variant": "ROADSTONE",
+   "position": [
+    -407.5,
+    199.5
+   ],
+   "baseY": -1.28,
+   "scale": 1.0,
+   "rotationDeg": 285.0
+  },
+  {
+   "name": "SR_TOP_ROADSTONE_006",
+   "collection": "08_WALLS",
+   "kind": "roadstone",
+   "region": "TOP",
+   "variant": "ROADSTONE",
+   "position": [
+    -342.0,
+    211.9
+   ],
+   "baseY": -1.26,
+   "scale": 1.0,
+   "rotationDeg": 300.0
+  },
+  {
+   "name": "SR_BOT_ROADSTONE_001",
+   "collection": "08_WALLS",
+   "kind": "roadstone",
+   "region": "BOT",
+   "variant": "ROADSTONE",
+   "position": [
+    -212.4,
+    -357.5
+   ],
+   "baseY": -1.52,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BOT_ROADSTONE_002",
+   "collection": "08_WALLS",
+   "kind": "roadstone",
+   "region": "BOT",
+   "variant": "ROADSTONE",
+   "position": [
+    -109.4,
+    -410.5
+   ],
+   "baseY": -1.18,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BOT_ROADSTONE_003",
+   "collection": "08_WALLS",
+   "kind": "roadstone",
+   "region": "BOT",
+   "variant": "ROADSTONE",
+   "position": [
+    -6.5,
+    -357.5
+   ],
+   "baseY": -1.39,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BOT_ROADSTONE_004",
+   "collection": "08_WALLS",
+   "kind": "roadstone",
+   "region": "BOT",
+   "variant": "ROADSTONE",
+   "position": [
+    96.5,
+    -410.5
+   ],
+   "baseY": -0.49,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BOT_ROADSTONE_005",
+   "collection": "08_WALLS",
+   "kind": "roadstone",
+   "region": "BOT",
+   "variant": "ROADSTONE",
+   "position": [
+    183.7,
+    -356.9
+   ],
+   "baseY": -0.61,
+   "scale": 1.0,
+   "rotationDeg": 15.0
+  },
+  {
+   "name": "SR_BOT_ROADSTONE_006",
+   "collection": "08_WALLS",
+   "kind": "roadstone",
+   "region": "BOT",
+   "variant": "ROADSTONE",
+   "position": [
+    236.1,
+    -389.2
+   ],
+   "baseY": -1.05,
+   "scale": 1.0,
+   "rotationDeg": 30.0
+  },
+  {
+   "name": "SR_BLUE_BASE_WALL_001",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "BLUE_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    -307.45,
+    -354.61
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 111.0
+  },
+  {
+   "name": "SR_BLUE_BASE_WALL_002",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "BLUE_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    -346.77,
+    -310.94
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 153.0
+  },
+  {
+   "name": "SR_BLUE_BASE_WALL_003",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "BLUE_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    -432.2,
+    -317.66
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 216.0
+  },
+  {
+   "name": "SR_BLUE_BASE_WALL_004",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "BLUE_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    -452.77,
+    -339.34
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 237.0
+  },
+  {
+   "name": "SR_BLUE_BASE_WALL_005",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "BLUE_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    -464.21,
+    -366.95
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 258.0
+  },
+  {
+   "name": "SR_BLUE_BASE_WALL_006",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "BLUE_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    -464.99,
+    -396.83
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 279.0
+  },
+  {
+   "name": "SR_BLUE_BASE_WALL_007",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "BLUE_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    -455.01,
+    -425.0
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 300.0
+  },
+  {
+   "name": "SR_BLUE_BASE_WALL_008",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "BLUE_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    -435.6,
+    -447.73
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 321.0
+  },
+  {
+   "name": "SR_BLUE_BASE_WALL_009",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "BLUE_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    -409.34,
+    -461.99
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 342.0
+  },
+  {
+   "name": "SR_BLUE_BASE_WALL_010",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "BLUE_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    -379.71,
+    -465.89
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 3.0
+  },
+  {
+   "name": "SR_BLUE_BASE_WALL_011",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "BLUE_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    -350.65,
+    -458.91
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 24.0
+  },
+  {
+   "name": "SR_BLUE_BASE_WALL_012",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "BLUE_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    -326.02,
+    -441.98
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 45.0
+  },
+  {
+   "name": "SR_BLUE_BASE_WALL_013",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "BLUE_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    -309.09,
+    -417.35
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 66.0
+  },
+  {
+   "name": "SR_BLUE_BASE_GATE_001",
+   "collection": "08_WALLS",
+   "kind": "gate",
+   "region": "BLUE_BASE",
+   "variant": "GATE",
+   "position": [
+    -306.95,
+    -412.05
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 70.0
+  },
+  {
+   "name": "SR_BLUE_BASE_GATE_002",
+   "collection": "08_WALLS",
+   "kind": "gate",
+   "region": "BLUE_BASE",
+   "variant": "GATE",
+   "position": [
+    -306.95,
+    -355.95
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 110.0
+  },
+  {
+   "name": "SR_BLUE_BASE_GATE_003",
+   "collection": "08_WALLS",
+   "kind": "gate",
+   "region": "BLUE_BASE",
+   "variant": "GATE",
+   "position": [
+    -309.68,
+    -349.35
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 115.0
+  },
+  {
+   "name": "SR_BLUE_BASE_GATE_004",
+   "collection": "08_WALLS",
+   "kind": "gate",
+   "region": "BLUE_BASE",
+   "variant": "GATE",
+   "position": [
+    -349.35,
+    -309.68
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 155.0
+  },
+  {
+   "name": "SR_BLUE_BASE_GATE_005",
+   "collection": "08_WALLS",
+   "kind": "gate",
+   "region": "BLUE_BASE",
+   "variant": "GATE",
+   "position": [
+    -355.95,
+    -306.95
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 160.0
+  },
+  {
+   "name": "SR_BLUE_BASE_GATE_006",
+   "collection": "08_WALLS",
+   "kind": "gate",
+   "region": "BLUE_BASE",
+   "variant": "GATE",
+   "position": [
+    -412.05,
+    -306.95
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 200.0
+  },
+  {
+   "name": "SR_RED_BASE_WALL_001",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RED_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    466.0,
+    384.0
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 90.0
+  },
+  {
+   "name": "SR_RED_BASE_WALL_002",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RED_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    460.55,
+    413.39
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 111.0
+  },
+  {
+   "name": "SR_RED_BASE_WALL_003",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RED_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    444.94,
+    438.87
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 132.0
+  },
+  {
+   "name": "SR_RED_BASE_WALL_004",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RED_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    421.23,
+    457.06
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 153.0
+  },
+  {
+   "name": "SR_RED_BASE_WALL_005",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RED_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    392.57,
+    465.55
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 174.0
+  },
+  {
+   "name": "SR_RED_BASE_WALL_006",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RED_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    362.78,
+    463.21
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 195.0
+  },
+  {
+   "name": "SR_RED_BASE_WALL_007",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RED_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    335.8,
+    450.34
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 216.0
+  },
+  {
+   "name": "SR_RED_BASE_WALL_008",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RED_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    315.23,
+    428.66
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 237.0
+  },
+  {
+   "name": "SR_RED_BASE_WALL_009",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RED_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    358.66,
+    306.01
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 342.0
+  },
+  {
+   "name": "SR_RED_BASE_WALL_010",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RED_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    417.35,
+    309.09
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 24.0
+  },
+  {
+   "name": "SR_RED_BASE_WALL_011",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RED_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    441.98,
+    326.02
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 45.0
+  },
+  {
+   "name": "SR_RED_BASE_WALL_012",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RED_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    458.91,
+    350.65
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 66.0
+  },
+  {
+   "name": "SR_RED_BASE_WALL_013",
+   "collection": "08_WALLS",
+   "kind": "wall",
+   "region": "RED_BASE",
+   "variant": "BASE_WALL",
+   "position": [
+    465.89,
+    379.71
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 87.0
+  },
+  {
+   "name": "SR_RED_BASE_GATE_001",
+   "collection": "08_WALLS",
+   "kind": "gate",
+   "region": "RED_BASE",
+   "variant": "GATE",
+   "position": [
+    306.95,
+    412.05
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 250.0
+  },
+  {
+   "name": "SR_RED_BASE_GATE_002",
+   "collection": "08_WALLS",
+   "kind": "gate",
+   "region": "RED_BASE",
+   "variant": "GATE",
+   "position": [
+    306.95,
+    355.95
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 290.0
+  },
+  {
+   "name": "SR_RED_BASE_GATE_003",
+   "collection": "08_WALLS",
+   "kind": "gate",
+   "region": "RED_BASE",
+   "variant": "GATE",
+   "position": [
+    309.68,
+    349.35
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 295.0
+  },
+  {
+   "name": "SR_RED_BASE_GATE_004",
+   "collection": "08_WALLS",
+   "kind": "gate",
+   "region": "RED_BASE",
+   "variant": "GATE",
+   "position": [
+    349.35,
+    309.68
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 335.0
+  },
+  {
+   "name": "SR_RED_BASE_GATE_005",
+   "collection": "08_WALLS",
+   "kind": "gate",
+   "region": "RED_BASE",
+   "variant": "GATE",
+   "position": [
+    355.95,
+    306.95
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 340.0
+  },
+  {
+   "name": "SR_RED_BASE_GATE_006",
+   "collection": "08_WALLS",
+   "kind": "gate",
+   "region": "RED_BASE",
+   "variant": "GATE",
+   "position": [
+    412.05,
+    306.95
+   ],
+   "baseY": 7.4,
+   "scale": 1.0,
+   "rotationDeg": 20.0
+  },
+  {
+   "name": "SR_RIVER_BRUSH_001",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "RIVER",
+   "variant": "RIVER",
+   "position": [
+    -267.3,
+    329.1
+   ],
+   "baseY": -13.32,
+   "scale": 1.15,
+   "rotationDeg": 45.0
+  },
+  {
+   "name": "SR_RIVER_BRUSH_002",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "RIVER",
+   "variant": "RIVER",
+   "position": [
+    -277.8,
+    236.5
+   ],
+   "baseY": -12.38,
+   "scale": 1.0,
+   "rotationDeg": 30.0
+  },
+  {
+   "name": "SR_RIVER_BRUSH_003",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "RIVER",
+   "variant": "RIVER",
+   "position": [
+    -184.7,
+    231.9
+   ],
+   "baseY": -13.07,
+   "scale": 0.95,
+   "rotationDeg": 20.0
+  },
+  {
+   "name": "SR_RIVER_BRUSH_004",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "RIVER",
+   "variant": "RIVER",
+   "position": [
+    171.7,
+    -222.8
+   ],
+   "baseY": -14.22,
+   "scale": 1.0,
+   "rotationDeg": 325.0
+  },
+  {
+   "name": "SR_RIVER_BRUSH_005",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "RIVER",
+   "variant": "RIVER",
+   "position": [
+    264.3,
+    -212.2
+   ],
+   "baseY": -12.34,
+   "scale": 1.15,
+   "rotationDeg": 320.0
+  },
+  {
+   "name": "SR_RIVER_BRUSH_006",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "RIVER",
+   "variant": "RIVER",
+   "position": [
+    220.3,
+    -264.1
+   ],
+   "baseY": -13.67,
+   "scale": 1.0,
+   "rotationDeg": 305.0
+  },
+  {
+   "name": "SR_DRAGON_PIT_BRUSH_001",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "DRAGON_PIT",
+   "variant": "SLOPE",
+   "position": [
+    66.2,
+    -126.6
+   ],
+   "baseY": -11.27,
+   "scale": 1.05,
+   "rotationDeg": 85.0
+  },
+  {
+   "name": "SR_DRAGON_PIT_BRUSH_002",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "DRAGON_PIT",
+   "variant": "SLOPE",
+   "position": [
+    122.6,
+    -70.2
+   ],
+   "baseY": -10.92,
+   "scale": 1.05,
+   "rotationDeg": 5.0
+  },
+  {
+   "name": "SR_DRAGON_PIT_BRUSH_003",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "DRAGON_PIT",
+   "variant": "DENSE",
+   "position": [
+    170.4,
+    -174.4
+   ],
+   "baseY": -24.07,
+   "scale": 1.1,
+   "rotationDeg": 315.0
+  },
+  {
+   "name": "SR_BARON_PIT_BRUSH_001",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "BARON_PIT",
+   "variant": "SLOPE",
+   "position": [
+    -70.2,
+    122.6
+   ],
+   "baseY": -12.59,
+   "scale": 1.05,
+   "rotationDeg": 355.0
+  },
+  {
+   "name": "SR_BARON_PIT_BRUSH_002",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "BARON_PIT",
+   "variant": "SLOPE",
+   "position": [
+    -126.6,
+    66.2
+   ],
+   "baseY": -11.14,
+   "scale": 1.05,
+   "rotationDeg": 275.0
+  },
+  {
+   "name": "SR_BARON_PIT_BRUSH_003",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "BARON_PIT",
+   "variant": "DENSE",
+   "position": [
+    -174.4,
+    170.4
+   ],
+   "baseY": -24.07,
+   "scale": 1.1,
+   "rotationDeg": 45.0
+  },
+  {
+   "name": "SR_TOP_LANE_BRUSH_001",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "TOP_LANE",
+   "variant": "LANE_EDGE",
+   "position": [
+    -352.0,
+    130.8
+   ],
+   "baseY": 0.29,
+   "scale": 1.0,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_TOP_LANE_BRUSH_002",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "TOP_LANE",
+   "variant": "LANE_EDGE",
+   "position": [
+    -405.1,
+    217.0
+   ],
+   "baseY": -1.49,
+   "scale": 1.0,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_TOP_LANE_BRUSH_003",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "TOP_LANE",
+   "variant": "LANE_EDGE",
+   "position": [
+    -331.6,
+    220.2
+   ],
+   "baseY": -0.56,
+   "scale": 1.0,
+   "rotationDeg": 285.0
+  },
+  {
+   "name": "SR_BOT_LANE_BRUSH_001",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "BOT_LANE",
+   "variant": "LANE_EDGE",
+   "position": [
+    130.8,
+    -352.0
+   ],
+   "baseY": 0.68,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BOT_LANE_BRUSH_002",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "BOT_LANE",
+   "variant": "LANE_EDGE",
+   "position": [
+    220.2,
+    -331.6
+   ],
+   "baseY": -1.75,
+   "scale": 1.0,
+   "rotationDeg": 15.0
+  },
+  {
+   "name": "SR_BOT_LANE_BRUSH_003",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "BOT_LANE",
+   "variant": "LANE_EDGE",
+   "position": [
+    217.0,
+    -405.1
+   ],
+   "baseY": 0.66,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BLUETOP_JG_BRUSH_001",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "BLUETOP_JG",
+   "variant": "JUNGLE",
+   "position": [
+    -257.0,
+    48.0
+   ],
+   "baseY": -1.15,
+   "scale": 1.1,
+   "rotationDeg": 25.0
+  },
+  {
+   "name": "SR_BLUETOP_JG_BRUSH_002",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "BLUETOP_JG",
+   "variant": "JUNGLE",
+   "position": [
+    -272.0,
+    148.0
+   ],
+   "baseY": 0.34,
+   "scale": 1.0,
+   "rotationDeg": 345.0
+  },
+  {
+   "name": "SR_BLUETOP_JG_BRUSH_003",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "BLUETOP_JG",
+   "variant": "SMALL",
+   "position": [
+    -330.0,
+    55.0
+   ],
+   "baseY": 1.51,
+   "scale": 0.9,
+   "rotationDeg": 60.0
+  },
+  {
+   "name": "SR_BLUEBOT_JG_BRUSH_001",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "BLUEBOT_JG",
+   "variant": "JUNGLE",
+   "position": [
+    33.0,
+    -267.0
+   ],
+   "baseY": -0.01,
+   "scale": 1.1,
+   "rotationDeg": 335.0
+  },
+  {
+   "name": "SR_BLUEBOT_JG_BRUSH_002",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "BLUEBOT_JG",
+   "variant": "JUNGLE",
+   "position": [
+    128.0,
+    -252.0
+   ],
+   "baseY": -2.31,
+   "scale": 1.0,
+   "rotationDeg": 15.0
+  },
+  {
+   "name": "SR_BLUEBOT_JG_BRUSH_003",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "BLUEBOT_JG",
+   "variant": "SMALL",
+   "position": [
+    143.0,
+    -352.0
+   ],
+   "baseY": 0.62,
+   "scale": 0.9,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_REDTOP_JG_BRUSH_001",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "REDTOP_JG",
+   "variant": "LARGE",
+   "position": [
+    -57.0,
+    298.0
+   ],
+   "baseY": 1.8,
+   "scale": 1.05,
+   "rotationDeg": 35.0
+  },
+  {
+   "name": "SR_REDTOP_JG_BRUSH_002",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "REDTOP_JG",
+   "variant": "STANDARD",
+   "position": [
+    -157.0,
+    283.0
+   ],
+   "baseY": 0.73,
+   "scale": 1.0,
+   "rotationDeg": 340.0
+  },
+  {
+   "name": "SR_REDTOP_JG_BRUSH_003",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "REDTOP_JG",
+   "variant": "SMALL",
+   "position": [
+    -90.0,
+    330.0
+   ],
+   "baseY": 2.63,
+   "scale": 0.9,
+   "rotationDeg": 10.0
+  },
+  {
+   "name": "SR_REDBOT_JG_BRUSH_001",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "REDBOT_JG",
+   "variant": "LARGE",
+   "position": [
+    283.0,
+    -67.0
+   ],
+   "baseY": -1.39,
+   "scale": 1.05,
+   "rotationDeg": 325.0
+  },
+  {
+   "name": "SR_REDBOT_JG_BRUSH_002",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "REDBOT_JG",
+   "variant": "STANDARD",
+   "position": [
+    293.0,
+    -167.0
+   ],
+   "baseY": 0.2,
+   "scale": 1.0,
+   "rotationDeg": 20.0
+  },
+  {
+   "name": "SR_REDBOT_JG_BRUSH_003",
+   "collection": "05_BRUSH",
+   "kind": "brush",
+   "region": "REDBOT_JG",
+   "variant": "SMALL",
+   "position": [
+    330.0,
+    -110.0
+   ],
+   "baseY": -0.83,
+   "scale": 0.9,
+   "rotationDeg": 350.0
+  },
+  {
+   "name": "SR_DRAGON_PIT_FLOOR_001",
+   "collection": "12_DRAGON_PIT",
+   "kind": "pit",
+   "region": "DRAGON",
+   "variant": "floor",
+   "position": [
+    128,
+    -132
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_DRAGON_PIT_RUNE_001",
+   "collection": "12_DRAGON_PIT",
+   "kind": "pit",
+   "region": "DRAGON",
+   "variant": "rune",
+   "position": [
+    128,
+    -132
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_DRAGON_PIT_ROCK_001",
+   "collection": "12_DRAGON_PIT",
+   "kind": "pit_rock",
+   "region": "DRAGON",
+   "variant": "ring",
+   "position": [
+    85.91,
+    -136.71
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 276.4
+  },
+  {
+   "name": "SR_DRAGON_PIT_ROCK_002",
+   "collection": "12_DRAGON_PIT",
+   "kind": "pit_rock",
+   "region": "DRAGON",
+   "variant": "ring",
+   "position": [
+    89.77,
+    -151.23
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 296.7
+  },
+  {
+   "name": "SR_DRAGON_PIT_ROCK_003",
+   "collection": "12_DRAGON_PIT",
+   "kind": "pit_rock",
+   "region": "DRAGON",
+   "variant": "ring",
+   "position": [
+    100.56,
+    -166.09
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 321.2
+  },
+  {
+   "name": "SR_DRAGON_PIT_ROCK_004",
+   "collection": "12_DRAGON_PIT",
+   "kind": "pit_rock",
+   "region": "DRAGON",
+   "variant": "ring",
+   "position": [
+    115.21,
+    -177.49
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 344.3
+  },
+  {
+   "name": "SR_DRAGON_PIT_ROCK_005",
+   "collection": "12_DRAGON_PIT",
+   "kind": "pit_rock",
+   "region": "DRAGON",
+   "variant": "ring",
+   "position": [
+    135.08,
+    -174.54
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 9.4
+  },
+  {
+   "name": "SR_DRAGON_PIT_ROCK_006",
+   "collection": "12_DRAGON_PIT",
+   "kind": "pit_rock",
+   "region": "DRAGON",
+   "variant": "ring",
+   "position": [
+    153.82,
+    -167.24
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 36.2
+  },
+  {
+   "name": "SR_DRAGON_PIT_ROCK_007",
+   "collection": "12_DRAGON_PIT",
+   "kind": "pit_rock",
+   "region": "DRAGON",
+   "variant": "ring",
+   "position": [
+    163.4,
+    -157.05
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 54.7
+  },
+  {
+   "name": "SR_DRAGON_PIT_ROCK_008",
+   "collection": "12_DRAGON_PIT",
+   "kind": "pit_rock",
+   "region": "DRAGON",
+   "variant": "ring",
+   "position": [
+    171.86,
+    -141.34
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 78.0
+  },
+  {
+   "name": "SR_DRAGON_PIT_ROCK_009",
+   "collection": "12_DRAGON_PIT",
+   "kind": "pit_rock",
+   "region": "DRAGON",
+   "variant": "ring",
+   "position": [
+    173.61,
+    -120.47
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 104.2
+  },
+  {
+   "name": "SR_DRAGON_PIT_ROCK_010",
+   "collection": "12_DRAGON_PIT",
+   "kind": "pit_rock",
+   "region": "DRAGON",
+   "variant": "ring",
+   "position": [
+    165.0,
+    -102.8
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 128.3
+  },
+  {
+   "name": "SR_DRAGON_PIT_ROCK_011",
+   "collection": "12_DRAGON_PIT",
+   "kind": "pit_rock",
+   "region": "DRAGON",
+   "variant": "ring",
+   "position": [
+    148.35,
+    -88.86
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 154.7
+  },
+  {
+   "name": "SR_DRAGON_PIT_ROCK_012",
+   "collection": "12_DRAGON_PIT",
+   "kind": "pit_rock",
+   "region": "DRAGON",
+   "variant": "ring",
+   "position": [
+    131.86,
+    -89.39
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 174.8
+  },
+  {
+   "name": "SR_BARON_PIT_FLOOR_001",
+   "collection": "13_BARON_PIT",
+   "kind": "pit",
+   "region": "BARON",
+   "variant": "floor",
+   "position": [
+    -132,
+    128
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BARON_PIT_RUNE_001",
+   "collection": "13_BARON_PIT",
+   "kind": "pit",
+   "region": "BARON",
+   "variant": "rune",
+   "position": [
+    -132,
+    128
+   ],
+   "baseY": -12.0,
+   "scale": 1.0,
+   "rotationDeg": 0.0
+  },
+  {
+   "name": "SR_BARON_PIT_ROCK_001",
+   "collection": "13_BARON_PIT",
+   "kind": "pit_rock",
+   "region": "BARON",
+   "variant": "ring",
+   "position": [
+    -89.1,
+    129.45
+   ],
+   "baseY": -12.0,
+   "scale": 1.05,
+   "rotationDeg": 91.9
+  },
+  {
+   "name": "SR_BARON_PIT_ROCK_002",
+   "collection": "13_BARON_PIT",
+   "kind": "pit_rock",
+   "region": "BARON",
+   "variant": "ring",
+   "position": [
+    -94.51,
+    149.68
+   ],
+   "baseY": -12.0,
+   "scale": 1.05,
+   "rotationDeg": 120.0
+  },
+  {
+   "name": "SR_BARON_PIT_ROCK_003",
+   "collection": "13_BARON_PIT",
+   "kind": "pit_rock",
+   "region": "BARON",
+   "variant": "ring",
+   "position": [
+    -104.86,
+    164.72
+   ],
+   "baseY": -12.0,
+   "scale": 1.05,
+   "rotationDeg": 143.5
+  },
+  {
+   "name": "SR_BARON_PIT_ROCK_004",
+   "collection": "13_BARON_PIT",
+   "kind": "pit_rock",
+   "region": "BARON",
+   "variant": "ring",
+   "position": [
+    -117.37,
+    173.26
+   ],
+   "baseY": -12.0,
+   "scale": 1.05,
+   "rotationDeg": 162.1
+  },
+  {
+   "name": "SR_BARON_PIT_ROCK_005",
+   "collection": "13_BARON_PIT",
+   "kind": "pit_rock",
+   "region": "BARON",
+   "variant": "ring",
+   "position": [
+    -138.92,
+    172.01
+   ],
+   "baseY": -12.0,
+   "scale": 1.05,
+   "rotationDeg": 188.9
+  },
+  {
+   "name": "SR_BARON_PIT_ROCK_006",
+   "collection": "13_BARON_PIT",
+   "kind": "pit_rock",
+   "region": "BARON",
+   "variant": "ring",
+   "position": [
+    -157.42,
+    168.53
+   ],
+   "baseY": -12.0,
+   "scale": 1.05,
+   "rotationDeg": 212.1
+  },
+  {
+   "name": "SR_BARON_PIT_ROCK_007",
+   "collection": "13_BARON_PIT",
+   "kind": "pit_rock",
+   "region": "BARON",
+   "variant": "ring",
+   "position": [
+    -170.5,
+    154.36
+   ],
+   "baseY": -12.0,
+   "scale": 1.05,
+   "rotationDeg": 235.6
+  },
+  {
+   "name": "SR_BARON_PIT_ROCK_008",
+   "collection": "13_BARON_PIT",
+   "kind": "pit_rock",
+   "region": "BARON",
+   "variant": "ring",
+   "position": [
+    -175.49,
+    132.13
+   ],
+   "baseY": -12.0,
+   "scale": 1.05,
+   "rotationDeg": 264.6
+  },
+  {
+   "name": "SR_BARON_PIT_ROCK_009",
+   "collection": "13_BARON_PIT",
+   "kind": "pit_rock",
+   "region": "BARON",
+   "variant": "ring",
+   "position": [
+    -177.85,
+    116.72
+   ],
+   "baseY": -12.0,
+   "scale": 1.05,
+   "rotationDeg": 283.8
+  },
+  {
+   "name": "SR_BARON_PIT_ROCK_010",
+   "collection": "13_BARON_PIT",
+   "kind": "pit_rock",
+   "region": "BARON",
+   "variant": "ring",
+   "position": [
+    -166.41,
+    101.45
+   ],
+   "baseY": -12.0,
+   "scale": 1.05,
+   "rotationDeg": 307.7
+  },
+  {
+   "name": "SR_BARON_PIT_ROCK_011",
+   "collection": "13_BARON_PIT",
+   "kind": "pit_rock",
+   "region": "BARON",
+   "variant": "ring",
+   "position": [
+    -153.6,
+    85.31
+   ],
+   "baseY": -12.0,
+   "scale": 1.05,
+   "rotationDeg": 333.2
+  },
+  {
+   "name": "SR_BARON_PIT_ROCK_012",
+   "collection": "13_BARON_PIT",
+   "kind": "pit_rock",
+   "region": "BARON",
+   "variant": "ring",
+   "position": [
+    -134.55,
+    83.73
+   ],
+   "baseY": -12.0,
+   "scale": 1.05,
+   "rotationDeg": 356.7
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_001",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "TALL",
+   "position": [
+    -177.83,
+    24.58
+   ],
+   "baseY": -1.49,
+   "scale": 1.24,
+   "rotationDeg": 221.1
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_002",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "CONIFER",
+   "position": [
+    -232.46,
+    -4.38
+   ],
+   "baseY": -2.02,
+   "scale": 1.113,
+   "rotationDeg": 95.2
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_003",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "TALL",
+   "position": [
+    -233.13,
+    41.78
+   ],
+   "baseY": -1.76,
+   "scale": 1.044,
+   "rotationDeg": 16.9
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_004",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -252.13,
+    169.52
+   ],
+   "baseY": -4.36,
+   "scale": 1.141,
+   "rotationDeg": 144.6
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_005",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "TALL",
+   "position": [
+    -306.78,
+    173.98
+   ],
+   "baseY": -0.44,
+   "scale": 1.088,
+   "rotationDeg": 84.7
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_006",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -282.83,
+    124.06
+   ],
+   "baseY": -0.58,
+   "scale": 1.021,
+   "rotationDeg": 323.3
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_007",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "CONIFER",
+   "position": [
+    -321.96,
+    20.97
+   ],
+   "baseY": 1.41,
+   "scale": 1.246,
+   "rotationDeg": 354.4
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_008",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "TALL",
+   "position": [
+    -245.62,
+    109.38
+   ],
+   "baseY": -0.42,
+   "scale": 0.963,
+   "rotationDeg": 121.7
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_009",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "CONIFER",
+   "position": [
+    -201.81,
+    62.76
+   ],
+   "baseY": -1.08,
+   "scale": 1.082,
+   "rotationDeg": 81.0
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_010",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "TALL",
+   "position": [
+    -280.09,
+    78.41
+   ],
+   "baseY": -0.99,
+   "scale": 1.185,
+   "rotationDeg": 194.9
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_011",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -294.31,
+    -2.54
+   ],
+   "baseY": 0.47,
+   "scale": 1.111,
+   "rotationDeg": 316.3
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_012",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -301.69,
+    227.74
+   ],
+   "baseY": -4.74,
+   "scale": 1.045,
+   "rotationDeg": 322.5
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_013",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "TALL",
+   "position": [
+    -301.42,
+    -39.37
+   ],
+   "baseY": 1.08,
+   "scale": 0.995,
+   "rotationDeg": 267.3
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_014",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -222.77,
+    140.32
+   ],
+   "baseY": -5.38,
+   "scale": 1.11,
+   "rotationDeg": 316.9
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_015",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "CONIFER",
+   "position": [
+    -165.22,
+    71.32
+   ],
+   "baseY": -3.39,
+   "scale": 1.04,
+   "rotationDeg": 81.1
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_016",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -197.27,
+    -14.36
+   ],
+   "baseY": -2.26,
+   "scale": 0.877,
+   "rotationDeg": 219.0
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_017",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -266.13,
+    20.3
+   ],
+   "baseY": -1.19,
+   "scale": 1.206,
+   "rotationDeg": 5.5
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_018",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -321.2,
+    -66.62
+   ],
+   "baseY": 0.82,
+   "scale": 0.903,
+   "rotationDeg": 188.8
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_019",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -245.73,
+    -41.66
+   ],
+   "baseY": -1.03,
+   "scale": 0.894,
+   "rotationDeg": 56.3
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_020",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -448.34,
+    114.65
+   ],
+   "baseY": 1.68,
+   "scale": 0.875,
+   "rotationDeg": 273.4
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_021",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "CONIFER",
+   "position": [
+    -323.51,
+    124.9
+   ],
+   "baseY": -0.54,
+   "scale": 0.965,
+   "rotationDeg": 198.5
+  },
+  {
+   "name": "SR_BLUETOP_JG_TREE_022",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUETOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -465.22,
+    69.99
+   ],
+   "baseY": 5.11,
+   "scale": 1.123,
+   "rotationDeg": 278.9
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_001",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "CONIFER",
+   "position": [
+    -13.9,
+    -315.1
+   ],
+   "baseY": -1.36,
+   "scale": 0.824,
+   "rotationDeg": 23.6
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_002",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "CONIFER",
+   "position": [
+    33.68,
+    -242.34
+   ],
+   "baseY": -0.0,
+   "scale": 0.996,
+   "rotationDeg": 89.3
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_003",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "TALL",
+   "position": [
+    79.53,
+    -265.23
+   ],
+   "baseY": -0.66,
+   "scale": 1.041,
+   "rotationDeg": 135.2
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_004",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    118.48,
+    -314.34
+   ],
+   "baseY": -0.46,
+   "scale": 0.863,
+   "rotationDeg": 107.1
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_005",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "CONIFER",
+   "position": [
+    -6.14,
+    -238.15
+   ],
+   "baseY": -0.07,
+   "scale": 0.857,
+   "rotationDeg": 219.8
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_006",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    97.14,
+    -196.71
+   ],
+   "baseY": -3.79,
+   "scale": 1.119,
+   "rotationDeg": 109.2
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_007",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "CONIFER",
+   "position": [
+    115.38,
+    -451.39
+   ],
+   "baseY": 0.16,
+   "scale": 0.877,
+   "rotationDeg": 133.6
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_008",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    124.81,
+    -272.71
+   ],
+   "baseY": -1.91,
+   "scale": 0.916,
+   "rotationDeg": 63.2
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_009",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "TALL",
+   "position": [
+    -10.73,
+    -193.28
+   ],
+   "baseY": 0.8,
+   "scale": 0.952,
+   "rotationDeg": 96.5
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_010",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -32.41,
+    -275.05
+   ],
+   "baseY": -0.82,
+   "scale": 0.9,
+   "rotationDeg": 75.4
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_011",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "CONIFER",
+   "position": [
+    42.42,
+    -316.63
+   ],
+   "baseY": -1.1,
+   "scale": 1.194,
+   "rotationDeg": 61.8
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_012",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    26.75,
+    -177.71
+   ],
+   "baseY": 0.25,
+   "scale": 1.064,
+   "rotationDeg": 5.7
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_013",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    185.8,
+    -298.66
+   ],
+   "baseY": -2.66,
+   "scale": 0.845,
+   "rotationDeg": 321.1
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_014",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "CONIFER",
+   "position": [
+    28.34,
+    -452.06
+   ],
+   "baseY": -0.19,
+   "scale": 1.188,
+   "rotationDeg": 340.1
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_015",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -47.28,
+    -243.87
+   ],
+   "baseY": -0.35,
+   "scale": 0.908,
+   "rotationDeg": 69.9
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_016",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    66.31,
+    -183.16
+   ],
+   "baseY": -1.43,
+   "scale": 0.891,
+   "rotationDeg": 162.7
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_017",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "CONIFER",
+   "position": [
+    146.09,
+    -437.58
+   ],
+   "baseY": 1.26,
+   "scale": 1.154,
+   "rotationDeg": 118.7
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_018",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "CONIFER",
+   "position": [
+    154.68,
+    -310.47
+   ],
+   "baseY": -1.5,
+   "scale": 1.046,
+   "rotationDeg": 249.0
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_019",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "CONIFER",
+   "position": [
+    67.92,
+    -232.08
+   ],
+   "baseY": -0.73,
+   "scale": 0.834,
+   "rotationDeg": 72.9
+  },
+  {
+   "name": "SR_BLUEBOT_JG_TREE_020",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUEBOT_JG",
+   "variant": "TALL",
+   "position": [
+    156.99,
+    -256.19
+   ],
+   "baseY": -4.21,
+   "scale": 0.977,
+   "rotationDeg": 350.6
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_001",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "TALL",
+   "position": [
+    -38.09,
+    452.31
+   ],
+   "baseY": -0.31,
+   "scale": 0.937,
+   "rotationDeg": 88.1
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_002",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -134.58,
+    477.8
+   ],
+   "baseY": 8.38,
+   "scale": 1.068,
+   "rotationDeg": 95.5
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_003",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "CONIFER",
+   "position": [
+    -25.37,
+    280.15
+   ],
+   "baseY": 0.25,
+   "scale": 1.173,
+   "rotationDeg": 11.2
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_004",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -95.4,
+    295.7
+   ],
+   "baseY": 2.34,
+   "scale": 0.872,
+   "rotationDeg": 332.8
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_005",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "CONIFER",
+   "position": [
+    -106.04,
+    191.78
+   ],
+   "baseY": -4.5,
+   "scale": 0.957,
+   "rotationDeg": 336.1
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_006",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "TALL",
+   "position": [
+    -100.5,
+    457.28
+   ],
+   "baseY": 0.94,
+   "scale": 0.848,
+   "rotationDeg": 271.2
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_007",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "CONIFER",
+   "position": [
+    -194.83,
+    296.41
+   ],
+   "baseY": -1.87,
+   "scale": 0.873,
+   "rotationDeg": 318.5
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_008",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "CONIFER",
+   "position": [
+    -191.22,
+    424.67
+   ],
+   "baseY": 1.49,
+   "scale": 0.995,
+   "rotationDeg": 340.6
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_009",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -147.01,
+    241.86
+   ],
+   "baseY": -1.62,
+   "scale": 0.987,
+   "rotationDeg": 207.2
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_010",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "TALL",
+   "position": [
+    -68.52,
+    432.55
+   ],
+   "baseY": -0.76,
+   "scale": 0.847,
+   "rotationDeg": 304.7
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_011",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "TALL",
+   "position": [
+    -0.88,
+    242.63
+   ],
+   "baseY": -0.21,
+   "scale": 0.962,
+   "rotationDeg": 338.0
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_012",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "TALL",
+   "position": [
+    4.15,
+    301.72
+   ],
+   "baseY": -1.42,
+   "scale": 0.859,
+   "rotationDeg": 327.5
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_013",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "TALL",
+   "position": [
+    -143.38,
+    432.36
+   ],
+   "baseY": 1.04,
+   "scale": 0.885,
+   "rotationDeg": 351.8
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_014",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "TALL",
+   "position": [
+    -110.21,
+    234.96
+   ],
+   "baseY": 0.09,
+   "scale": 1.068,
+   "rotationDeg": 56.2
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_015",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "CONIFER",
+   "position": [
+    -146.53,
+    293.39
+   ],
+   "baseY": 1.14,
+   "scale": 0.998,
+   "rotationDeg": 179.3
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_016",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -35.54,
+    232.35
+   ],
+   "baseY": 1.0,
+   "scale": 1.144,
+   "rotationDeg": 330.9
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_017",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "CONIFER",
+   "position": [
+    -233.9,
+    423.55
+   ],
+   "baseY": -0.07,
+   "scale": 1.034,
+   "rotationDeg": 295.7
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_018",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "TALL",
+   "position": [
+    -59.49,
+    319.52
+   ],
+   "baseY": 1.25,
+   "scale": 1.017,
+   "rotationDeg": 166.4
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_019",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    -171.81,
+    267.46
+   ],
+   "baseY": -2.24,
+   "scale": 1.143,
+   "rotationDeg": 127.5
+  },
+  {
+   "name": "SR_REDTOP_JG_TREE_020",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDTOP_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    2.4,
+    431.15
+   ],
+   "baseY": 0.09,
+   "scale": 0.957,
+   "rotationDeg": 184.3
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_001",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "TALL",
+   "position": [
+    258.39,
+    -134.33
+   ],
+   "baseY": -0.34,
+   "scale": 0.961,
+   "rotationDeg": 160.4
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_002",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "CONIFER",
+   "position": [
+    426.03,
+    -39.48
+   ],
+   "baseY": -1.1,
+   "scale": 0.985,
+   "rotationDeg": 56.8
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_003",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "TALL",
+   "position": [
+    312.46,
+    -117.63
+   ],
+   "baseY": -1.36,
+   "scale": 1.179,
+   "rotationDeg": 164.0
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_004",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    307.27,
+    -65.96
+   ],
+   "baseY": -1.53,
+   "scale": 1.145,
+   "rotationDeg": 239.2
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_005",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    465.06,
+    -133.17
+   ],
+   "baseY": 6.06,
+   "scale": 1.053,
+   "rotationDeg": 190.7
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_006",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    472.84,
+    -92.07
+   ],
+   "baseY": 7.25,
+   "scale": 0.933,
+   "rotationDeg": 221.5
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_007",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "TALL",
+   "position": [
+    255.78,
+    -1.73
+   ],
+   "baseY": -1.17,
+   "scale": 0.917,
+   "rotationDeg": 105.0
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_008",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "CONIFER",
+   "position": [
+    260.71,
+    -172.38
+   ],
+   "baseY": -3.19,
+   "scale": 1.066,
+   "rotationDeg": 60.9
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_009",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "CONIFER",
+   "position": [
+    432.8,
+    -91.71
+   ],
+   "baseY": 0.72,
+   "scale": 1.165,
+   "rotationDeg": 112.1
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_010",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "TALL",
+   "position": [
+    302.08,
+    -200.6
+   ],
+   "baseY": -1.04,
+   "scale": 1.056,
+   "rotationDeg": 146.3
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_011",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    289.98,
+    -31.82
+   ],
+   "baseY": -1.43,
+   "scale": 1.229,
+   "rotationDeg": 96.9
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_012",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "TALL",
+   "position": [
+    214.47,
+    -44.73
+   ],
+   "baseY": -0.22,
+   "scale": 1.191,
+   "rotationDeg": 329.6
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_013",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "TALL",
+   "position": [
+    303.18,
+    30.66
+   ],
+   "baseY": -0.22,
+   "scale": 1.055,
+   "rotationDeg": 139.2
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_014",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    445.82,
+    -183.61
+   ],
+   "baseY": 1.82,
+   "scale": 1.008,
+   "rotationDeg": 165.0
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_015",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "TALL",
+   "position": [
+    244.89,
+    -103.6
+   ],
+   "baseY": -0.55,
+   "scale": 1.125,
+   "rotationDeg": 293.9
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_016",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "TALL",
+   "position": [
+    431.62,
+    -213.42
+   ],
+   "baseY": 1.06,
+   "scale": 0.973,
+   "rotationDeg": 115.6
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_017",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    469.69,
+    -42.3
+   ],
+   "baseY": 4.45,
+   "scale": 1.049,
+   "rotationDeg": 312.4
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_018",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "CONIFER",
+   "position": [
+    192.34,
+    -88.35
+   ],
+   "baseY": 0.54,
+   "scale": 0.888,
+   "rotationDeg": 31.4
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_019",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "CONIFER",
+   "position": [
+    301.73,
+    -151.09
+   ],
+   "baseY": -0.68,
+   "scale": 1.184,
+   "rotationDeg": 355.2
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_020",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "TALL",
+   "position": [
+    276.83,
+    -89.6
+   ],
+   "baseY": -1.54,
+   "scale": 1.152,
+   "rotationDeg": 54.6
+  },
+  {
+   "name": "SR_REDBOT_JG_TREE_021",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "REDBOT_JG",
+   "variant": "BROADLEAF",
+   "position": [
+    212.32,
+    -114.78
+   ],
+   "baseY": -0.05,
+   "scale": 0.91,
+   "rotationDeg": 205.2
+  },
+  {
+   "name": "SR_TOP_LANE_TREE_001",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "TOP_LANE",
+   "variant": "BROADLEAF",
+   "position": [
+    -31.55,
+    460.36
+   ],
+   "baseY": 2.89,
+   "scale": 0.973,
+   "rotationDeg": 240.9
+  },
+  {
+   "name": "SR_TOP_LANE_TREE_002",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "TOP_LANE",
+   "variant": "BROADLEAF",
+   "position": [
+    138.46,
+    321.5
+   ],
+   "baseY": -1.33,
+   "scale": 0.895,
+   "rotationDeg": 6.1
+  },
+  {
+   "name": "SR_TOP_LANE_TREE_003",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "TOP_LANE",
+   "variant": "TALL",
+   "position": [
+    -275.66,
+    448.77
+   ],
+   "baseY": -1.32,
+   "scale": 0.867,
+   "rotationDeg": 55.2
+  },
+  {
+   "name": "SR_TOP_LANE_TREE_004",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "TOP_LANE",
+   "variant": "CONIFER",
+   "position": [
+    -470.95,
+    114.77
+   ],
+   "baseY": 7.75,
+   "scale": 0.997,
+   "rotationDeg": 151.2
+  },
+  {
+   "name": "SR_TOP_LANE_TREE_005",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "TOP_LANE",
+   "variant": "BROADLEAF",
+   "position": [
+    87.45,
+    431.69
+   ],
+   "baseY": -0.9,
+   "scale": 0.816,
+   "rotationDeg": 137.9
+  },
+  {
+   "name": "SR_TOP_LANE_TREE_006",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "TOP_LANE",
+   "variant": "CONIFER",
+   "position": [
+    -306.02,
+    149.77
+   ],
+   "baseY": -0.61,
+   "scale": 1.0,
+   "rotationDeg": 4.7
+  },
+  {
+   "name": "SR_TOP_LANE_TREE_007",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "TOP_LANE",
+   "variant": "TALL",
+   "position": [
+    34.18,
+    428.52
+   ],
+   "baseY": 0.29,
+   "scale": 0.912,
+   "rotationDeg": 351.4
+  },
+  {
+   "name": "SR_TOP_LANE_TREE_008",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "TOP_LANE",
+   "variant": "BROADLEAF",
+   "position": [
+    -315.11,
+    -15.05
+   ],
+   "baseY": 1.44,
+   "scale": 0.94,
+   "rotationDeg": 63.0
+  },
+  {
+   "name": "SR_TOP_LANE_TREE_009",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "TOP_LANE",
+   "variant": "CONIFER",
+   "position": [
+    -125.57,
+    448.9
+   ],
+   "baseY": -0.16,
+   "scale": 0.766,
+   "rotationDeg": 280.1
+  },
+  {
+   "name": "SR_TOP_LANE_TREE_010",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "TOP_LANE",
+   "variant": "BROADLEAF",
+   "position": [
+    198.88,
+    441.37
+   ],
+   "baseY": -1.72,
+   "scale": 0.825,
+   "rotationDeg": 33.3
+  },
+  {
+   "name": "SR_TOP_LANE_TREE_011",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "TOP_LANE",
+   "variant": "BROADLEAF",
+   "position": [
+    -474.73,
+    60.11
+   ],
+   "baseY": 7.93,
+   "scale": 0.972,
+   "rotationDeg": 280.0
+  },
+  {
+   "name": "SR_TOP_LANE_TREE_012",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "TOP_LANE",
+   "variant": "BROADLEAF",
+   "position": [
+    -421.82,
+    249.11
+   ],
+   "baseY": -2.49,
+   "scale": 0.938,
+   "rotationDeg": 296.7
+  },
+  {
+   "name": "SR_BOT_LANE_TREE_001",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BOT_LANE",
+   "variant": "TALL",
+   "position": [
+    463.86,
+    157.04
+   ],
+   "baseY": 4.31,
+   "scale": 0.786,
+   "rotationDeg": 57.1
+  },
+  {
+   "name": "SR_BOT_LANE_TREE_002",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BOT_LANE",
+   "variant": "BROADLEAF",
+   "position": [
+    59.08,
+    -318.67
+   ],
+   "baseY": -0.78,
+   "scale": 0.732,
+   "rotationDeg": 98.6
+  },
+  {
+   "name": "SR_BOT_LANE_TREE_003",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BOT_LANE",
+   "variant": "CONIFER",
+   "position": [
+    295.2,
+    -139.45
+   ],
+   "baseY": -0.88,
+   "scale": 0.901,
+   "rotationDeg": 179.9
+  },
+  {
+   "name": "SR_BOT_LANE_TREE_004",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BOT_LANE",
+   "variant": "CONIFER",
+   "position": [
+    295.23,
+    -206.12
+   ],
+   "baseY": -3.92,
+   "scale": 0.879,
+   "rotationDeg": 131.9
+  },
+  {
+   "name": "SR_BOT_LANE_TREE_005",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BOT_LANE",
+   "variant": "CONIFER",
+   "position": [
+    458.87,
+    -64.88
+   ],
+   "baseY": 1.51,
+   "scale": 0.793,
+   "rotationDeg": 356.7
+  },
+  {
+   "name": "SR_BOT_LANE_TREE_006",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BOT_LANE",
+   "variant": "BROADLEAF",
+   "position": [
+    122.24,
+    -451.09
+   ],
+   "baseY": 0.38,
+   "scale": 0.933,
+   "rotationDeg": 182.8
+  },
+  {
+   "name": "SR_BOT_LANE_TREE_007",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BOT_LANE",
+   "variant": "CONIFER",
+   "position": [
+    453.27,
+    212.26
+   ],
+   "baseY": 1.17,
+   "scale": 0.917,
+   "rotationDeg": 271.4
+  },
+  {
+   "name": "SR_BOT_LANE_TREE_008",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BOT_LANE",
+   "variant": "BROADLEAF",
+   "position": [
+    438.77,
+    7.27
+   ],
+   "baseY": -3.04,
+   "scale": 0.823,
+   "rotationDeg": 273.7
+  },
+  {
+   "name": "SR_BOT_LANE_TREE_009",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BOT_LANE",
+   "variant": "CONIFER",
+   "position": [
+    -5.36,
+    -448.32
+   ],
+   "baseY": 0.07,
+   "scale": 0.87,
+   "rotationDeg": 169.3
+  },
+  {
+   "name": "SR_BOT_LANE_TREE_010",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BOT_LANE",
+   "variant": "CONIFER",
+   "position": [
+    264.3,
+    -407.08
+   ],
+   "baseY": -1.4,
+   "scale": 0.774,
+   "rotationDeg": 185.3
+  },
+  {
+   "name": "SR_BOT_LANE_TREE_011",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BOT_LANE",
+   "variant": "TALL",
+   "position": [
+    313.17,
+    152.62
+   ],
+   "baseY": -1.39,
+   "scale": 0.737,
+   "rotationDeg": 139.9
+  },
+  {
+   "name": "SR_BOT_LANE_TREE_012",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BOT_LANE",
+   "variant": "CONIFER",
+   "position": [
+    167.04,
+    -319.03
+   ],
+   "baseY": -1.51,
+   "scale": 0.847,
+   "rotationDeg": 128.4
+  },
+  {
+   "name": "SR_RIVER_TREE_001",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RIVER",
+   "variant": "BROADLEAF",
+   "position": [
+    -129.86,
+    18.95
+   ],
+   "baseY": -1.09,
+   "scale": 0.673,
+   "rotationDeg": 175.1
+  },
+  {
+   "name": "SR_RIVER_TREE_002",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RIVER",
+   "variant": "BROADLEAF",
+   "position": [
+    -222.32,
+    94.44
+   ],
+   "baseY": -0.54,
+   "scale": 0.757,
+   "rotationDeg": 308.5
+  },
+  {
+   "name": "SR_RIVER_TREE_003",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RIVER",
+   "variant": "BROADLEAF",
+   "position": [
+    193.05,
+    -91.82
+   ],
+   "baseY": 0.49,
+   "scale": 0.702,
+   "rotationDeg": 352.0
+  },
+  {
+   "name": "SR_RIVER_TREE_004",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RIVER",
+   "variant": "TALL",
+   "position": [
+    -4.54,
+    92.03
+   ],
+   "baseY": -3.91,
+   "scale": 0.879,
+   "rotationDeg": 15.1
+  },
+  {
+   "name": "SR_RIVER_TREE_005",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RIVER",
+   "variant": "BROADLEAF",
+   "position": [
+    -105.87,
+    221.22
+   ],
+   "baseY": -0.37,
+   "scale": 0.926,
+   "rotationDeg": 288.0
+  },
+  {
+   "name": "SR_RIVER_TREE_006",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RIVER",
+   "variant": "BROADLEAF",
+   "position": [
+    22.38,
+    -103.33
+   ],
+   "baseY": -5.96,
+   "scale": 0.873,
+   "rotationDeg": 241.7
+  },
+  {
+   "name": "SR_RIVER_TREE_007",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RIVER",
+   "variant": "CONIFER",
+   "position": [
+    -72.78,
+    183.33
+   ],
+   "baseY": -0.92,
+   "scale": 0.766,
+   "rotationDeg": 270.0
+  },
+  {
+   "name": "SR_RIVER_TREE_008",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RIVER",
+   "variant": "BROADLEAF",
+   "position": [
+    232.61,
+    -150.14
+   ],
+   "baseY": -3.79,
+   "scale": 0.873,
+   "rotationDeg": 114.2
+  },
+  {
+   "name": "SR_RIVER_TREE_009",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RIVER",
+   "variant": "CONIFER",
+   "position": [
+    153.87,
+    -35.57
+   ],
+   "baseY": 1.64,
+   "scale": 0.732,
+   "rotationDeg": 286.6
+  },
+  {
+   "name": "SR_RIVER_TREE_010",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RIVER",
+   "variant": "CONIFER",
+   "position": [
+    -48.51,
+    133.29
+   ],
+   "baseY": -5.2,
+   "scale": 0.7,
+   "rotationDeg": 344.7
+  },
+  {
+   "name": "SR_RIVER_TREE_011",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RIVER",
+   "variant": "TALL",
+   "position": [
+    222.53,
+    -296.7
+   ],
+   "baseY": -6.91,
+   "scale": 0.807,
+   "rotationDeg": 354.6
+  },
+  {
+   "name": "SR_RIVER_TREE_012",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RIVER",
+   "variant": "TALL",
+   "position": [
+    -307.72,
+    188.05
+   ],
+   "baseY": -0.35,
+   "scale": 0.686,
+   "rotationDeg": 194.9
+  },
+  {
+   "name": "SR_BLUE_BASE_TREE_001",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUE_BASE",
+   "variant": "TALL",
+   "position": [
+    -467.13,
+    -281.46
+   ],
+   "baseY": 3.44,
+   "scale": 0.801,
+   "rotationDeg": 233.0
+  },
+  {
+   "name": "SR_BLUE_BASE_TREE_002",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUE_BASE",
+   "variant": "TALL",
+   "position": [
+    -260.34,
+    -456.46
+   ],
+   "baseY": 2.53,
+   "scale": 1.003,
+   "rotationDeg": 22.0
+  },
+  {
+   "name": "SR_BLUE_BASE_TREE_003",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUE_BASE",
+   "variant": "BROADLEAF",
+   "position": [
+    -455.44,
+    -478.1
+   ],
+   "baseY": 11.23,
+   "scale": 0.955,
+   "rotationDeg": 14.1
+  },
+  {
+   "name": "SR_BLUE_BASE_TREE_004",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUE_BASE",
+   "variant": "CONIFER",
+   "position": [
+    -308.36,
+    -474.86
+   ],
+   "baseY": 8.97,
+   "scale": 0.967,
+   "rotationDeg": 222.0
+  },
+  {
+   "name": "SR_BLUE_BASE_TREE_005",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUE_BASE",
+   "variant": "CONIFER",
+   "position": [
+    -436.15,
+    -250.33
+   ],
+   "baseY": -1.22,
+   "scale": 0.827,
+   "rotationDeg": 68.7
+  },
+  {
+   "name": "SR_BLUE_BASE_TREE_006",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUE_BASE",
+   "variant": "CONIFER",
+   "position": [
+    -250.46,
+    -329.89
+   ],
+   "baseY": -1.57,
+   "scale": 0.901,
+   "rotationDeg": 170.5
+  },
+  {
+   "name": "SR_BLUE_BASE_TREE_007",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUE_BASE",
+   "variant": "BROADLEAF",
+   "position": [
+    -324.98,
+    -239.12
+   ],
+   "baseY": -2.92,
+   "scale": 0.881,
+   "rotationDeg": 63.4
+  },
+  {
+   "name": "SR_BLUE_BASE_TREE_008",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUE_BASE",
+   "variant": "TALL",
+   "position": [
+    -481.43,
+    -444.94
+   ],
+   "baseY": 11.86,
+   "scale": 0.964,
+   "rotationDeg": 78.8
+  },
+  {
+   "name": "SR_BLUE_BASE_TREE_009",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "BLUE_BASE",
+   "variant": "TALL",
+   "position": [
+    -481.72,
+    -316.97
+   ],
+   "baseY": 8.83,
+   "scale": 0.931,
+   "rotationDeg": 183.8
+  },
+  {
+   "name": "SR_RED_BASE_TREE_001",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RED_BASE",
+   "variant": "CONIFER",
+   "position": [
+    250.68,
+    467.68
+   ],
+   "baseY": 6.33,
+   "scale": 0.834,
+   "rotationDeg": 269.4
+  },
+  {
+   "name": "SR_RED_BASE_TREE_002",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RED_BASE",
+   "variant": "CONIFER",
+   "position": [
+    440.11,
+    248.56
+   ],
+   "baseY": 1.15,
+   "scale": 0.985,
+   "rotationDeg": 270.3
+  },
+  {
+   "name": "SR_RED_BASE_TREE_003",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RED_BASE",
+   "variant": "BROADLEAF",
+   "position": [
+    471.99,
+    307.77
+   ],
+   "baseY": 6.94,
+   "scale": 0.949,
+   "rotationDeg": 12.6
+  },
+  {
+   "name": "SR_RED_BASE_TREE_004",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RED_BASE",
+   "variant": "TALL",
+   "position": [
+    319.85,
+    481.01
+   ],
+   "baseY": 9.65,
+   "scale": 0.915,
+   "rotationDeg": 10.8
+  },
+  {
+   "name": "SR_RED_BASE_TREE_005",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RED_BASE",
+   "variant": "BROADLEAF",
+   "position": [
+    476.33,
+    451.28
+   ],
+   "baseY": 9.94,
+   "scale": 0.859,
+   "rotationDeg": 325.8
+  },
+  {
+   "name": "SR_RED_BASE_TREE_006",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RED_BASE",
+   "variant": "BROADLEAF",
+   "position": [
+    285.71,
+    435.61
+   ],
+   "baseY": 0.81,
+   "scale": 0.872,
+   "rotationDeg": 284.0
+  },
+  {
+   "name": "SR_RED_BASE_TREE_007",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RED_BASE",
+   "variant": "TALL",
+   "position": [
+    243.42,
+    327.86
+   ],
+   "baseY": -2.36,
+   "scale": 1.008,
+   "rotationDeg": 201.8
+  },
+  {
+   "name": "SR_RED_BASE_TREE_008",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RED_BASE",
+   "variant": "BROADLEAF",
+   "position": [
+    440.32,
+    480.35
+   ],
+   "baseY": 10.7,
+   "scale": 0.98,
+   "rotationDeg": 179.9
+  },
+  {
+   "name": "SR_RED_BASE_TREE_009",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RED_BASE",
+   "variant": "BROADLEAF",
+   "position": [
+    478.5,
+    266.64
+   ],
+   "baseY": 9.27,
+   "scale": 0.962,
+   "rotationDeg": 310.1
+  },
+  {
+   "name": "SR_RED_BASE_TREE_010",
+   "collection": "04_FOREST",
+   "kind": "tree",
+   "region": "RED_BASE",
+   "variant": "TALL",
+   "position": [
+    324.81,
+    243.29
+   ],
+   "baseY": -0.81,
+   "scale": 0.919,
+   "rotationDeg": 296.0
+  },
+  {
+   "name": "SR_BLUETOP_JG_ROCK_001",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUETOP_JG",
+   "variant": "SLAB",
+   "position": [
+    -307.85,
+    -32.05
+   ],
+   "baseY": 1.49,
+   "scale": 1.115,
+   "rotationDeg": 247.4
+  },
+  {
+   "name": "SR_BLUETOP_JG_ROCK_002",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUETOP_JG",
+   "variant": "BOULDER",
+   "position": [
+    -325.21,
+    115.68
+   ],
+   "baseY": -0.12,
+   "scale": 1.16,
+   "rotationDeg": 310.4
+  },
+  {
+   "name": "SR_BLUETOP_JG_ROCK_003",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUETOP_JG",
+   "variant": "SLAB",
+   "position": [
+    -209.0,
+    94.37
+   ],
+   "baseY": -0.23,
+   "scale": 1.113,
+   "rotationDeg": 68.3
+  },
+  {
+   "name": "SR_BLUETOP_JG_ROCK_004",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUETOP_JG",
+   "variant": "FRAGMENT",
+   "position": [
+    -447.46,
+    105.6
+   ],
+   "baseY": 1.92,
+   "scale": 1.116,
+   "rotationDeg": 275.6
+  },
+  {
+   "name": "SR_BLUETOP_JG_ROCK_005",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUETOP_JG",
+   "variant": "BOULDER",
+   "position": [
+    -259.34,
+    104.03
+   ],
+   "baseY": -0.44,
+   "scale": 1.163,
+   "rotationDeg": 144.8
+  },
+  {
+   "name": "SR_BLUETOP_JG_ROCK_006",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUETOP_JG",
+   "variant": "SLAB",
+   "position": [
+    -281.78,
+    17.66
+   ],
+   "baseY": -0.23,
+   "scale": 0.812,
+   "rotationDeg": 150.9
+  },
+  {
+   "name": "SR_BLUETOP_JG_ROCK_007",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUETOP_JG",
+   "variant": "SLAB",
+   "position": [
+    -216.93,
+    -6.62
+   ],
+   "baseY": -1.98,
+   "scale": 0.996,
+   "rotationDeg": 241.7
+  },
+  {
+   "name": "SR_BLUETOP_JG_ROCK_008",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUETOP_JG",
+   "variant": "BOULDER",
+   "position": [
+    -334.52,
+    140.37
+   ],
+   "baseY": -0.38,
+   "scale": 0.72,
+   "rotationDeg": 207.9
+  },
+  {
+   "name": "SR_BLUEBOT_JG_ROCK_001",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUEBOT_JG",
+   "variant": "BOULDER",
+   "position": [
+    31.61,
+    -249.08
+   ],
+   "baseY": 0.17,
+   "scale": 1.28,
+   "rotationDeg": 299.3
+  },
+  {
+   "name": "SR_BLUEBOT_JG_ROCK_002",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUEBOT_JG",
+   "variant": "FRAGMENT",
+   "position": [
+    137.8,
+    -331.58
+   ],
+   "baseY": -0.03,
+   "scale": 1.169,
+   "rotationDeg": 1.6
+  },
+  {
+   "name": "SR_BLUEBOT_JG_ROCK_003",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUEBOT_JG",
+   "variant": "BOULDER",
+   "position": [
+    46.41,
+    -230.61
+   ],
+   "baseY": 0.14,
+   "scale": 0.915,
+   "rotationDeg": 191.8
+  },
+  {
+   "name": "SR_BLUEBOT_JG_ROCK_004",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUEBOT_JG",
+   "variant": "BOULDER",
+   "position": [
+    144.09,
+    -286.95
+   ],
+   "baseY": -1.82,
+   "scale": 1.081,
+   "rotationDeg": 110.4
+  },
+  {
+   "name": "SR_BLUEBOT_JG_ROCK_005",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUEBOT_JG",
+   "variant": "SLAB",
+   "position": [
+    -15.68,
+    -270.72
+   ],
+   "baseY": -0.59,
+   "scale": 0.919,
+   "rotationDeg": 68.4
+  },
+  {
+   "name": "SR_BLUEBOT_JG_ROCK_006",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUEBOT_JG",
+   "variant": "BOULDER",
+   "position": [
+    181.19,
+    -278.85
+   ],
+   "baseY": -3.27,
+   "scale": 0.759,
+   "rotationDeg": 3.7
+  },
+  {
+   "name": "SR_BLUEBOT_JG_ROCK_007",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUEBOT_JG",
+   "variant": "SLAB",
+   "position": [
+    104.97,
+    -332.01
+   ],
+   "baseY": 0.16,
+   "scale": 0.737,
+   "rotationDeg": 86.4
+  },
+  {
+   "name": "SR_BLUEBOT_JG_ROCK_008",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BLUEBOT_JG",
+   "variant": "SLAB",
+   "position": [
+    -3.46,
+    -253.41
+   ],
+   "baseY": -0.15,
+   "scale": 0.97,
+   "rotationDeg": 147.9
+  },
+  {
+   "name": "SR_REDTOP_JG_ROCK_001",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDTOP_JG",
+   "variant": "BOULDER",
+   "position": [
+    -91.78,
+    423.07
+   ],
+   "baseY": 0.09,
+   "scale": 1.054,
+   "rotationDeg": 29.6
+  },
+  {
+   "name": "SR_REDTOP_JG_ROCK_002",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDTOP_JG",
+   "variant": "FRAGMENT",
+   "position": [
+    -111.37,
+    269.41
+   ],
+   "baseY": 1.7,
+   "scale": 1.015,
+   "rotationDeg": 289.8
+  },
+  {
+   "name": "SR_REDTOP_JG_ROCK_003",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDTOP_JG",
+   "variant": "SLAB",
+   "position": [
+    -41.87,
+    227.49
+   ],
+   "baseY": 1.28,
+   "scale": 1.191,
+   "rotationDeg": 0.2
+  },
+  {
+   "name": "SR_REDTOP_JG_ROCK_004",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDTOP_JG",
+   "variant": "BOULDER",
+   "position": [
+    6.94,
+    286.48
+   ],
+   "baseY": -1.11,
+   "scale": 0.658,
+   "rotationDeg": 27.0
+  },
+  {
+   "name": "SR_REDTOP_JG_ROCK_005",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDTOP_JG",
+   "variant": "FRAGMENT",
+   "position": [
+    -62.17,
+    218.99
+   ],
+   "baseY": 0.98,
+   "scale": 0.848,
+   "rotationDeg": 228.0
+  },
+  {
+   "name": "SR_REDTOP_JG_ROCK_006",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDTOP_JG",
+   "variant": "SLAB",
+   "position": [
+    -95.59,
+    210.9
+   ],
+   "baseY": -0.25,
+   "scale": 1.209,
+   "rotationDeg": 5.8
+  },
+  {
+   "name": "SR_REDTOP_JG_ROCK_007",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDTOP_JG",
+   "variant": "SLAB",
+   "position": [
+    -184.62,
+    307.57
+   ],
+   "baseY": 0.26,
+   "scale": 1.223,
+   "rotationDeg": 99.2
+  },
+  {
+   "name": "SR_REDTOP_JG_ROCK_008",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDTOP_JG",
+   "variant": "FRAGMENT",
+   "position": [
+    -210.9,
+    289.65
+   ],
+   "baseY": -7.41,
+   "scale": 0.85,
+   "rotationDeg": 225.6
+  },
+  {
+   "name": "SR_REDBOT_JG_ROCK_001",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDBOT_JG",
+   "variant": "BOULDER",
+   "position": [
+    215.91,
+    -100.2
+   ],
+   "baseY": 0.38,
+   "scale": 1.033,
+   "rotationDeg": 81.7
+  },
+  {
+   "name": "SR_REDBOT_JG_ROCK_002",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDBOT_JG",
+   "variant": "SLAB",
+   "position": [
+    251.3,
+    -98.78
+   ],
+   "baseY": -0.56,
+   "scale": 1.044,
+   "rotationDeg": 151.3
+  },
+  {
+   "name": "SR_REDBOT_JG_ROCK_003",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDBOT_JG",
+   "variant": "SLAB",
+   "position": [
+    456.89,
+    -114.69
+   ],
+   "baseY": 2.99,
+   "scale": 1.008,
+   "rotationDeg": 54.5
+  },
+  {
+   "name": "SR_REDBOT_JG_ROCK_004",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDBOT_JG",
+   "variant": "BOULDER",
+   "position": [
+    296.66,
+    -49.16
+   ],
+   "baseY": -1.3,
+   "scale": 0.977,
+   "rotationDeg": 71.2
+  },
+  {
+   "name": "SR_REDBOT_JG_ROCK_005",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDBOT_JG",
+   "variant": "SLAB",
+   "position": [
+    446.55,
+    -56.69
+   ],
+   "baseY": -0.73,
+   "scale": 0.676,
+   "rotationDeg": 336.6
+  },
+  {
+   "name": "SR_REDBOT_JG_ROCK_006",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDBOT_JG",
+   "variant": "SLAB",
+   "position": [
+    284.28,
+    -139.28
+   ],
+   "baseY": -0.46,
+   "scale": 1.206,
+   "rotationDeg": 79.3
+  },
+  {
+   "name": "SR_REDBOT_JG_ROCK_007",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDBOT_JG",
+   "variant": "SLAB",
+   "position": [
+    257.25,
+    -41.71
+   ],
+   "baseY": -1.27,
+   "scale": 0.955,
+   "rotationDeg": 89.3
+  },
+  {
+   "name": "SR_REDBOT_JG_ROCK_008",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "REDBOT_JG",
+   "variant": "FRAGMENT",
+   "position": [
+    259.0,
+    -195.61
+   ],
+   "baseY": -9.32,
+   "scale": 1.246,
+   "rotationDeg": 73.1
+  },
+  {
+   "name": "SR_RIVER_ROCK_001",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "RIVER_ROCK",
+   "position": [
+    112.97,
+    -43.05
+   ],
+   "baseY": -6.3,
+   "scale": 0.808,
+   "rotationDeg": 268.7
+  },
+  {
+   "name": "SR_RIVER_ROCK_002",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "BOULDER",
+   "position": [
+    -80.2,
+    14.81
+   ],
+   "baseY": -9.83,
+   "scale": 0.796,
+   "rotationDeg": 336.4
+  },
+  {
+   "name": "SR_RIVER_ROCK_003",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "RIVER_ROCK",
+   "position": [
+    70.6,
+    -13.73
+   ],
+   "baseY": -10.08,
+   "scale": 0.686,
+   "rotationDeg": 314.6
+  },
+  {
+   "name": "SR_RIVER_ROCK_004",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "RIVER_ROCK",
+   "position": [
+    249.64,
+    -296.89
+   ],
+   "baseY": -11.45,
+   "scale": 0.883,
+   "rotationDeg": 81.9
+  },
+  {
+   "name": "SR_RIVER_ROCK_005",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "BOULDER",
+   "position": [
+    -289.47,
+    249.26
+   ],
+   "baseY": -12.36,
+   "scale": 0.879,
+   "rotationDeg": 1.3
+  },
+  {
+   "name": "SR_RIVER_ROCK_006",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "BOULDER",
+   "position": [
+    -51.96,
+    117.62
+   ],
+   "baseY": -9.63,
+   "scale": 0.736,
+   "rotationDeg": 95.8
+  },
+  {
+   "name": "SR_RIVER_ROCK_007",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "RIVER_ROCK",
+   "position": [
+    -120.3,
+    47.61
+   ],
+   "baseY": -8.33,
+   "scale": 1.189,
+   "rotationDeg": 110.0
+  },
+  {
+   "name": "SR_RIVER_ROCK_008",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "BOULDER",
+   "position": [
+    34.07,
+    -96.04
+   ],
+   "baseY": -10.45,
+   "scale": 0.755,
+   "rotationDeg": 180.4
+  },
+  {
+   "name": "SR_RIVER_ROCK_009",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "BOULDER",
+   "position": [
+    -312.63,
+    257.42
+   ],
+   "baseY": -8.39,
+   "scale": 0.629,
+   "rotationDeg": 106.3
+  },
+  {
+   "name": "SR_RIVER_ROCK_010",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "BOULDER",
+   "position": [
+    56.24,
+    -108.17
+   ],
+   "baseY": -13.06,
+   "scale": 0.981,
+   "rotationDeg": 65.4
+  },
+  {
+   "name": "SR_RIVER_ROCK_011",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "RIVER_ROCK",
+   "position": [
+    -152.75,
+    200.78
+   ],
+   "baseY": -12.65,
+   "scale": 0.909,
+   "rotationDeg": 342.5
+  },
+  {
+   "name": "SR_RIVER_ROCK_012",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "RIVER_ROCK",
+   "position": [
+    -220.35,
+    151.4
+   ],
+   "baseY": -8.39,
+   "scale": 1.081,
+   "rotationDeg": 321.8
+  },
+  {
+   "name": "SR_RIVER_ROCK_013",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "RIVER_ROCK",
+   "position": [
+    336.34,
+    -270.12
+   ],
+   "baseY": -11.02,
+   "scale": 0.797,
+   "rotationDeg": 176.6
+  },
+  {
+   "name": "SR_RIVER_ROCK_014",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "BOULDER",
+   "position": [
+    -286.44,
+    224.81
+   ],
+   "baseY": -7.59,
+   "scale": 1.157,
+   "rotationDeg": 342.0
+  },
+  {
+   "name": "SR_RIVER_ROCK_015",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "BOULDER",
+   "position": [
+    1.36,
+    -69.49
+   ],
+   "baseY": -8.61,
+   "scale": 0.764,
+   "rotationDeg": 256.5
+  },
+  {
+   "name": "SR_RIVER_ROCK_016",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "RIVER_ROCK",
+   "position": [
+    229.32,
+    -274.72
+   ],
+   "baseY": -12.94,
+   "scale": 1.029,
+   "rotationDeg": 80.5
+  },
+  {
+   "name": "SR_RIVER_ROCK_017",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "RIVER_ROCK",
+   "position": [
+    201.45,
+    -131.97
+   ],
+   "baseY": -6.76,
+   "scale": 1.183,
+   "rotationDeg": 48.0
+  },
+  {
+   "name": "SR_RIVER_ROCK_018",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "RIVER_ROCK",
+   "position": [
+    -11.23,
+    78.13
+   ],
+   "baseY": -8.93,
+   "scale": 0.886,
+   "rotationDeg": 68.4
+  },
+  {
+   "name": "SR_RIVER_ROCK_019",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "RIVER_ROCK",
+   "position": [
+    204.34,
+    -265.12
+   ],
+   "baseY": -10.72,
+   "scale": 1.085,
+   "rotationDeg": 179.9
+  },
+  {
+   "name": "SR_RIVER_ROCK_020",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "RIVER",
+   "variant": "BOULDER",
+   "position": [
+    323.87,
+    -246.6
+   ],
+   "baseY": -7.6,
+   "scale": 0.983,
+   "rotationDeg": 253.0
+  },
+  {
+   "name": "SR_TOP_LANE_ROCK_001",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "TOP_LANE",
+   "variant": "FRAGMENT",
+   "position": [
+    -242.43,
+    401.91
+   ],
+   "baseY": -0.66,
+   "scale": 0.575,
+   "rotationDeg": 341.5
+  },
+  {
+   "name": "SR_TOP_LANE_ROCK_002",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "TOP_LANE",
+   "variant": "FRAGMENT",
+   "position": [
+    200.85,
+    412.74
+   ],
+   "baseY": -2.3,
+   "scale": 0.794,
+   "rotationDeg": 84.1
+  },
+  {
+   "name": "SR_TOP_LANE_ROCK_003",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "TOP_LANE",
+   "variant": "SLAB",
+   "position": [
+    37.37,
+    346.99
+   ],
+   "baseY": -1.13,
+   "scale": 0.594,
+   "rotationDeg": 173.3
+  },
+  {
+   "name": "SR_TOP_LANE_ROCK_004",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "TOP_LANE",
+   "variant": "FRAGMENT",
+   "position": [
+    237.29,
+    344.7
+   ],
+   "baseY": -2.2,
+   "scale": 0.524,
+   "rotationDeg": 321.1
+  },
+  {
+   "name": "SR_TOP_LANE_ROCK_005",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "TOP_LANE",
+   "variant": "FRAGMENT",
+   "position": [
+    40.9,
+    410.98
+   ],
+   "baseY": 0.28,
+   "scale": 0.517,
+   "rotationDeg": 359.1
+  },
+  {
+   "name": "SR_TOP_LANE_ROCK_006",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "TOP_LANE",
+   "variant": "FRAGMENT",
+   "position": [
+    -338.73,
+    206.6
+   ],
+   "baseY": -0.93,
+   "scale": 0.605,
+   "rotationDeg": 274.1
+  },
+  {
+   "name": "SR_BOT_LANE_ROCK_001",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BOT_LANE",
+   "variant": "FRAGMENT",
+   "position": [
+    -1.46,
+    -352.24
+   ],
+   "baseY": -1.27,
+   "scale": 0.588,
+   "rotationDeg": 115.8
+  },
+  {
+   "name": "SR_BOT_LANE_ROCK_002",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BOT_LANE",
+   "variant": "FRAGMENT",
+   "position": [
+    -13.89,
+    -421.37
+   ],
+   "baseY": 0.04,
+   "scale": 0.701,
+   "rotationDeg": 324.5
+  },
+  {
+   "name": "SR_BOT_LANE_ROCK_003",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BOT_LANE",
+   "variant": "FRAGMENT",
+   "position": [
+    -122.06,
+    -347.96
+   ],
+   "baseY": 1.27,
+   "scale": 0.711,
+   "rotationDeg": 275.3
+  },
+  {
+   "name": "SR_BOT_LANE_ROCK_004",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BOT_LANE",
+   "variant": "SLAB",
+   "position": [
+    401.24,
+    -187.22
+   ],
+   "baseY": 0.9,
+   "scale": 0.624,
+   "rotationDeg": 8.8
+  },
+  {
+   "name": "SR_BOT_LANE_ROCK_005",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BOT_LANE",
+   "variant": "FRAGMENT",
+   "position": [
+    259.41,
+    -303.44
+   ],
+   "baseY": -11.7,
+   "scale": 0.528,
+   "rotationDeg": 325.8
+  },
+  {
+   "name": "SR_BOT_LANE_ROCK_006",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "BOT_LANE",
+   "variant": "FRAGMENT",
+   "position": [
+    342.44,
+    234.89
+   ],
+   "baseY": -0.24,
+   "scale": 0.755,
+   "rotationDeg": 345.4
+  },
+  {
+   "name": "SR_MID_LANE_ROCK_001",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "MID_LANE",
+   "variant": "BOULDER",
+   "position": [
+    -287.72,
+    -246.05
+   ],
+   "baseY": -2.26,
+   "scale": 0.737,
+   "rotationDeg": 120.6
+  },
+  {
+   "name": "SR_MID_LANE_ROCK_002",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "MID_LANE",
+   "variant": "FRAGMENT",
+   "position": [
+    57.63,
+    7.75
+   ],
+   "baseY": -8.05,
+   "scale": 0.714,
+   "rotationDeg": 339.2
+  },
+  {
+   "name": "SR_MID_LANE_ROCK_003",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "MID_LANE",
+   "variant": "BOULDER",
+   "position": [
+    69.97,
+    120.21
+   ],
+   "baseY": 1.39,
+   "scale": 0.475,
+   "rotationDeg": 203.0
+  },
+  {
+   "name": "SR_MID_LANE_ROCK_004",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "MID_LANE",
+   "variant": "FRAGMENT",
+   "position": [
+    294.47,
+    255.25
+   ],
+   "baseY": -1.08,
+   "scale": 0.655,
+   "rotationDeg": 145.3
+  },
+  {
+   "name": "SR_MID_LANE_ROCK_005",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "MID_LANE",
+   "variant": "FRAGMENT",
+   "position": [
+    -148.75,
+    -103.43
+   ],
+   "baseY": -0.99,
+   "scale": 0.454,
+   "rotationDeg": 308.3
+  },
+  {
+   "name": "SR_MID_LANE_ROCK_006",
+   "collection": "06_ROCKS",
+   "kind": "rock",
+   "region": "MID_LANE",
+   "variant": "BOULDER",
+   "position": [
+    237.16,
+    184.28
+   ],
+   "baseY": 0.98,
+   "scale": 0.554,
+   "rotationDeg": 261.8
+  }
+ ]
+}

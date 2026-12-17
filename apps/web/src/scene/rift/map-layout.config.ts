@@ -82,6 +82,10 @@ export interface RiftMapLayoutConfig {
   assets: {
     /** 同源相对路径（放在 apps/web/public 下） */
     glbUrl: string;
+    /** M5.8.2 地形白模（保留，可回退/对比） */
+    legacyBlockoutGlbUrl?: string;
+    /** M5.8.3 环境分布配置相对仓库路径（供文档/工具引用） */
+    environmentConfigPath?: string;
     /** 期望包围盒：1024×1024 平面，高度约 50（-24..26） */
     expectedExtentXZ: number;
     expectedExtentYTolerance: number;
@@ -161,7 +165,11 @@ export const RIFT_MAP_LAYOUT: RiftMapLayoutConfig = {
     nexusPerSide: 1,
   },
   assets: {
-    glbUrl: '/assets/summoners-rift/summoners_rift_blockout.glb',
+    glbUrl: '/assets/summoners-rift/summoners_rift_environment.glb',
+    /** M5.8.2 地形白模（保留，可回退/对比；M5.8.3 环境版已取代其默认地位） */
+    legacyBlockoutGlbUrl: '/assets/summoners-rift/summoners_rift_blockout.glb',
+    /** M5.8.3 环境分布配置（森林/草丛/岩石/岩壁/墙体；由 Blender 构建脚本与前端共同读取） */
+    environmentConfigPath: 'src/scene/rift/environment.config.json',
     expectedExtentXZ: 1024,
     expectedExtentYTolerance: 0.2,
     objectPrefix: 'SR_',

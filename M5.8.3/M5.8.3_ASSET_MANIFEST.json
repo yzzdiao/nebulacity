@@ -1,0 +1,178 @@
+{
+  "schema": "nebulacity.m5.8.3.asset-manifest.v1",
+  "project": "NEBULA CITY",
+  "stage": "M5.8.3",
+  "title": "Current Summoner's Rift — Environment & Landmark Construction",
+  "generatedOn": "2026-12-17",
+  "confidence": "ESTIMATED",
+  "config": {
+    "version": "m5.8.3-env-v1",
+    "path": "apps/web/src/scene/rift/environment.config.json",
+    "sha256Note": "唯一环境分布配置源，Blender 构建脚本直接读取",
+    "sections": ["forest", "brushRegions", "rocks", "cliffs", "walls", "baseWalls", "pits"]
+  },
+  "license": {
+    "origin": "original-procedural",
+    "owner": "NebulaCity project",
+    "description": "全部几何由 Blender 脚本程序化生成，全部材质为项目内原创 Principled BSDF 参数色，无外部模型/贴图/材质；不包含任何 Riot Games 内部资产。",
+    "modificationPermission": "project-owned",
+    "redistributionPermission": "project-owned"
+  },
+  "externalAssets": [],
+  "externalAssetPolicy": [
+    "assetId",
+    "source",
+    "author",
+    "license",
+    "modificationPermission",
+    "redistributionPermission",
+    "usageDecision"
+  ],
+  "stats": {
+    "source": "assets/blender/export/m5_8_3_stats.json",
+    "blender": {
+      "blend": "assets/blender/SUMMONERS_RIFT_ENVIRONMENT.blend",
+      "meshObjects": 406,
+      "totalObjects": 422,
+      "faces": 60070,
+      "triangles": 97896,
+      "vertices": 71071,
+      "materialLibraryCount": 25,
+      "materialsUsedCount": 25,
+      "textures": 0,
+      "cameras": 14,
+      "lights": 2,
+      "glb": {
+        "path": "assets/blender/export/summoners_rift_environment.glb",
+        "webCopy": "apps/web/public/assets/summoners-rift/summoners_rift_environment.glb",
+        "bytes": 6459880,
+        "magic": "glTF",
+        "sha256": "3C41ABEF3994266CA12EC84A53BA70F5E9459FCDC975533DB28A542FF528D78F",
+        "deterministicAcrossRuns": true,
+        "nodes": 406,
+        "meshesInGltf": 406,
+        "primitives": 1159,
+        "threeLoaderMeshCount": 1159
+      },
+      "boundsBlenderXYZEuler": {
+        "min": [-512.0, -512.0, -24.68],
+        "max": [512.0, 512.0, 36.0]
+      },
+      "unprefixedMeshObjects": []
+    },
+    "content": {
+      "trees": { "total": 138, "BROADLEAF": 55, "CONIFER": 43, "TALL": 40, "by_region": { "BLUETOP_JG": 22, "BLUEBOT_JG": 20, "REDTOP_JG": 20, "REDBOT_JG": 21, "TOP_LANE": 12, "BOT_LANE": 12, "RIVER": 12, "BLUE_BASE": 9, "RED_BASE": 10 }, "placementAttempts": 8898 },
+      "brushes": { "regions": 30, "blades": 2384, "variants": { "SMALL": 4, "STANDARD": 2, "LARGE": 2, "DENSE": 2, "RIVER": 6, "JUNGLE": 4, "LANE_EDGE": 6, "SLOPE": 4 } },
+      "rocks": { "total": 70, "by_region": { "BLUETOP_JG": 8, "BLUEBOT_JG": 8, "REDTOP_JG": 8, "REDBOT_JG": 8, "RIVER": 20, "TOP_LANE": 6, "BOT_LANE": 6, "MID_LANE": 6 }, "variants": ["BOULDER", "SLAB", "RIVER_ROCK", "FRAGMENT"] },
+      "cliffs": { "total": 30, "LARGE": 12, "MEDIUM": 18, "byRegion": { "BOUNDARY": 12, "TOP": 4, "BOT": 4, "MID": 4, "RIVER": 6 } },
+      "walls": { "jungle": 8, "river": 4, "roadstone": 12, "baseWalls": 26, "gates": 12, "totalMeshInCollection08": 62 },
+      "towers": { "total": 22, "blue": 11, "red": 11, "trist": 7216, "coordinateSource": "M5.8.2 tower_slots() 原样继承" },
+      "landmarks": { "basePlatforms": 2, "baseFloors": 2, "nexus": 2, "inhibitors": 6, "obelisks": 8, "dragonPitRocks": 12, "baronPitRocks": 12, "pitFloors": 2, "pitRunes": 2 }
+    },
+    "collections": {
+      "00_ROOT": { "objects": 0, "meshObjects": 0, "tris": 0 },
+      "01_TERRAIN": { "objects": 1, "meshObjects": 1, "tris": 32768 },
+      "02_LANES": { "objects": 3, "meshObjects": 3, "tris": 360 },
+      "03_RIVER": { "objects": 2, "meshObjects": 2, "tris": 288 },
+      "04_FOREST": { "objects": 138, "meshObjects": 138, "tris": 22976 },
+      "05_BRUSH": { "objects": 30, "meshObjects": 30, "tris": 14904 },
+      "06_ROCKS": { "objects": 70, "meshObjects": 70, "tris": 2400 },
+      "07_CLIFFS": { "objects": 30, "meshObjects": 30, "tris": 5880 },
+      "08_WALLS": { "objects": 62, "meshObjects": 62, "tris": 7808 },
+      "09_TURRETS": { "objects": 22, "meshObjects": 22, "tris": 7216 },
+      "10_BLUE_BASE": { "objects": 6, "meshObjects": 6, "tris": 732 },
+      "11_RED_BASE": { "objects": 6, "meshObjects": 6, "tris": 732 },
+      "12_DRAGON_PIT": { "objects": 14, "meshObjects": 14, "tris": 644 },
+      "13_BARON_PIT": { "objects": 14, "meshObjects": 14, "tris": 644 },
+      "14_LANDMARKS": { "objects": 8, "meshObjects": 8, "tris": 544 },
+      "15_MATERIALS": { "objects": 2, "meshObjects": 0, "tris": 0 },
+      "16_CAMERAS": { "objects": 14, "meshObjects": 0, "tris": 0 }
+    },
+    "materials": [
+      "MAT_ENV_BARK", "MAT_ENV_BRUSH", "MAT_ENV_BRUSH_DARK", "MAT_ENV_CLIFF", "MAT_ENV_CLIFF_DARK",
+      "MAT_ENV_DIRT", "MAT_ENV_FACTION_BLUE", "MAT_ENV_FACTION_RED", "MAT_ENV_FOREST_FLOOR",
+      "MAT_ENV_GLOW_BLUE", "MAT_ENV_GLOW_PIT", "MAT_ENV_GLOW_RED", "MAT_ENV_GRASS",
+      "MAT_ENV_LEAF_DARK", "MAT_ENV_LEAF_LIGHT", "MAT_ENV_LEAF_MID", "MAT_ENV_LEAF_PINE",
+      "MAT_ENV_LEAF_PINE_LIGHT", "MAT_ENV_PIT_FLOOR", "MAT_ENV_RIVERBANK", "MAT_ENV_ROCK",
+      "MAT_ENV_ROCK_B", "MAT_ENV_STONE", "MAT_ENV_STRUCTURE", "MAT_ENV_WATER"
+    ],
+    "lighting": {
+      "blender": { "sun_energy": 3.2, "sun_color": [1.0, 0.94, 0.82], "fill_energy": 0.8, "fill_color": [0.62, 0.74, 1.0], "world_color": [0.045, 0.06, 0.085], "view_transform": "AgX", "look": "AgX - Medium High Contrast", "exposure": 0.0 },
+      "threejs": { "toneMapping": "ACESFilmicToneMapping", "exposure": 1.0, "outputColorSpace": "SRGBColorSpace", "hemisphere": ["#cfe0ff", "#3a3428", 0.95], "sun": { "position": [420, 700, 260], "intensity": 2.3, "color": "#fff3dd", "castShadow": true, "shadowMapSize": 1024 }, "fill": { "position": [-320, 260, -420], "intensity": 0.4, "color": "#9db7ff" }, "fog": ["#16202f", 2000, 4600], "background": "#16202f" }
+    }
+  },
+  "files": {
+    "blenderProject": "assets/blender/SUMMONERS_RIFT_ENVIRONMENT.blend",
+    "scripts": [
+      "assets/blender/sr_layout.py",
+      "assets/blender/m5_8_3_environment.py",
+      "assets/blender/m5_8_3_render.py"
+    ],
+    "glb": [
+      "assets/blender/export/summoners_rift_environment.glb",
+      "apps/web/public/assets/summoners-rift/summoners_rift_environment.glb"
+    ],
+    "stats": "assets/blender/export/m5_8_3_stats.json",
+    "config": [
+      "apps/web/src/scene/rift/environment.config.json",
+      "apps/web/src/scene/rift/map-layout.config.ts"
+    ],
+    "threejs": [
+      "apps/web/src/scene/rift/environmentRegions.ts",
+      "apps/web/src/scene/rift/SummonersRiftWorld.tsx",
+      "apps/web/src/riftTestMain.tsx",
+      "apps/web/rift-test.html"
+    ],
+    "tests": [
+      "apps/web/src/scene/__tests__/environmentRegions.test.ts",
+      "apps/web/src/scene/__tests__/environmentGlb.test.ts"
+    ],
+    "legacyBlockoutGlb": "apps/web/public/assets/summoners-rift/summoners_rift_blockout.glb"
+  },
+  "threeJsObservations": {
+    "environment": "Chrome 159 headless + SwiftShader (ANGLE Vulkan 1.3.0 Subzero), 1280x720, Vite dev, shadows on",
+    "full": { "hud": "OK · 585ms · meshes 1159 / verts 217857 / mats 25 / XZ 1024×1024 · calls 1159 / tris 97896", "loadMsRuns": [754, 585], "drawCalls": 1159, "triangles": 97896, "softwareFps": 6.0, "softwareFramesIn3s": 18 },
+    "regions": { "filter": ["RIVER", "DRAGON_PIT", "BLUETOP_JG"], "hud": "OK · 617ms · meshes 1159 / verts 217857 / mats 25 / XZ 1024×1024 · calls 328 / tris 20224", "drawCalls": 328, "triangles": 20224, "softwareFps": 16.0, "softwareFramesIn3s": 48 },
+    "errorBranch": { "url": "/assets/summoners-rift/does_not_exist.glb", "hud": "失败：不是合法 GLB（magic=\"<!do\"）", "note": "Vite dev 对未知路径返回 SPA HTML，触发非法 GLB magic 分支；真实 HTTP 404 分支未触发（UNAVAILABLE）" },
+    "hardwareGpuFps": "UNAVAILABLE"
+  },
+  "screenshots": [
+    { "id": "01", "file": "assets/blender/screenshots_m583/01_overview_top.png", "source": "blender-workbench", "caption": "全地图环境俯视（蓝色基地左上 / 红色基地右下，四野区树、两坑 C 形岩环+紫符文、三路、X 河道、环墙、崖壁）" },
+    { "id": "02", "file": "assets/blender/screenshots_m583/02_overview_iso.png", "source": "blender-workbench", "caption": "全地图等距视图" },
+    { "id": "03", "file": "assets/blender/screenshots_m583/03_blue_forest.png", "source": "blender-workbench", "caption": "蓝方上半野区森林（阔叶/针叶/高树三类型、蓝塔、草丛、岩石、石墙）" },
+    { "id": "04", "file": "assets/blender/screenshots_m583/04_blue_forest_b.png", "source": "blender-workbench", "caption": "蓝方下半野区森林（蓝塔、针叶与阔叶、路缘草丛、岩石、崖壁边缘）" },
+    { "id": "05", "file": "assets/blender/screenshots_m583/05_red_forest.png", "source": "blender-workbench", "caption": "红方野区森林（红塔、红方林团、上层崖壁边缘）" },
+    { "id": "06", "file": "assets/blender/screenshots_m583/06_river_brush_cliff.png", "source": "blender-workbench", "caption": "河道岩壁与草丛" },
+    { "id": "07", "file": "assets/blender/screenshots_m583/07_river_forest_border.png", "source": "blender-workbench", "caption": "河道与森林交界" },
+    { "id": "08", "file": "assets/blender/screenshots_m583/08_top_cliff.png", "source": "blender-workbench", "caption": "上路边缘岩壁" },
+    { "id": "09", "file": "assets/blender/screenshots_m583/09_bot_cliff.png", "source": "blender-workbench", "caption": "下路边缘岩壁（崖壁块、路缘、蓝塔、林缘）" },
+    { "id": "10", "file": "assets/blender/screenshots_m583/10_dragon_pit.png", "source": "blender-workbench", "caption": "龙坑环境（C 形环岩 + 紫符文坑底 + 周边草丛/岩石/塔）" },
+    { "id": "11", "file": "assets/blender/screenshots_m583/11_baron_pit.png", "source": "blender-workbench", "caption": "男爵坑环境（俯视 X 河道交汇处：环岩、符文台、周边树/草/墙/塔）" },
+    { "id": "12", "file": "assets/blender/screenshots_m583/12_turret_closeup.png", "source": "blender-workbench", "caption": "防御塔近景（塔基/扶壁/塔身/塔顶/垛口/蓝色阵营饰环与晶体）" },
+    { "id": "13", "file": "assets/blender/screenshots_m583/13_blue_base.png", "source": "blender-workbench", "caption": "蓝方基地环境（圆台、铺地、Nexus、3 抑制器、4 方尖碑、环墙门柱、蓝塔）" },
+    { "id": "14", "file": "assets/blender/screenshots_m583/14_red_base.png", "source": "blender-workbench", "caption": "红方基地环境（俯视：红 Nexus、抑制器、方尖碑、环墙门柱、红塔、三路出口）" },
+    { "id": "T1", "file": "assets/summoners-rift/m583_threejs_environment.png", "source": "threejs-chrome-headless", "caption": "Three.js 隔离测试页全量加载（HUD 实测 OK / calls 1159 / tris 97896）" },
+    { "id": "T2", "file": "assets/summoners-rift/m583_threejs_regions.png", "source": "threejs-chrome-headless", "caption": "按区域显示 ?regions=RIVER,DRAGON_PIT,BLUETOP_JG（HUD calls 328 / tris 20224）" },
+    { "id": "T3", "file": "assets/summoners-rift/m583_threejs_error.png", "source": "threejs-chrome-headless", "caption": "错误分支：未知 GLB 路径 → 红条「地图加载失败（不影响其他功能）」（magic=\"<!do\"）" }
+  ],
+  "verification": {
+    "tsc": "exit 0",
+    "vitest": { "filesPassed": 8, "filesTotal": 8, "testsPassed": 98, "testsTotal": 98, "newTestFiles": ["environmentRegions.test.ts (22)", "environmentGlb.test.ts (3)"] },
+    "blenderRebuildDeterministic": { "glbSha256": "3C41ABEF3994266CA12EC84A53BA70F5E9459FCDC975533DB28A542FF528D78F", "identical": true, "buildSeconds": 4.98 }
+  },
+  "warnings": [
+    "forest region BLUE_BASE placed 9/10 (spacing=37.2, attempts=7000)"
+  ],
+  "knownGaps": [
+    "BLUE_BASE 森林 9/10 棵（禁区与间距约束拒绝，非阻断）",
+    "灌木/地表植被/藤蔓/根系/林地碎石未建独立资产",
+    "无贴图（纯 Principled BSDF 参数色）",
+    "Draw Calls 1159（GLTFLoader 按多材质 primitive 拆分；评估项，优化方向见性能报告）",
+    "未做 InstancedMesh 与 LOD（仅评估）",
+    "无硬件 GPU FPS 实测（UNAVAILABLE）；软件渲染 SwiftShader 全量约 6 fps / 按区域约 16 fps",
+    "GPU dispose 代码路径已有但无真实显存泄漏实测",
+    "真实 HTTP 404 分支未触发（Vite dev SPA fallback 返回 HTML 触发 magic 校验分支）",
+    "塔位/基地/双坑坐标为 ESTIMATED 继承值，未改坐标；河岸地形为低多边形近似，非官方精确拓扑",
+    "GLB extras 未验证；置信度标记保留在 Blender custom properties 与前端配置文件/文档层"
+  ]
+}
