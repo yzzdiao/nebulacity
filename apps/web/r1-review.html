@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NebulaCity — M5.8.3-R1 审阅页（官方参考 vs 现有模型）</title>
+    <style>
+      :root { --bg:#0a1020; --panel:#111a2e; --line:rgba(120,160,255,.28); --text:#dbe6ff; --muted:#8fa6cc; --gold:#ffd166; --cyan:#7fd8ff; }
+      * { box-sizing: border-box; }
+      html, body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+      .wrap { max-width: 1500px; margin: 0 auto; padding: 22px 20px 60px; }
+      header { display:flex; flex-wrap:wrap; align-items:baseline; gap:14px; border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:18px; }
+      h1 { font-size: 22px; margin: 0; letter-spacing: .5px; }
+      .badge { font-size: 12px; color: var(--gold); border:1px solid rgba(255,209,102,.4); padding:2px 8px; border-radius:999px; }
+      .links { margin-left:auto; display:flex; gap:10px; flex-wrap:wrap; }
+      a.btn { color: var(--cyan); text-decoration:none; border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:13px; }
+      a.btn:hover { background: rgba(127,216,255,.1); }
+      .conclusion { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 18px; }
+      .card { background: var(--panel); border:1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.65; }
+      .card b { color:#fff; }
+      .card .tag { display:inline-block; font-size:11px; padding:1px 6px; border-radius:4px; margin-right:6px; }
+      .tag.crit { background:#5b1f2c; color:#ff9db0; }
+      .tag.warn { background:#4d3d17; color:#ffd166; }
+      .tabs { display:flex; gap:8px; flex-wrap:wrap; margin: 6px 0 12px; }
+      .tabs button { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 12px; cursor:pointer; font-size:13px; }
+      .tabs button.active { border-color: var(--cyan); color: var(--cyan); background: rgba(127,216,255,.08); }
+      .viewer { background:#000; border:1px solid var(--line); border-radius:10px; overflow:auto; max-height: 78vh; }
+      .viewer img { display:block; width:100%; height:auto; }
+      .caption { color: var(--muted); font-size: 12px; margin: 8px 2px 0; }
+      .note { color:var(--muted); font-size:12px; line-height:1.7; margin-top:18px; }
+      code { color:#9fe3ff; background:rgba(127,216,255,.08); padding:1px 5px; border-radius:4px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>M5.8.3-R1 审阅页</h1>
+        <span class="badge">2026-12-17 · commit 1b774c5</span>
+        <div class="links">
+          <a class="btn" href="/rift-test.html">打开旧 3D 场景 /rift-test.html（M5.8.3 原模型，未重建）</a>
+        </div>
+      </header>
+
+      <section class="conclusion">
+        <div class="card"><span class="tag crit">CRITICAL · G-01</span><b>整体方位垂直镜像：</b>官方俯视为蓝基地左下 / 红基地右上 / 河道左上→右下 / 男爵坑左上 / 龙坑右下；现有模型原始俯视为蓝左上 / 红右下 / 河道左下→右上 / 龙坑右上 / 男爵左下。M5.8.4 重建前需先拍板坐标系（建议 Z 翻转）。</div>
+        <div class="card"><span class="tag warn">参数可信度</span><b>升级 VERIFIED：0 / 33。</b>库内缺当前版本（26.24）官方全图实机/正交图；总览图 VERSION_UNVERIFIED，官方概念图非实机，实机图只有局部俯视。全部维持 ESTIMATED / UNKNOWN，新增 1 个方位参数。</div>
+        <div class="card"><span class="tag warn">参考库</span><b>实际 29 张：</b>28 张有官方 CDN 溯源（off01–off28）＋ 1 张无来源 <code>总览图.jpg</code>。旧 archive manifest 对 off18–off22/off02/03 的描述有多处误判，本轮按逐张目视 + 官方文章 caption 重新标定。</div>
+      </section>
+
+      <div class="tabs" id="tabs">
+        <button data-src="M5.8.3_R1_comparison_overview.png" class="active">全图俯视对照</button>
+        <button data-src="M5.8.3_R1_comparison_pits.png">双坑同视角对照</button>
+        <button data-src="M5.8.3_R1_comparison_lane_turret_base.png">中路 / 防御塔 / 蓝色基地</button>
+        <button data-src="M5.8.3_R1_comparison_forest_brush_cliff.png">下路河道 / 野区植被</button>
+        <button data-src="model_top_ortho_raw.png">我方原始俯视（未翻转）</button>
+        <button data-src="model_top_ortho_aligned.png">我方翻转对齐俯视</button>
+      </div>
+
+      <div class="viewer"><img id="shot" src="/r1/M5.8.3_R1_comparison_overview.png" alt="M5.8.3-R1 comparison" /></div>
+      <div class="caption" id="caption">全图俯视对照：左 官方公共 dev 文章总览插画（VERSION_UNVERIFIED，仅定性参考） vs 右 现有模型只读渲染并垂直翻转对齐。点击上方标签切换对照图。</div>
+
+      <div class="note">
+        <div>说明：本页由 <code>apps/web/r1-review.html</code> + Vite dev 中间件 <code>/r1/*</code> 映射到 <code>M5.8.3_R1/comparisons/</code> 提供，仅开发服务器可用，不进入生产路由；生产 <code>/</code> 仍是原 AGENT CITY 页面。</div>
+        <div>完整文档在 <code>D:\AIHarness\NebulaCity\M5.8.3_R1\</code>：INDEX / MANIFEST / REFERENCE_ANALYSIS / VISUAL_GAP_AUDIT / MAP_PARAMETER_REASSESSMENT；参数注册表已更新为 <code>m5.8.3-r1-parameter-registry-v2</code>。</div>
+        <div>本轮没有批量重建模型：<code>SUMMONERS_RIFT_ENVIRONMENT.blend</code> / GLB 未改动，/rift-test.html 里看到的仍是旧模型（含 G-01 镜像问题）。</div>
+      </div>
+    </div>
+    <script>
+      const labels = {
+        'M5.8.3_R1_comparison_overview.png': '全图俯视对照：左 官方公共 dev 文章总览插画（VERSION_UNVERIFIED，仅定性参考） vs 右 现有模型只读渲染并垂直翻转对齐。',
+        'M5.8.3_R1_comparison_pits.png': '双坑同视角俯视裁剪：上排 男爵坑（官方 off03 vs 我方），下排 龙坑（官方 off12 vs 我方）；官方两坑主题区分明显，我方同款散石环+紫符文台。',
+        'M5.8.3_R1_comparison_lane_turret_base.png': '内容对照：中路过河（官方 off05 vs 我方正交裁剪）、防御塔（官方 off23 vs 我方 12_turret_closeup）、蓝色基地（官方 off01 概念原画 vs 我方 13_blue_base）。',
+        'M5.8.3_R1_comparison_forest_brush_cliff.png': '下路河道与野区植被对照：官方 off09 / off15（开发中示意） vs 我方 06_river_brush_cliff / 03_blue_forest。',
+        'model_top_ortho_raw.png': '我方现有 .blend 只读渲染的原始俯视正交 1024×1024：蓝基地左上、红基地右下、河道左下→右上。',
+        'model_top_ortho_aligned.png': '上图像素垂直翻转后（蓝左下/红右上），用于与官方标准俯视同向比较。'
+      };
+      const tabs = document.getElementById('tabs');
+      const shot = document.getElementById('shot');
+      const caption = document.getElementById('caption');
+      tabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        tabs.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const src = btn.dataset.src;
+        shot.src = '/r1/' + src;
+        caption.textContent = labels[src] || src;
+      });
+    </script>
+  </body>
+</html>
