@@ -1,0 +1,353 @@
+{
+  "schema_version": "m5.8.2-parameter-registry-v1",
+  "generated_at": "2026-12-17T20:30:00+08:00",
+  "version_anchor": {
+    "ddragon": "16.24.1",
+    "patch": "26.24",
+    "map_variant": "BASE_MAP",
+    "note": "16.24.1 与 Patch 26.24 为推断映射；本注册表只覆盖永久基础地图，不含 WINTER_2026 季节变体"
+  },
+  "confidence_definitions": {
+    "VERIFIED": "有当前版本 A 级资料（Riot 官方实机/数值）支持",
+    "ESTIMATED": "根据 B 级结构资料或工程比例估算，非官方数值",
+    "UNKNOWN": "目前没有足够信息，不填具体值"
+  },
+  "source_refs": {
+    "SPATIAL_BLUEPRINT": "MAP_SPATIAL_BLUEPRINT.json（M5.8.1 产物，全 ESTIMATED）",
+    "TOPOLOGY_SPEC": "MAP_TOPOLOGY_SPEC.md（结构 A/B，坐标 ESTIMATED）",
+    "COORD_SYSTEM": "MAP_COORDINATE_SYSTEM.md（工程约定）",
+    "VERSION": "CURRENT_VERSION_VERIFICATION.md（16.24.1 / 26.24）"
+  },
+  "parameters": [
+    {
+      "parameter_id": "map_extent",
+      "parameter_name": "地图平面尺寸",
+      "value": 1024,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT", "TOPOLOGY_SPEC"],
+      "estimation_method": "统一比例规划值，世界坐标 [-512,512]²",
+      "remarks": "无官方地图尺寸；用于白模内部一致性"
+    },
+    {
+      "parameter_id": "world_scale",
+      "parameter_name": "Blender 单位与 GLB 缩放",
+      "value": 1.0,
+      "unit": "BU_per_world_unit",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["COORD_SYSTEM"],
+      "estimation_method": "工程约定：1 BU = 1 m，export_yup=True 不额外缩放",
+      "remarks": "工程契约值（非官方地图数据，故不标 VERIFIED）；导出实测与约定一致"
+    },
+    {
+      "parameter_id": "base_blue_x",
+      "parameter_name": "蓝方基地世界 X",
+      "value": -384,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT", "TOPOLOGY_SPEC"],
+      "estimation_method": "蓝图 (128,128) 减 512；方位 INFERRED",
+      "remarks": "蓝方在西南为 INFERRED 方位 + ESTIMATED 坐标"
+    },
+    {
+      "parameter_id": "base_blue_z",
+      "parameter_name": "蓝方基地世界 Z",
+      "value": -384,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "蓝图 (128,128) 减 512",
+      "remarks": "同上"
+    },
+    {
+      "parameter_id": "base_red_x",
+      "parameter_name": "红方基地世界 X",
+      "value": 384,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "蓝图 (896,896) 减 512；方位 INFERRED",
+      "remarks": "红方在东北为 INFERRED 方位 + ESTIMATED 坐标"
+    },
+    {
+      "parameter_id": "base_red_z",
+      "parameter_name": "红方基地世界 Z",
+      "value": 384,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "蓝图 (896,896) 减 512",
+      "remarks": "同上"
+    },
+    {
+      "parameter_id": "base_radius",
+      "parameter_name": "基地区域半径",
+      "value": 90,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "相对于 1024² 地图的比例估算",
+      "remarks": "无官方数据"
+    },
+    {
+      "parameter_id": "lane_top_width",
+      "parameter_name": "上路宽度",
+      "value": 44,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "工程比例估算",
+      "remarks": "三路中心线见 MAP_SPATIAL_BLUEPRINT.json lanes[].world_path"
+    },
+    {
+      "parameter_id": "lane_mid_width",
+      "parameter_name": "中路宽度",
+      "value": 48,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "跨河段取上限",
+      "remarks": "中路桥面 Y=+8"
+    },
+    {
+      "parameter_id": "lane_bot_width",
+      "parameter_name": "下路宽度",
+      "value": 44,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "工程比例估算",
+      "remarks": "同上路"
+    },
+    {
+      "parameter_id": "river_width_upper",
+      "parameter_name": "上半河道宽度",
+      "value": [30, 50],
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT", "TOPOLOGY_SPEC"],
+      "estimation_method": "男爵侧较窄的工程估算区间",
+      "remarks": "官方无量化来源；示例值 12.0 不作为真实尺寸"
+    },
+    {
+      "parameter_id": "river_width_lower",
+      "parameter_name": "下半河道宽度",
+      "value": [50, 90],
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "向龙坑扩宽的工程估算区间",
+      "remarks": "同上"
+    },
+    {
+      "parameter_id": "river_water_y",
+      "parameter_name": "河道水面高度",
+      "value": -20,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["COORD_SYSTEM"],
+      "estimation_method": "工程高度场约定",
+      "remarks": "相对路面 0"
+    },
+    {
+      "parameter_id": "river_bed_y",
+      "parameter_name": "河床高度",
+      "value": -24,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["COORD_SYSTEM"],
+      "estimation_method": "工程高度场约定",
+      "remarks": "河道底"
+    },
+    {
+      "parameter_id": "mid_bridge_deck_y",
+      "parameter_name": "中路桥面高度",
+      "value": 8,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "立体交叉工程估算",
+      "remarks": "桥面高于路面 0，跨过水面 -20"
+    },
+    {
+      "parameter_id": "base_platform_y",
+      "parameter_name": "基地台地高度",
+      "value": 6,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["COORD_SYSTEM"],
+      "estimation_method": "工程高度场约定",
+      "remarks": "基地略高于路面"
+    },
+    {
+      "parameter_id": "wall_top_y_min",
+      "parameter_name": "墙体顶最小高度",
+      "value": 6,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["COORD_SYSTEM"],
+      "estimation_method": "工程高度场约定",
+      "remarks": "墙高范围下界"
+    },
+    {
+      "parameter_id": "wall_top_y_max",
+      "parameter_name": "墙体顶最大高度",
+      "value": 12,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["COORD_SYSTEM"],
+      "estimation_method": "工程高度场约定",
+      "remarks": "墙高范围上界"
+    },
+    {
+      "parameter_id": "height_range_min",
+      "parameter_name": "地形高度下界",
+      "value": -24,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["COORD_SYSTEM"],
+      "estimation_method": "工程高度场约定",
+      "remarks": "与河床一致"
+    },
+    {
+      "parameter_id": "height_range_max",
+      "parameter_name": "地形高度上界",
+      "value": 40,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["COORD_SYSTEM"],
+      "estimation_method": "工程高度场约定",
+      "remarks": "山体上界"
+    },
+    {
+      "parameter_id": "dragon_pit_x",
+      "parameter_name": "龙坑世界 X",
+      "value": 128,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "蓝图 (640,380) 减 512；存在性 B 级",
+      "remarks": "坐标 ESTIMATED"
+    },
+    {
+      "parameter_id": "dragon_pit_z",
+      "parameter_name": "龙坑世界 Z",
+      "value": -132,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "蓝图 (640,380) 减 512",
+      "remarks": "位于下半河道"
+    },
+    {
+      "parameter_id": "dragon_pit_radius",
+      "parameter_name": "龙坑半径",
+      "value": 48,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "工程比例估算",
+      "remarks": "坑体独立建模"
+    },
+    {
+      "parameter_id": "dragon_pit_floor_y",
+      "parameter_name": "龙坑底高度",
+      "value": -12,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "工程高度场约定；高于河床、低于路面",
+      "remarks": "坑壁独立"
+    },
+    {
+      "parameter_id": "baron_pit_x",
+      "parameter_name": "男爵坑世界 X",
+      "value": -132,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "蓝图 (380,640) 减 512；存在性 B 级",
+      "remarks": "坐标 ESTIMATED"
+    },
+    {
+      "parameter_id": "baron_pit_z",
+      "parameter_name": "男爵坑世界 Z",
+      "value": 128,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "蓝图 (380,640) 减 512",
+      "remarks": "位于上半河道"
+    },
+    {
+      "parameter_id": "baron_pit_radius",
+      "parameter_name": "男爵坑半径",
+      "value": 48,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "工程比例估算",
+      "remarks": "坑体独立建模"
+    },
+    {
+      "parameter_id": "baron_pit_floor_y",
+      "parameter_name": "男爵坑底高度",
+      "value": -12,
+      "unit": "world_units",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "工程高度场约定",
+      "remarks": "同龙坑"
+    },
+    {
+      "parameter_id": "turrets_per_side",
+      "parameter_name": "每队防御塔数量",
+      "value": 11,
+      "unit": "count",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["TOPOLOGY_SPEC", "SPATIAL_BLUEPRINT"],
+      "estimation_method": "B 级结构证据（Outer/Inner/Inhibitor/Nexus 四类）",
+      "remarks": "数量 B 级；精确塔位 ESTIMATED，沿三路折线比例插值"
+    },
+    {
+      "parameter_id": "inhibitors_per_side",
+      "parameter_name": "每队抑制器数量",
+      "value": 3,
+      "unit": "count",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "B 级结构证据",
+      "remarks": "位置 ESTIMATED"
+    },
+    {
+      "parameter_id": "nexus_per_side",
+      "parameter_name": "每队水晶枢纽数量",
+      "value": 1,
+      "unit": "count",
+      "confidence": "ESTIMATED",
+      "source_reference_ids": ["SPATIAL_BLUEPRINT"],
+      "estimation_method": "B 级结构证据",
+      "remarks": "位于基地中心"
+    },
+    {
+      "parameter_id": "grass_cluster_density",
+      "parameter_name": "草丛占位密度",
+      "value": null,
+      "unit": "count_per_region",
+      "confidence": "UNKNOWN",
+      "source_reference_ids": [],
+      "estimation_method": "无可靠量化来源",
+      "remarks": "白模阶段只放少量示意草丛占位，不宣称精确分布"
+    },
+    {
+      "parameter_id": "winter_map_end_date",
+      "parameter_name": "WINTER_2026 结束日期",
+      "value": null,
+      "unit": "date",
+      "confidence": "UNKNOWN",
+      "source_reference_ids": ["VERSION"],
+      "estimation_method": "26.24 无结束声明；仅知 through early 2027",
+      "remarks": "季节变体不并入 BASE_MAP 白模"
+    }
+  ]
+}

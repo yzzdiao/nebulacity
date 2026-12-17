@@ -1,0 +1,90 @@
+{
+  "cols": {
+    "00_ROOT": [
+      0,
+      0,
+      0
+    ],
+    "01_TERRAIN": [
+      2,
+      9347,
+      9673
+    ],
+    "02_LANES": [
+      3,
+      180,
+      366
+    ],
+    "03_RIVER": [
+      2,
+      144,
+      292
+    ],
+    "04_JUNGLE": [
+      40,
+      480,
+      376
+    ],
+    "05_BLUE_BASE": [
+      5,
+      46,
+      72
+    ],
+    "06_RED_BASE": [
+      5,
+      46,
+      72
+    ],
+    "07_DRAGON_PIT": [
+      1,
+      64,
+      65
+    ],
+    "08_BARON_PIT": [
+      1,
+      64,
+      65
+    ],
+    "09_WALLS": [
+      8,
+      48,
+      64
+    ],
+    "10_BLOCKOUT_ASSETS": [
+      22,
+      220,
+      352
+    ],
+    "11_CAMERAS": [
+      9,
+      0,
+      0
+    ]
+  },
+  "objects": 98,
+  "faces": 10639,
+  "verts": 11397,
+  "materials": 12,
+  "cameras": 9,
+  "blend_bytes": 416217,
+  "glb_bytes": 1213316,
+  "glb_magic": "glTF",
+  "bbox_min": [
+    -512.0,
+    -512.0,
+    -24.0
+  ],
+  "bbox_max": [
+    512.0,
+    512.0,
+    26.0
+  ],
+  "mesh_names_sample": [
+    "SR_TERRAIN_BASE_001",
+    "SR_TERRAIN_BOUNDARY_001",
+    "SR_TOP_LANE_PATH_001",
+    "SR_MID_LANE_PATH_001",
+    "SR_BOT_LANE_PATH_001",
+    "SR_RIVER_BED_001"
+  ]
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NebulaCity — Summoner's Rift 隔离测试场景 (M5.8.2)</title>
+    <style>
+      html, body, #rift-root { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0a1020; }
+      #rift-hud {
+        position: absolute; left: 12px; bottom: 12px; padding: 8px 12px;
+        background: rgba(10, 16, 32, 0.85); color: #cfe3ff; font: 12px/1.5 monospace;
+        border: 1px solid rgba(120, 160, 255, 0.35); border-radius: 6px; white-space: pre-wrap;
+        max-width: 70%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="rift-root"></div>
+    <div id="rift-hud">M5.8.2 隔离测试页 — 不影响生产页面。等待 GLB 加载…</div>
+    <script type="module" src="/src/riftTestMain.tsx"></script>
+  </body>
+</html>
